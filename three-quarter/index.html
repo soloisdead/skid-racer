@@ -63,11 +63,39 @@ body.pt #pad{display:none!important}body:not(.pt) #pad2{display:none!important}
 .how p,.how ul{margin:0;font-size:15px}.how ul{padding-left:18px}
 kbd{font:600 13px Rubik,sans-serif;background:var(--panel);color:#f3e6cf;border-radius:5px;padding:1px 6px;white-space:nowrap}
 @media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+/* phones held upright: a hint to turn sideways */
+.turn{display:none;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#3d342d;color:#f3e6cf;font-size:14px;text-align:center}
+@media (pointer:coarse) and (orientation:portrait){.turn{display:block}}
+/* landscape on a touch screen: the race fills the screen and the controls sit on top of it.
+   Touch zones keep clear of the bottom strip (iOS home swipe), the side edges (Safari back/forward swipe)
+   and the top fifth (HUD, and where Safari shows its toolbar) */
+body.land{overflow:hidden;background:#000;--sl:max(22px,env(safe-area-inset-left));--sr:max(22px,env(safe-area-inset-right));--sb:calc(36px + env(safe-area-inset-bottom));--st:22%}
+body.land header,body.land .how,body.land .turn{display:none}
+body.land .wrap{padding:0;max-width:none}
+body.land .cab{position:fixed;inset:0;border-radius:0;padding:0;box-shadow:none;background:#000}
+body.land #c{border-radius:0}
+body.land .pad{position:fixed;inset:0;padding:0;display:block;pointer-events:none;z-index:2}
+body.land #pad2 .stick{position:absolute;left:var(--sl);top:var(--st);bottom:var(--sb);width:calc(50% - var(--sl));max-width:none;min-height:0;background:transparent;border-radius:0;pointer-events:auto}
+body.land #pad2 .stick .hint{place-items:end start;padding:0 0 10px 6px;color:rgba(255,255,255,.4);font-size:13px}
+body.land #pad2 .stick .ring{border-color:rgba(255,255,255,.45)}body.land #pad2 .stick .knob{background:rgba(216,50,30,.7)}
+body.land #pad2 .dbig,body.land #pad2 .dbig.on{position:absolute;right:var(--sr);top:var(--st);bottom:var(--sb);width:calc(50% - var(--sr));min-height:0;min-width:0;border-radius:0;background:transparent;color:transparent;font-size:0;pointer-events:auto}
+body.land #pad2 .dbig::after{content:'DRIFT';position:absolute;right:14px;bottom:6px;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;
+ background:rgba(216,50,30,.32);border:2px solid rgba(255,255,255,.35);color:rgba(255,255,255,.85);font:600 14px Rubik,sans-serif;transition:background .1s,box-shadow .1s}
+body.land #pad2 .dbig.on::after{background:rgba(216,50,30,.75)}
+body.land #pad2 .dbig.full::after{box-shadow:0 0 0 5px rgba(246,211,60,.85)}
+body.land #pad{display:flex;justify-content:space-between;align-items:flex-end;inset:auto var(--sr) var(--sb) var(--sl);opacity:.55}
+body.land #pad>*{pointer-events:auto}body.land #pad .steer{max-width:300px;min-height:84px;flex:0 1 300px}
+body.land .bar{position:fixed;left:50%;bottom:calc(var(--sb) + 4px);transform:translateX(-50%);z-index:3;width:max-content;max-width:92vw;justify-content:center;
+ background:rgba(20,14,10,.88);border-radius:12px;padding:8px 10px;font-size:13px}
+body.land .bar button{min-height:38px;padding:0 12px;font-size:14px}
+body.land:not(.idle) .bar{display:none}
+body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 17</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 18</span></p></header>
+<div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
 <div class="pad" id="pad">
@@ -424,10 +452,17 @@ function update(dt){clock+=dt;
 
 /* ---------- drawing ---------- */
 let dpr=1,cw=800,ch=500,LW=480,LH=300,PX=2;
-function fit(){cw=cab.clientWidth-20;ch=Math.round(Math.max(260,cw<600?Math.min(cw*1.1,innerHeight*.6):Math.min(cw*.6,innerHeight*.74)));
+const LAND=matchMedia('(pointer:coarse) and (orientation:landscape)');
+function fit(){if(document.body.classList.contains('land')){cw=innerWidth;ch=innerHeight}
+ else{cw=cab.clientWidth-20;ch=Math.round(Math.max(260,cw<600?Math.min(cw*1.1,innerHeight*.6):Math.min(cw*.6,innerHeight*.74)))}
  dpr=Math.min(devicePixelRatio||1,2);LW=Math.round(cw<600?300:clamp(cw/2.3,380,520));PX=cw/LW;LH=Math.round(ch/PX);
  scr.width=LW;scr.height=LH;cv.style.height=ch+'px';cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}
-const ro=new ResizeObserver(fit);ro.observe(cab);fit();
+const ro=new ResizeObserver(fit);ro.observe(cab);
+const setLand=()=>{document.body.classList.toggle('land',LAND.matches);fit()};LAND.addEventListener('change',setLand);addEventListener('resize',fit);setLand();
+// show the settings bar over the race only between races; light the Drift marker when the boost meter is full
+const dbig=document.querySelector('#pad2 .dbig');let wasIdle=null,wasFull=null;
+function chrome(){const idle=state=='menu'||state=='done',full=!!(player&&player.chg>=1);
+ if(idle!==wasIdle){wasIdle=idle;document.body.classList.toggle('idle',idle)}if(full!==wasFull){wasFull=full;dbig.classList.toggle('full',full)}}
 const fmt=t=>t==null||!isFinite(t)?'--':Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 const ord=n=>n+(['th','st','nd','rd'][n]||'th');
 const standings=()=>cars.slice().sort((a,c)=>a.fin!=null&&c.fin!=null?a.fin-c.fin:a.fin!=null?-1:c.fin!=null?1:c.dist-a.dist);
@@ -479,7 +514,7 @@ function draw(){
  if(state=='done')panel([[player.fin!=null?`YOU FINISHED ${ord(pos).toUpperCase()}`:'RACE OVER',T,'#f6d33c'],...st.map((c,i)=>[`${i+1}. ${c.name}   ${c.fin!=null?fmt(c.fin):'still racing'}`,c===player?`600 ${small?14:16}px Rubik,sans-serif`:f,c===player?'#fff':'#d9c7a8']),[`Your best lap ${fmt(Math.min(...player.lapT))}`,f],[touch?'Tap to race again':'Enter or click to race again',`600 ${small?14:16}px Rubik,sans-serif`,'#f6d33c']]);
  document.getElementById('best').textContent='Best lap: '+(best?fmt(best):'none yet')}
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(ready)update(dt);draw();sound();requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(ready)update(dt);draw();sound();chrome();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 const fontWait=document.fonts&&document.fonts.load?Promise.race([document.fonts.load('8px "Press Start 2P"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}):Promise.resolve();
 fontWait.then(()=>{document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th==theme));paint();sprites();setup();ready=true});

@@ -17,6 +17,8 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | Camera | Fixed isometric-style view: the map turned 45° so the track runs diagonally, seen from 35° above the ground. The camera follows the player and looks slightly ahead. | Tried a straight-on view tilted 50°: it felt too top-down. The corner-on view is closer to classic isometric racers. |
 | Art direction | Low-resolution pixel art scaled up with hard edges, dithered ground, real-time 3D box models for cars, flat sprites for people and trees. All original art: no copied brands, signs or tracks. | Gives the retro look and stays cheap to make. |
 | Touch controls | Two big hold-to-steer buttons (◀ ▶) on the left with no gap between them; Drift, Brake and Gas on the right. A press keeps its side until the thumb lifts. In portrait, Drift sits over Brake beside a tall Gas. | Small buttons were often missed. A sliding steer strip, with or without a neutral zone, felt confusing and was dropped. |
+| Phone orientation | Landscape. On a phone turned sideways the race fills the whole screen and the controls sit on top of it; portrait shows a "turn your phone" hint (and still works). | Room for both thumbs without covering the track. Safari can shrink its address bar in landscape. |
+| Screen edges | Touch zones stay 36 px above the bottom edge (plus the safe area) and 22 px from the sides. The settings bar only shows between races, and the controls hide then. | The bottom edge on iPhone is the home swipe; the side edges are the back swipe. |
 | Keyboard controls | Arrows or WASD to drive, Space to drift, R to restart, M to mute. | Standard and works. |
 | Drift button | Power-drift: Drift loosens the rear and keeps the power on unless braking. The slide fades over about a second after letting go. | On a phone one thumb moves between Gas, Brake and Drift; a handbrake that killed the speed made Drift useless. |
 | Skid feedback | Skid marks, dust, a tyre screech and, on Android, a short phone buzz while sliding. | iPhone browsers have no vibration, so the buzz can't be the only cue. |
@@ -59,7 +61,7 @@ Decide after playing both: which one makes you want another race?
 1. **Is it fun for other people?** The owner enjoyed it (see playtest notes); nobody else has played yet. This is the most important open question.
 2. **Handling:** first playtest asked for more drifting and sliding; build 16 adds power-drift and slides that last. Check whether it's now enough, or too much.
 3. **Touch steering:** are big buttons good enough for a whole championship, or should we try tilt steering or an on-screen wheel?
-4. **Camera:** zoom level, and whether you can see far enough ahead at top speed, especially in portrait.
+4. **Camera:** zoom level, and whether you can see far enough ahead at top speed. Landscape (build 18) shows less height, so check the view ahead when driving up or down the screen.
 5. **Opponents:** difficulty and how much catch-up is fair. Bumps were far too soft in the first playtest; build 16 makes them much stronger. Check how they feel now.
 6. **Car variety:** one car that handles the same for everyone, or several cars with different grip, speed and weight?
 7. **Pickups or not:** turbo boosts, oil slicks and the like, or pure racing?
