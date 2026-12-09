@@ -17,7 +17,8 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | Camera | Fixed isometric-style view: the map turned 45° so the track runs diagonally, seen from 35° above the ground. The camera follows the player and looks slightly ahead. | Tried a straight-on view tilted 50°: it felt too top-down. The corner-on view is closer to classic isometric racers. |
 | Art direction | Low-resolution pixel art scaled up with hard edges, dithered ground, real-time 3D box models for cars, flat sprites for people and trees. All original art: no copied brands, signs or tracks. | Gives the retro look and stays cheap to make. |
 | Touch controls | Two big hold-to-steer buttons (◀ ▶) on the left with no gap between them; Drift, Brake and Gas on the right. A press keeps its side until the thumb lifts. In portrait, Drift sits over Brake beside a tall Gas. | Small buttons were often missed. A sliding steer strip, with or without a neutral zone, felt confusing and was dropped. |
-| Keyboard controls | Arrows or WASD to drive, Space for the handbrake, R to restart, M to mute. | Standard and works. |
+| Keyboard controls | Arrows or WASD to drive, Space to drift, R to restart, M to mute. | Standard and works. |
+| Drift button | Power-drift: Drift loosens the rear and keeps the power on unless braking. The slide fades over about a second after letting go. | On a phone one thumb moves between Gas, Brake and Drift; a handbrake that killed the speed made Drift useless. |
 | Skid feedback | Skid marks, dust, a tyre screech and, on Android, a short phone buzz while sliding. | iPhone browsers have no vibration, so the buzz can't be the only cue. |
 | Track features | Keep: banked horseshoe (high line is fastest), crossover bridge, a jump, hairpins, drivable kerbs, slower runoff. | Each one changes how you drive a corner. |
 | Walls and kerbs | Kerbs are drivable with a little less grip. Hitting a wall keeps your speed along the wall and turns the nose with it. | Cars used to almost stop on kerbs, which felt unfair. |
@@ -30,7 +31,8 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 
 - Track: 92 half-width plus 12 kerb; samples every 14 units; 3 laps.
 - Dirt: top speed 410, grip 4.2. Kerb: 370, 3.8. Runoff: 250, 3.2. Frost multiplies grip by 0.86.
-- Steering builds up with speed (full from 120) and eases off slightly near top speed; the handbrake gives 1.45× steering and almost no sideways grip.
+- Steering builds up with speed (full from 120) and eases off slightly near top speed; Drift gives up to 1.45× steering, cuts sideways grip by up to 72% and keeps 85% power; looseness fades at 1.1 per second. A sliding car grips up to 30% less until it straightens.
+- Bumps: rebound 0.8, cars 34 apart at contact, spin from where they are hit, sparks, thud and buzz on hard hits.
 - Bank: rim up to 62 high; extra grip on the slope; below about 260 speed cars slide downhill.
 - Bridge: 70 high; ramps of 16 samples.
 - Computer cars: about 22.4 to 23.3 seconds a lap, with mild catch-up for cars that fall behind.
@@ -46,10 +48,10 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 ## Still open
 
 1. **Is it fun for other people?** The owner enjoyed it (see playtest notes); nobody else has played yet. This is the most important open question.
-2. **Handling:** first playtest says more drifting and sliding. How much more, and whether the handbrake is too easy or too hard to use.
+2. **Handling:** first playtest asked for more drifting and sliding; build 16 adds power-drift and slides that last. Check whether it's now enough, or too much.
 3. **Touch steering:** are big buttons good enough for a whole championship, or should we try tilt steering or an on-screen wheel?
 4. **Camera:** zoom level, and whether you can see far enough ahead at top speed, especially in portrait.
-5. **Opponents:** difficulty and how much catch-up is fair. First playtest says car-to-car bumps are far too soft.
+5. **Opponents:** difficulty and how much catch-up is fair. Bumps were far too soft in the first playtest; build 16 makes them much stronger. Check how they feel now.
 6. **Car variety:** one car that handles the same for everyone, or several cars with different grip, speed and weight?
 7. **Pickups or not:** turbo boosts, oil slicks and the like, or pure racing?
 8. **Sound:** the current sound effects are made in code as placeholders.

@@ -57,7 +57,7 @@ kbd{font:600 13px Rubik,sans-serif;background:var(--panel);color:#f3e6cf;border-
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 15</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 16</span></p></header>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
 <div class="pad" id="pad">
@@ -68,7 +68,7 @@ kbd{font:600 13px Rubik,sans-serif;background:var(--panel);color:#f3e6cf;border-
 <span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
 </div>
 <div class="how">
-<section><h2>Controls</h2><ul><li><kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer</li><li><kbd>Space</kbd> handbrake, <kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
+<section><h2>Controls</h2><ul><li><kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer</li><li><kbd>Space</kbd> drift: loosens the rear and keeps the power on, <kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
 <section><h2>The view</h2><p>A fixed camera 35° above the ground, looking at the map corner-on, so the track runs diagonally and you see the sides of cars, trees and people. Each car is a small 3D model drawn every frame, then the whole scene is scaled up with hard pixel edges.</p></section>
 <section><h2>Settings</h2><p>The circuit is a figure 8: a chicane, a banked horseshoe (run high to carry speed), esses, two hairpins, a jump that lands before a hairpin, and a crossover bridge. Canyon is red clay on desert sand; Frost is a snowy pine forest with a little less grip.</p></section>
 </div>
@@ -264,7 +264,7 @@ let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0},par
 try{best=parseFloat(localStorage.getItem('skidracer34.best'))||null}catch(e){}
 function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=i%2?32:-32;
  return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
- gz:0,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16,stuck:0,rev:0,rb:1,wl:null,slip:0}});
+ gz:0,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0}});
  player=cars[0];cam.x=player.x;cam.y=player.y;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
 function setTheme(t){theme=t;TS=THEMES[t];try{localStorage.setItem('skidracer34.theme',t)}catch(e){}
@@ -294,6 +294,9 @@ const k=c=>keys.has(c);
 let ac=null,eng,engG,nzG,muted=false;const muteBtn=document.getElementById('mute');
 function audioOn(){if(ac){if(ac.state=='suspended')ac.resume();return}try{ac=new AudioContext();eng=ac.createOscillator();eng.type='square';const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600;engG=ac.createGain();engG.gain.value=0;eng.connect(lp).connect(engG).connect(ac.destination);eng.start();
  const buf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const nz=ac.createBufferSource();nz.buffer=buf;nz.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1200;bp.Q.value=.7;nzG=ac.createGain();nzG.gain.value=0;nz.connect(bp).connect(nzG).connect(ac.destination);nz.start()}catch(e){ac=null}}
+function thud(k){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';
+ o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4*k,t+.008);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}
 function toggleMute(){muted=!muted;muteBtn.textContent='Sound: '+(muted?'off':'on')}
 muteBtn.addEventListener('click',toggleMute);
 function sound(){if(!ac||!player)return;const t=ac.currentTime,s=sp(player),on=!muted&&state!='menu';
@@ -312,20 +315,26 @@ function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
  let cap=1e9,kmax=0;for(let j=0;j<36;j+=2){const i=(c.idx+j)%N,kk=Math.abs(wrapA(ANG[(i+12)%N]-ANG[i]))+1e-3;
   kmax=Math.max(kmax,j<14?kk:0);cap=Math.min(cap,Math.sqrt(800*TS.grip*(1+1.1*BK[(i+6)%N])*168/kk*c.skill*c.rb+1100*j*14))}
  cap=clamp(cap,140,DIRT.max*c.skill*c.rb);
- c.thr=s<cap?1:0;c.brk=s>cap+40?1:0;c.hb=kmax>1.1&&s>190&&Math.abs(diff)>.3?1:0;
+ c.thr=s<cap?1:0;c.brk=s>cap+40?1:0;c.hb=0;// computer cars corner on grip: the power-drift makes them run wide
  if(state=='race'&&s<30)c.stuck+=dt;else c.stuck=0;if(c.stuck>1.3){c.rev=.9;c.stuck=0}
  if(c.rev>0){c.rev-=dt;c.thr=0;c.brk=1;c.hb=0;c.steer=-c.steer}}
 function phys(c,dt){
  const fx=Math.cos(c.a),fy=Math.sin(c.a),rx=-fy,ry=fx;let vf=c.vx*fx+c.vy*fy,vr=c.vx*rx+c.vy*ry;
  if(c.z>0){c.vz-=1150*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=0;clods(c,14)}}
  else{const sf=surfAt(c);
-  if(c.thr)vf+=420*(1-vf/sf.max)*dt;
+  // Drift (handbrake) keeps the power on unless braking, so a single thumb can go Gas -> Drift without the car dying
+  const gas=c.thr?1:c.hb&&!c.brk?.85:0;
+  if(gas)vf+=420*gas*(1-vf/sf.max)*dt;
   if(c.brk){if(vf>25)vf-=700*dt;else vf=Math.max(vf-320*dt,-150)}
-  if(!c.thr&&!c.brk||sf!==DIRT)vf-=vf*sf.drag*dt*(c.thr?.5:1);
-  if(c.hb)vf-=vf*.7*dt;
+  if(!gas&&!c.brk||sf!==DIRT)vf-=vf*sf.drag*dt*(gas?.5:1);
+  if(c.hb)vf-=vf*.15*dt;
   {const tv=TV(c.idx);vf-=450*eSlope(c.idx)*(fx*tv[0]+fy*tv[1])*dt}
-  vr*=Math.exp(-(c.hb?1.2:sf.grip*TS.grip*(1+1.1*Math.min(1,Math.abs(c.gs)*3)))*dt);
-  const s=Math.abs(vf),turn=2.75*clamp(s/120,0,1)*(1-.22*clamp(s/410,0,1))*(c.hb?1.45:1);
+  // loose: how free the rear is. Drift sets it quickly; after letting go grip returns over about a second, so a slide
+  // can be held on the gas. A car that is already sliding grips less until it straightens (slides carry on).
+  c.loose=c.hb?Math.min(1,c.loose+6*dt):Math.max(0,c.loose-1.1*dt);
+  const sl=clamp((Math.abs(vr)-50)/90,0,1);
+  vr*=Math.exp(-sf.grip*TS.grip*(1+1.1*Math.min(1,Math.abs(c.gs)*3))*(1-.72*c.loose)*(1-.3*sl)*dt);
+  const s=Math.abs(vf),turn=2.75*clamp(s/120,0,1)*(1-.22*clamp(s/410,0,1))*(1+.45*c.loose);
   c.a=wrapA(c.a+c.steer*turn*(vf<0?-1:1)*dt)}
  c.vx=fx*vf+rx*vr;c.vy=fy*vf+ry*vr;c.slip=Math.abs(vr)+(c.hb&&Math.abs(vf)>60?80:0)+(c.brk&&vf>150?70:0);
  if(c.z==0&&c.gs){const pull=900*c.gs/Math.sqrt(1+c.gs*c.gs)*Math.max(0,1-sp(c)/260);c.vx-=NV[c.idx][0]*pull*dt;c.vy-=NV[c.idx][1]*pull*dt}
@@ -336,9 +345,18 @@ function phys(c,dt){
    const tx=-ny,ty=nx,al=c.vx*tx+c.vy*ty>=0?1:-1,df=wrapA(Math.atan2(ty*al,tx*al)-c.a);if(Math.abs(df)<2.3)c.a=wrapA(c.a+clamp(df*.35,-.2,.2));
    if(vn>110)clods(c,8,'#f2eee6')}}
  const l=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1];const es=eSlope(c.idx),tv=TV(c.idx);c.gz=hAt(c.idx,l)+eAt(c);c.gs=gAt(c.idx,l);c.gx=c.gs*NV[c.idx][0]+es*tv[0];c.gy=c.gs*NV[c.idx][1]+es*tv[1]}
+// car-to-car hits: cars are pushed apart with a lively rebound, spun by where they were hit along their length,
+// and loosened so they slide off. Hard hits throw sparks and, for the player, thud and buzz.
+const BR=17;
+function knock(c,nx,ny,J){const fx=Math.cos(c.a),fy=Math.sin(c.a),u=fx*nx+fy*ny,cr=fx*ny-fy*nx;
+ c.a=wrapA(c.a+clamp(-u*cr*J*.0065,-.5,.5)+(Math.random()-.5)*Math.min(.15,J*.0006));c.loose=Math.max(c.loose,clamp(J/170,0,.9))}
 function bump(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],c=cars[j];if(Math.abs(a.gz+a.z-c.gz-c.z)>22)continue;
- const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>=CR*2||d==0)continue;const nx=dx/d,ny=dy/d,p=(CR*2-d)/2;a.x-=nx*p;a.y-=ny*p;c.x+=nx*p;c.y+=ny*p;
- const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){const j2=-1.4*rv/2;a.vx-=j2*nx;a.vy-=j2*ny;c.vx+=j2*nx;c.vy+=j2*ny;a.a+=(Math.random()-.5)*.12;c.a+=(Math.random()-.5)*.12}}}
+ const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>=BR*2||d==0)continue;const nx=dx/d,ny=dy/d,p=(BR*2-d)/2;a.x-=nx*p;a.y-=ny*p;c.x+=nx*p;c.y+=ny*p;
+ const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv>=0)continue;
+ const J=-1.8*rv/2;a.vx-=J*nx;a.vy-=J*ny;c.vx+=J*nx;c.vy+=J*ny;knock(a,nx,ny,J);knock(c,-nx,-ny,J);
+ if(J>25&&clock-Math.max(a.bt,c.bt)>.15){a.bt=c.bt=clock;const mx=(a.x+c.x)/2,my=(a.y+c.y)/2,g=Math.max(a.gz,c.gz);
+  for(let k=0;k<clamp(J/10,4,16)&&parts.length<500;k++)parts.push({x:mx,y:my,z:g+6,g,vx:(a.vx+c.vx)/2+(Math.random()-.5)*220,vy:(a.vy+c.vy)/2+(Math.random()-.5)*220,vz:80+Math.random()*120,l:0,m:.25+Math.random()*.25,col:Math.random()<.5?'#ffd34a':'#fff3b0'});
+  if(a===player||c===player){thud(clamp(J/120,.3,1));if(navigator.vibrate)try{navigator.vibrate(Math.round(clamp(J/2,30,90)))}catch(e){}}}}}
 function laps(c){if(c.fin!=null)return;while(Math.floor(c.dist/N)>c.laps&&c.dist>0){c.laps++;const lt=raceT-c.lapStart;c.lapT.push(lt);c.lapStart=raceT;
  if(c===player&&(best==null||lt<best)){best=lt;try{localStorage.setItem('skidracer34.best',best)}catch(e){}}
  if(c.laps>=LAPS){c.fin=raceT;if(c===player)doneT=raceT;break}}}
