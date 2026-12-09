@@ -57,7 +57,7 @@ kbd{font:600 13px Rubik,sans-serif;background:var(--panel);color:#f3e6cf;border-
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 13</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 14</span></p></header>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
 <div class="pad" id="pad">
@@ -143,8 +143,10 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function paint(){
  const g=GB;g.setTransform(1,0,0,1,0,0);g.fillStyle=TS.g[1];g.fillRect(0,0,GW,GH);g.setTransform(...WT);
  // the road is one open stroke that leaves out the raised part of the crossover (the bridge pieces draw that).
- // The dark edge under it is shifted straight down the screen, whatever the camera turn.
- const R0=(XI+SPAN+RAMP)%N,RN=N-2*(SPAN+RAMP),road=(lw,st,dash,dn=0)=>{const ex=dn*SY,ey=dn*CY;g.beginPath();
+ // It runs a few samples under the low ends of both ramps (up to 20 high), so the join never shows sand;
+ // the ramp's side walls hide that overlap. The dark edge under it is shifted straight down the screen.
+ let RK=SPAN+RAMP;while(RK>SPAN&&E[(XI+RK-1)%N]<=20)RK--;
+ const R0=(XI+RK)%N,RN=N-2*RK,road=(lw,st,dash,dn=0)=>{const ex=dn*SY,ey=dn*CY;g.beginPath();
   for(let n=0;n<=RN;n++){const p=S[(R0+n)%N];n?g.lineTo(p[0]+ex,p[1]+ey):g.moveTo(p[0]+ex,p[1]+ey)}
   g.lineWidth=lw;g.strokeStyle=st;g.setLineDash(dash||[]);g.lineJoin='round';g.lineCap='butt';g.stroke();g.setLineDash([])};
  road((HW+KERB)*2,TS.side,null,7);road((HW+KERB)*2,'#d8321e');road((HW+KERB)*2,'#f2eee6',[18,18]);road(HW*2,TS.t[1]);
