@@ -38,3 +38,5 @@ On touch screens, on-screen buttons appear under the race view.
 - **Cars:** small 3D models made of boxes and tapered boxes. They're projected, back-face culled and flat-shaded every frame, so they turn smoothly to any angle.
 - **Pixels:** the scene is drawn into a low-resolution canvas (about 300–520 px wide) and scaled up without smoothing. The HUD is drawn at full resolution on top.
 - **Depth:** trees, spectators, bales, signs and cars are sorted by ground position, back to front.
+- **Circuit:** start straight, fast sweeper, chicane, a banked horseshoe, fast esses, a tight hairpin, a jump on a crest and a second hairpin.
+- **Banking:** each centreline sample has a bank amount (0 to 1) and an outside direction. The surface height rises from the inner edge to a raised rim (up to 62 units), with a sloped embankment outside it. The bank is painted as shaded 3D strips into the ground image. Cars ride at the surface height and tilt with the slope. On the banking they get extra grip, and below about 260 speed they slide downhill, so the high line is the fast one.
