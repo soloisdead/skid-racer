@@ -12,6 +12,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 
 | Area | Decision | Why |
 | --- | --- | --- |
+| Race length | 3 laps. | Confirmed in the first playtest. |
 | Main prototype | Carry on with the 3/4 view (`three-quarter/`). The top-down prototype (`index.html`) stays as a reference and gets no more work. | The 3/4 view is closer to the look we want. |
 | Camera | Fixed isometric-style view: the map turned 45° so the track runs diagonally, seen from 35° above the ground. The camera follows the player and looks slightly ahead. | Tried a straight-on view tilted 50°: it felt too top-down. The corner-on view is closer to classic isometric racers. |
 | Art direction | Low-resolution pixel art scaled up with hard edges, dithered ground, real-time 3D box models for cars, flat sprites for people and trees. All original art: no copied brands, signs or tracks. | Gives the retro look and stays cheap to make. |
@@ -34,13 +35,21 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 - Bridge: 70 high; ramps of 16 samples.
 - Computer cars: about 22.4 to 23.3 seconds a lap, with mild catch-up for cars that fall behind.
 
+## Playtest notes
+
+**9 December 2026, the owner, on iPhone (build 15):**
+- Enjoyed it and wanted to play again: the core loop works for at least one player.
+- Drifting and sliding are the fun part, but there is not much of them yet: wants more.
+- Bumping into other cars is so soft it is hardly noticeable: needs to be stronger.
+- Three laps is the right length for now.
+
 ## Still open
 
-1. **Is it fun for other people?** Not tested yet. This is the most important open question.
-2. **Handling:** how strong drifting should be, and whether the handbrake is too easy or too hard to use.
+1. **Is it fun for other people?** The owner enjoyed it (see playtest notes); nobody else has played yet. This is the most important open question.
+2. **Handling:** first playtest says more drifting and sliding. How much more, and whether the handbrake is too easy or too hard to use.
 3. **Touch steering:** are big buttons good enough for a whole championship, or should we try tilt steering or an on-screen wheel?
 4. **Camera:** zoom level, and whether you can see far enough ahead at top speed, especially in portrait.
-5. **Opponents:** difficulty, how much catch-up is fair, and how hard car-to-car bumps should be.
+5. **Opponents:** difficulty and how much catch-up is fair. First playtest says car-to-car bumps are far too soft.
 6. **Car variety:** one car that handles the same for everyone, or several cars with different grip, speed and weight?
 7. **Pickups or not:** turbo boosts, oil slicks and the like, or pure racing?
 8. **Sound:** the current sound effects are made in code as placeholders.
