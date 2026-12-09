@@ -142,13 +142,12 @@ const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function paint(){
  const g=GB;g.setTransform(1,0,0,1,0,0);g.fillStyle=TS.g[1];g.fillRect(0,0,GW,GH);g.setTransform(...WT);
- const loop=(lw,st,dash,dy=0)=>{g.beginPath();S.forEach((p,i)=>i?g.lineTo(p[0],p[1]+dy):g.moveTo(p[0],p[1]+dy));g.closePath();g.lineWidth=lw;g.strokeStyle=st;g.setLineDash(dash||[]);g.lineJoin='round';g.stroke();g.setLineDash([])};
- loop((HW+KERB)*2,TS.side,null,7);loop((HW+KERB)*2,'#d8321e');loop((HW+KERB)*2,'#f2eee6',[18,18]);loop(HW*2,TS.t[1]);
- {const el=[];for(let i=0;i<N;i++)if(E[i]>0)el.push(i);
-  g.lineCap='round';g.beginPath();el.forEach((i,n)=>n?g.lineTo(S[i][0],S[i][1]):g.moveTo(S[i][0],S[i][1]));g.lineWidth=(HW+KERB)*2+150;g.strokeStyle=TS.g[1];g.stroke();g.lineCap='butt';
-  const runs=[];let cur=null;for(let i=0;i<N;i++){if(!E[i]&&el.some(j=>Math.hypot(S[i][0]-S[j][0],S[i][1]-S[j][1])<330)){if(!cur){cur=[];runs.push(cur)}cur.push(i)}else cur=null}
-  runs.forEach(r=>{const seg=(lw,st,dash,dy=0)=>{g.beginPath();r.forEach((i,n)=>n?g.lineTo(S[i][0],S[i][1]+dy):g.moveTo(S[i][0],S[i][1]+dy));g.lineWidth=lw;g.strokeStyle=st;g.setLineDash(dash||[]);g.lineJoin='round';g.stroke();g.setLineDash([])};
-   seg((HW+KERB)*2,'#d8321e');seg((HW+KERB)*2,'#f2eee6',[18,18]);seg(HW*2,TS.t[1])})}
+ // the road is one open stroke that leaves out the raised part of the crossover (the bridge pieces draw that).
+ // The dark edge under it is shifted straight down the screen, whatever the camera turn.
+ const R0=(XI+SPAN+RAMP)%N,RN=N-2*(SPAN+RAMP),road=(lw,st,dash,dn=0)=>{const ex=dn*SY,ey=dn*CY;g.beginPath();
+  for(let n=0;n<=RN;n++){const p=S[(R0+n)%N];n?g.lineTo(p[0]+ex,p[1]+ey):g.moveTo(p[0]+ex,p[1]+ey)}
+  g.lineWidth=lw;g.strokeStyle=st;g.setLineDash(dash||[]);g.lineJoin='round';g.lineCap='butt';g.stroke();g.setLineDash([])};
+ road((HW+KERB)*2,TS.side,null,7);road((HW+KERB)*2,'#d8321e');road((HW+KERB)*2,'#f2eee6',[18,18]);road(HW*2,TS.t[1]);
  g.setTransform(1,0,0,1,0,0);
  // the banked horseshoe: shaded 3D quads (surface slices, raised outer kerb, rim wall), painted back to front
  const mask=mk(GW,GH),MG=mask.getContext('2d'),tb=hex(TS.t[1]),qs=[],Q=[-HW,-HW*.75,-HW*.5,-HW*.25,0,HW*.25,HW*.5,HW*.75,HW,HW+KERB];
@@ -237,7 +236,7 @@ const BP=[];{const P3=(i,l,z)=>[S[i][0]+NV[i][0]*l,S[i][1]+NV[i][1]*l,z],Lb=[-HW
    else if(E[i]>.5||E[j]>.5)add([P3(i,o,E[i]),P3(j,o,E[j]),P3(j,o+sd*E[j]*.9,0),P3(i,o+sd*E[i]*.9,0)],'bank',i,[out[0],out[1],.6])}}}
 function drawPiece(q,ox,oy){const v=q.b,shade=(h,m=1)=>`rgb(${hex(h).map(x=>Math.min(255,x*v*m|0))})`;
  sc.fillStyle=q.type=='deck'?shade('#a0703e',q.i&1?.88:1):q.type=='kerb'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='ramp'?shade(TS.t[1]):q.type=='rail'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='fascia'?shade('#5b3a1e'):shade(TS.wall,(q.i>>2)&1?.95:1);
- sc.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y)-ox,py=sy(x,y,z)-oy;n?sc.lineTo(px,py):sc.moveTo(px,py)});sc.closePath();sc.fill();
+ sc.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y)-ox,py=sy(x,y,z)-oy;n?sc.lineTo(px,py):sc.moveTo(px,py)});sc.closePath();sc.fill();sc.strokeStyle=sc.fillStyle;sc.lineWidth=.7;sc.stroke();
  if(q.type=='ramp'){sc.globalAlpha=.18;sc.fillStyle=dpat;sc.fill();sc.globalAlpha=1}}
 let dpat=null;
 
