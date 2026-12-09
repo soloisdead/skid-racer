@@ -76,7 +76,7 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 
 /* ---------- track ---------- */
 // start straight, sweeper, chicane, banked horseshoe, esses, tight hairpin, jump straight, medium hairpin, back straight
-const CP=[[450,1450],[430,800],[560,440],[850,330],[1050,350],[1190,250],[1340,340],[1650,320],[1950,300],[2220,420],[2300,680],[2200,930],[1950,1020],[1720,980],[1520,1080],[1320,990],[1120,1060],[1000,1200],[1100,1320],[1450,1320],[1750,1300],[1950,1320],[2040,1470],[1950,1630],[1750,1660],[1100,1680],[600,1690],[470,1600]];
+const CP=[[450,1450],[430,800],[560,440],[850,330],[1050,350],[1190,250],[1340,340],[1650,330],[1955,378],[2096,353],[2221,425],[2270,560],[2221,695],[2096,767],[1955,742],[1760,690],[1580,800],[1500,1000],[1320,990],[1120,1060],[1000,1200],[1100,1320],[1450,1320],[1750,1300],[1950,1320],[2040,1470],[1950,1630],[1750,1660],[1100,1680],[600,1690],[470,1600]];
 const cr=(p0,p1,p2,p3,t)=>[0,1].map(i=>.5*(2*p1[i]+(-p0[i]+p2[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t*t+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*t*t*t));
 const raw=[];for(let i=0;i<CP.length;i++){const n=CP.length;for(let k=0;k<60;k++)raw.push(cr(CP[(i-1+n)%n],CP[i],CP[(i+1)%n],CP[(i+2)%n],k/60))}
 let S=[raw[0]];
@@ -89,9 +89,9 @@ for(let i=0;i<N;i++){const a=S[(i-1+N)%N],b=S[(i+1)%N],l=Math.hypot(b[0]-a[0],b[
 function nearestFull(x,y){let bi=0,bd=1e18;for(let i=0;i<N;i++){const d=(S[i][0]-x)**2+(S[i][1]-y)**2;if(d<bd){bd=d;bi=i}}return bi}
 const J=nearestFull(1480,1318);
 /* banked horseshoe: BK = how banked each sample is (0..1), OS = which side of the track is the outside (+1 along NV, -1 against) */
-const BC=[2010,660],BH=62,BK=[],OS=[];
-{const r=S.map(p=>clamp((440-Math.hypot(p[0]-BC[0],p[1]-BC[1]))/80,0,1));for(let i=0;i<N;i++){let t=0;for(let j=-6;j<=6;j++)t+=r[(i+j+N)%N];const b=t/13;BK[i]=b<.005?0:b*b*(3-2*b);
- OS[i]=Math.sign((S[i][0]-BC[0])*NV[i][0]+(S[i][1]-BC[1])*NV[i][1])||1}}
+const BC=[2060,560],BH=62,BK=[],OS=[];
+{const r=S.map(p=>clamp((300-Math.hypot(p[0]-BC[0],p[1]-BC[1]))/50,0,1));for(let i=0;i<N;i++){let t=0;for(let j=-6;j<=6;j++)t+=r[(i+j+N)%N];const b=t/13;BK[i]=b<.005?0:b*b*(3-2*b);
+ }const core=BK.indexOf(Math.max(...BK)),os=Math.sign((S[core][0]-BC[0])*NV[core][0]+(S[core][1]-BC[1])*NV[core][1])||1;OS.push(...BK.map(()=>os))}
 const bankU=(i,l)=>(l*OS[i]+HW)/(2*HW);
 const hAt=(i,l)=>BK[i]?BH*BK[i]*clamp(bankU(i,l),0,1)**1.6:0;
 const gAt=(i,l)=>{const u=bankU(i,l);return BK[i]&&u>0&&u<1?BH*BK[i]*1.6*u**.6/(2*HW)*OS[i]:0};
