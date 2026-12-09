@@ -32,10 +32,20 @@ button{font:600 15px Rubik,sans-serif;min-height:44px;padding:0 16px;border-radi
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button.go{background:var(--red);color:#fff}
 button[aria-pressed=true]{background:#f3e6cf;color:#2b2420}
-.pad{display:none;justify-content:space-between;gap:10px;padding:10px 2px 2px;user-select:none;-webkit-user-select:none}
-.pad div{display:flex;gap:8px}
-.pad button{min-width:54px;padding:0 10px;min-height:60px;font-size:17px;touch-action:none}
+.pad{display:none;justify-content:space-between;gap:12px;padding:12px max(14px,env(safe-area-inset-right)) 4px max(14px,env(safe-area-inset-left));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pad .btns{display:flex;gap:6px;flex:0 0 auto}
+.pad button{min-width:52px;padding:0 8px;min-height:76px;font-size:16px;touch-action:none}
 .pad button.on{background:var(--red)}
+/* one steering strip: a touch anywhere on its left half steers left, right half steers right; a thumb can slide across */
+.steer{flex:1 1 0;max-width:330px;display:flex;min-height:76px;border-radius:12px;background:#3d342d;touch-action:none;overflow:hidden;cursor:pointer}
+.steer span{flex:1;display:grid;place-items:center;font-size:24px;color:#f3e6cf}
+.steer span+span{border-left:2px solid #1a1410}
+.steer span.on{background:var(--red);color:#fff}
+/* narrow phones: Drift over Brake beside a tall Gas, so the steering strip gets the room */
+@media (max-width:520px){.pad .btns{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr}
+ .pad .btns button{min-height:42px;min-width:64px;font-size:15px}
+ .pad .btns button.go{grid-column:2;grid-row:1/3;min-height:90px;min-width:70px}
+ .steer{min-height:90px}}
 @media (pointer:coarse){.pad{display:flex}}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
 .how section{background:var(--card);border-radius:14px;padding:16px 18px}
@@ -51,8 +61,8 @@ kbd{font:600 13px Rubik,sans-serif;background:var(--panel);color:#f3e6cf;border-
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
 <div class="pad" id="pad">
-<div><button data-k="ArrowLeft" aria-label="Steer left">◀</button><button data-k="ArrowRight" aria-label="Steer right">▶</button></div>
-<div><button data-k="Space">Drift</button><button data-k="ArrowDown">Brake</button><button data-k="ArrowUp" class="go">Gas</button></div>
+<div class="steer" id="steer" role="group" aria-label="Steering"><span data-k="ArrowLeft" aria-label="Steer left">◀</span><span data-k="ArrowRight" aria-label="Steer right">▶</span></div>
+<div class="btns"><button data-k="Space">Drift</button><button data-k="ArrowDown">Brake</button><button data-k="ArrowUp" class="go">Gas</button></div>
 </div>
 <div class="bar"><span id="best">Best lap: none yet</span>
 <span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
@@ -249,7 +259,15 @@ addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>key
 cv.addEventListener('pointerdown',()=>{audioOn();if(state=='menu'||state=='done')startRace()});
 document.querySelectorAll('#pad button').forEach(btn=>{const k=btn.dataset.k;
  const on=e=>{e.preventDefault();audioOn();keys.add(k);btn.classList.add('on');if(state=='menu'||state=='done')startRace()},off=()=>{keys.delete(k);btn.classList.remove('on')};
- btn.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,off));btn.addEventListener('contextmenu',e=>e.preventDefault())});
+ btn.addEventListener('pointerdown',e=>{on(e);try{btn.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,off));btn.addEventListener('contextmenu',e=>e.preventDefault())});
+// steering strip: each finger is tracked and its side is worked out from where it is now
+{const st=document.getElementById('steer'),[sl,sr]=st.children,fing=new Map();
+ const sync=()=>{const v=[...fing.values()];[[sl,'ArrowLeft',-1],[sr,'ArrowRight',1]].forEach(([el,k,d])=>{const on=v.includes(d);el.classList.toggle('on',on);on?keys.add(k):keys.delete(k)})};
+ const side=e=>{const r=st.getBoundingClientRect();return e.clientX<r.left+r.width/2?-1:1};
+ st.addEventListener('pointerdown',e=>{e.preventDefault();audioOn();try{st.setPointerCapture(e.pointerId)}catch(_){}fing.set(e.pointerId,side(e));sync();if(state=='menu'||state=='done')startRace()});
+ st.addEventListener('pointermove',e=>{if(fing.has(e.pointerId)){fing.set(e.pointerId,side(e));sync()}});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>st.addEventListener(ev,e=>{if(fing.delete(e.pointerId))sync()}));
+ st.addEventListener('contextmenu',e=>e.preventDefault())}
 document.getElementById('again').addEventListener('click',()=>{audioOn();startRace()});
 const k=c=>keys.has(c);
 
