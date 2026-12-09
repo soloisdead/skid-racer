@@ -324,6 +324,9 @@ function laps(c){if(c.fin!=null)return;while(Math.floor(c.dist/N)>c.laps&&c.dist
  if(c.laps>=LAPS){c.fin=raceT;if(c===player)doneT=raceT;break}}}
 function clods(c,n,col){const fx=Math.cos(c.a),fy=Math.sin(c.a);for(let i=0;i<n&&parts.length<500;i++){const side=Math.random()<.5?-8:8;
  parts.push({x:c.x-fx*12-fy*side,y:c.y-fy*12+fx*side,z:c.gz+1,g:c.gz,vx:-c.vx*.15+(Math.random()-.5)*90,vy:-c.vy*.15+(Math.random()-.5)*90,vz:60+Math.random()*110,l:0,m:.5+Math.random()*.5,col:col||(Math.random()<.6?TS.clod:TS.t[0])})}}
+// phone buzz while the player's car skids: short pulses, longer the harder it slides (Android; iPhone browsers have no vibration)
+let buzT=0;function buzz(dt){if(!navigator.vibrate)return;buzT-=dt;
+ if(state=='race'&&player.fin==null&&player.z==0&&player.slip>85&&buzT<=0){try{navigator.vibrate(Math.round(clamp(25+(player.slip-85)/5,25,60)))}catch(e){}buzT=.12}}
 function skid(c){const fx=Math.cos(c.a),fy=Math.sin(c.a),w=[[-12,-9],[-12,9],[12,-9],[12,9]].map(([u,v])=>[c.x+fx*u-fy*v,c.y+fy*u+fx*v]);
  const on=c.z==0&&c.slip>65&&E[c.idx]<1,P=(x,y)=>[x*SC,(y*KY-(c.gz+(x-c.x)*c.gx+(y-c.y)*c.gy)*KZ)*SC];
  if(on&&c.wl){G.strokeStyle='rgba(55,20,10,.38)';G.lineWidth=2.5;G.lineCap='round';G.beginPath();
@@ -339,6 +342,7 @@ function update(dt){clock+=dt;
     const want=(k('ArrowRight')||k('KeyD')?1:0)-(k('ArrowLeft')||k('KeyA')?1:0);c.steer+=clamp(want-c.steer,-h*7,h*7)}
    phys(c,h)});bump()}
   cars.forEach(c=>{laps(c);skid(c);if(c.z==0&&sp(c)>120&&Math.random()<(c.slip>80?.8:.12))clods(c,1)});
+  buzz(dt);
   if(state=='race'&&player.fin!=null&&(cars.every(c=>c.fin!=null)||raceT-doneT>7))state='done'}
  parts=parts.filter(p=>(p.l+=dt)<p.m&&p.z>=p.g);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vz-=500*dt;p.z+=p.vz*dt});
  const ahead=state=='menu'?0:.3;cam.x+=(player.x+player.vx*ahead-cam.x)*Math.min(1,dt*4);cam.y+=(player.y+player.vy*ahead-cam.y)*Math.min(1,dt*4)}
