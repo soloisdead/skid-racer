@@ -7,9 +7,11 @@ A top-down drift racer for the browser. Race three computer opponents over three
 | File | View |
 |---|---|
 | `index.html` | Straight top-down camera, smooth vector art |
-| `three-quarter/index.html` | Tilted three-quarter overhead camera, 16-bit pixel art, real-time 3D cars, desert and snow settings |
+| `three-quarter/index.html` | Corner-on isometric-style camera, 16-bit pixel art, real-time 3D cars, desert and snow settings |
 
 Open either file in a browser. There's no build step and nothing to install.
+
+What the prototypes have settled, what is still open and the proposed MVP scope are in [DECISIONS.md](DECISIONS.md).
 
 ## Controls
 

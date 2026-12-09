@@ -1,0 +1,64 @@
+# Skid Racer: prototype decisions
+
+What the prototypes have settled, what is still open, and a first cut at the MVP scope.
+Last updated 9 December 2026 (3/4 view, build 15).
+
+**Prototype** means answering risky questions cheaply; the code may be thrown away.
+**MVP** means the smallest real game we would let other people play.
+
+## Decided
+
+These were chosen by playing the prototypes, or confirmed after trying the alternatives.
+
+| Area | Decision | Why |
+| --- | --- | --- |
+| Main prototype | Carry on with the 3/4 view (`three-quarter/`). The top-down prototype (`index.html`) stays as a reference and gets no more work. | The 3/4 view is closer to the look we want. |
+| Camera | Fixed isometric-style view: the map turned 45° so the track runs diagonally, seen from 35° above the ground. The camera follows the player and looks slightly ahead. | Tried a straight-on view tilted 50°: it felt too top-down. The corner-on view is closer to classic isometric racers. |
+| Art direction | Low-resolution pixel art scaled up with hard edges, dithered ground, real-time 3D box models for cars, flat sprites for people and trees. All original art: no copied brands, signs or tracks. | Gives the retro look and stays cheap to make. |
+| Touch controls | Two big hold-to-steer buttons (◀ ▶) on the left with no gap between them; Drift, Brake and Gas on the right. A press keeps its side until the thumb lifts. In portrait, Drift sits over Brake beside a tall Gas. | Small buttons were often missed. A sliding steer strip, with or without a neutral zone, felt confusing and was dropped. |
+| Keyboard controls | Arrows or WASD to drive, Space for the handbrake, R to restart, M to mute. | Standard and works. |
+| Skid feedback | Skid marks, dust, a tyre screech and, on Android, a short phone buzz while sliding. | iPhone browsers have no vibration, so the buzz can't be the only cue. |
+| Track features | Keep: banked horseshoe (high line is fastest), crossover bridge, a jump, hairpins, drivable kerbs, slower runoff. | Each one changes how you drive a corner. |
+| Walls and kerbs | Kerbs are drivable with a little less grip. Hitting a wall keeps your speed along the wall and turns the nose with it. | Cars used to almost stop on kerbs, which felt unfair. |
+| Settings | Two looks for the same layout: Canyon (red clay, desert) and Frost (snowy, a little less grip). | Cheap variety, and it tests that grip changes are noticeable. |
+| Tech | One HTML file per prototype, plain canvas, no engine, no build step. Track painting uses filled shapes only, never wide strokes. | Fast to change. Safari leaves cracks in very wide strokes. |
+| Versioning | A build number is shown under the title. | Makes it easy to check which version a phone is showing. |
+| Home | All Skid Racer work lives in `soloisdead/skid-racer`. | |
+
+## Current numbers (tuned by feel, not yet tested with other players)
+
+- Track: 92 half-width plus 12 kerb; samples every 14 units; 3 laps.
+- Dirt: top speed 410, grip 4.2. Kerb: 370, 3.8. Runoff: 250, 3.2. Frost multiplies grip by 0.86.
+- Steering builds up with speed (full from 120) and eases off slightly near top speed; the handbrake gives 1.45× steering and almost no sideways grip.
+- Bank: rim up to 62 high; extra grip on the slope; below about 260 speed cars slide downhill.
+- Bridge: 70 high; ramps of 16 samples.
+- Computer cars: about 22.4 to 23.3 seconds a lap, with mild catch-up for cars that fall behind.
+
+## Still open
+
+1. **Is it fun for other people?** Not tested yet. This is the most important open question.
+2. **Handling:** how strong drifting should be, and whether the handbrake is too easy or too hard to use.
+3. **Touch steering:** are big buttons good enough for a whole championship, or should we try tilt steering or an on-screen wheel?
+4. **Camera:** zoom level, and whether you can see far enough ahead at top speed, especially in portrait.
+5. **Opponents:** difficulty, how much catch-up is fair, and how hard car-to-car bumps should be.
+6. **Car variety:** one car that handles the same for everyone, or several cars with different grip, speed and weight?
+7. **Pickups or not:** turbo boosts, oil slicks and the like, or pure racing?
+8. **Sound:** the current sound effects are made in code as placeholders.
+9. **Tech for the MVP:** stay with one file and plain canvas, or split into modules with a simple build?
+
+## How to close the open questions
+
+- Let 3 to 5 people play on their own phones and on a laptop, explaining nothing. Watch where they crash, what they ask about, and whether they ask for another race.
+- Write down lap times and where people leave the track.
+- Change one thing at a time and keep the decisions above up to date.
+
+## MVP scope (proposal, not yet agreed)
+
+- 3 tracks, each with at least one signature feature (banking, a bridge, jumps).
+- 4 cars with clearly different handling.
+- A championship of races, with points and standings.
+- Best laps and results saved on the device.
+- Touch and keyboard controls, plus game controller support if it is cheap to add.
+- Proper sound effects and one music loop.
+
+Not in the MVP: online play, a track editor, accounts, unlocks or shops.
