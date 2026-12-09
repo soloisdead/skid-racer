@@ -47,6 +47,16 @@ button[aria-pressed=true]{background:#f3e6cf;color:#2b2420}
  .pad .btns button.go{grid-column:2;grid-row:1/3;min-height:90px;min-width:62px}
  .steer{min-height:90px}}
 @media (pointer:coarse){.pad{display:flex}}
+/* Point mode: a drag area on the left (aim the car), one big Drift button that charges a boost on the right */
+body.pt #pad{display:none!important}body:not(.pt) #pad2{display:none!important}
+.stick{position:relative;flex:1 1 0;max-width:360px;min-height:96px;border-radius:12px;background:#3d342d;touch-action:none;overflow:hidden;cursor:pointer}
+.stick .hint{position:absolute;inset:0;display:grid;place-items:center;color:#a89880;font-size:14px;pointer-events:none}
+.stick .ring,.stick .knob{position:absolute;border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%)}
+.stick .ring{width:84px;height:84px;border:2px solid rgba(243,230,207,.35)}
+.stick .knob{width:34px;height:34px;background:var(--red)}
+.stick.on .ring,.stick.on .knob{display:block}.stick.on .hint{display:none}
+.pad button.dbig{min-width:118px;min-height:96px;font-size:18px;line-height:1.15}
+.pad button.dbig small{display:block;font-size:11px;font-weight:400;opacity:.8}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
 .how section{background:var(--card);border-radius:14px;padding:16px 18px}
 .how h2{font:400 13px/1.4 "Press Start 2P",monospace;margin:0 0 10px;color:var(--red)}
@@ -57,15 +67,19 @@ kbd{font:600 13px Rubik,sans-serif;background:var(--panel);color:#f3e6cf;border-
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 16</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 17</span></p></header>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
 <div class="pad" id="pad">
 <div class="steer" id="steer" role="group" aria-label="Steering"><span data-k="ArrowLeft" aria-label="Steer left">◀</span><span data-k="ArrowRight" aria-label="Steer right">▶</span></div>
 <div class="btns"><button data-k="Space">Drift</button><button data-k="ArrowDown">Brake</button><button data-k="ArrowUp" class="go">Gas</button></div>
 </div>
+<div class="pad" id="pad2">
+<div class="stick" id="stick" role="group" aria-label="Drag to aim the car"><span class="hint">Drag to aim the car</span><span class="ring"></span><span class="knob"></span></div>
+<button data-k="Space" class="dbig go">Drift<small>hold, let go = boost</small></button>
+</div>
 <div class="bar"><span id="best">Best lap: none yet</span>
-<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
+<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="ctl" title="Switch the touch controls">Controls: Buttons</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
 </div>
 <div class="how">
 <section><h2>Controls</h2><ul><li><kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer</li><li><kbd>Space</kbd> drift: loosens the rear and keeps the power on, <kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
@@ -264,7 +278,7 @@ let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0},par
 try{best=parseFloat(localStorage.getItem('skidracer34.best'))||null}catch(e){}
 function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=i%2?32:-32;
  return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
- gz:0,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0}});
+ gz:0,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
  player=cars[0];cam.x=player.x;cam.y=player.y;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
 function setTheme(t){theme=t;TS=THEMES[t];try{localStorage.setItem('skidracer34.theme',t)}catch(e){}
@@ -277,9 +291,22 @@ addEventListener('keydown',e=>{audioOn();if(DRIVE.has(e.code))e.preventDefault()
  if(e.code=='Enter'&&(state=='menu'||state=='done'))startRace();if(e.code=='KeyR'&&state!='menu')startRace();if(e.code=='KeyM')toggleMute()});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 cv.addEventListener('pointerdown',()=>{audioOn();if(state=='menu'||state=='done')startRace()});
-document.querySelectorAll('#pad button').forEach(btn=>{const k=btn.dataset.k;
+document.querySelectorAll('.pad button').forEach(btn=>{const k=btn.dataset.k;
  const on=e=>{e.preventDefault();audioOn();keys.add(k);btn.classList.add('on');if(state=='menu'||state=='done')startRace()},off=()=>{keys.delete(k);btn.classList.remove('on')};
  btn.addEventListener('pointerdown',e=>{on(e);try{btn.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,off));btn.addEventListener('contextmenu',e=>e.preventDefault())});
+// control mode: 'btn' (steer buttons, Drift, Brake, Gas) or 'pt' (drag to aim, automatic gas, Drift charges a boost)
+let ctl='btn';try{if(localStorage.getItem('skidracer34.ctl')=='pt')ctl='pt'}catch(e){}
+const ctlBtn=document.getElementById('ctl'),setCtl=m=>{ctl=m;document.body.classList.toggle('pt',m=='pt');ctlBtn.textContent='Controls: '+(m=='pt'?'Point':'Buttons');try{localStorage.setItem('skidracer34.ctl',m)}catch(e){}};
+setCtl(ctl);ctlBtn.addEventListener('click',()=>setCtl(ctl=='pt'?'btn':'pt'));
+// drag area: the thumb's direction from where it first touched, turned from screen into map directions, is where the car aims
+let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.ring'),knob=st.querySelector('.knob');let id=null,o=null;
+ const pos=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ st.addEventListener('pointerdown',e=>{e.preventDefault();audioOn();if(id!=null)return;id=e.pointerId;try{st.setPointerCapture(id)}catch(_){}o=pos(e);aim=null;
+  st.classList.add('on');ring.style.left=knob.style.left=o[0]+'px';ring.style.top=knob.style.top=o[1]+'px';if(state=='menu'||state=='done')startRace()});
+ st.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const [x,y]=pos(e),dx=x-o[0],dy=y-o[1],d=Math.hypot(dx,dy),k=Math.min(1,40/(d||1));
+  knob.style.left=o[0]+dx*k+'px';knob.style.top=o[1]+dy*k+'px';if(d>10){const wx=dx*CY+dy/KY*SY,wy=-dx*SY+dy/KY*CY;aim=Math.atan2(wy,wx)}});
+ const up=e=>{if(e.pointerId!==id)return;id=null;aim=null;st.classList.remove('on')};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>st.addEventListener(ev,up));
+ st.addEventListener('contextmenu',e=>e.preventDefault())}
 // steering buttons: each finger keeps the side it pressed until it lifts, even if it rolls across
 {const st=document.getElementById('steer'),[sl,sr]=st.children,fing=new Map();
  const sync=()=>{const v=[...fing.values()];[[sl,'ArrowLeft',-1],[sr,'ArrowRight',1]].forEach(([el,k,d])=>{const on=v.includes(d);el.classList.toggle('on',on);on?keys.add(k):keys.delete(k)})};
@@ -300,7 +327,7 @@ function thud(k){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillat
 function toggleMute(){muted=!muted;muteBtn.textContent='Sound: '+(muted?'off':'on')}
 muteBtn.addEventListener('click',toggleMute);
 function sound(){if(!ac||!player)return;const t=ac.currentTime,s=sp(player),on=!muted&&state!='menu';
- engG.gain.setTargetAtTime(on?.035:0,t,.08);eng.frequency.setTargetAtTime(45+s*.28+(player.thr?16:0)+((s/4)%20),t,.05);
+ engG.gain.setTargetAtTime(on?.035:0,t,.08);eng.frequency.setTargetAtTime(45+s*.28+(player.thr?16:0)+(player.boostT>0?30:0)+((s/4)%20),t,.05);
  nzG.gain.setTargetAtTime(on&&player.z==0?clamp((player.slip-60)/400,0,.13):0,t,.05)}
 
 /* ---------- simulation ---------- */
@@ -323,12 +350,16 @@ function phys(c,dt){
  if(c.z>0){c.vz-=1150*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=0;clods(c,14)}}
  else{const sf=surfAt(c);
   // Drift (handbrake) keeps the power on unless braking, so a single thumb can go Gas -> Drift without the car dying
-  const gas=c.thr?1:c.hb&&!c.brk?.85:0;
+  const gas=c.thr?c.thr:c.hb&&!c.brk?.85:0;
   if(gas)vf+=420*gas*(1-vf/sf.max)*dt;
   if(c.brk){if(vf>25)vf-=700*dt;else vf=Math.max(vf-320*dt,-150)}
   if(!gas&&!c.brk||sf!==DIRT)vf-=vf*sf.drag*dt*(gas?.5:1);
   if(c.hb)vf-=vf*.15*dt;
   {const tv=TV(c.idx);vf-=450*eSlope(c.idx)*(fx*tv[0]+fy*tv[1])*dt}
+  // Point mode boost: a drift that is really sliding fills the meter (full in about 1.1 s); letting go of Drift fires it
+  if(c.pb){if(c.hb){if(c.slip>70&&Math.abs(vf)>110)c.chg=Math.min(1,c.chg+dt*.9)}
+   else if(c.chg>0){if(c.chg>.2){c.boostT=.35+c.chg*.75;c.boostK=c.chg;if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}}c.chg=0}}
+  if(c.boostT>0){c.boostT-=dt;if(vf>0)vf+=(260+200*c.boostK)*(1-vf/(sf.max*1.22))*dt}
   // loose: how free the rear is. Drift sets it quickly; after letting go grip returns over about a second, so a slide
   // can be held on the gas. A car that is already sliding grips less until it straightens (slides carry on).
   c.loose=c.hb?Math.min(1,c.loose+6*dt):Math.max(0,c.loose-1.1*dt);
@@ -376,11 +407,17 @@ function update(dt){clock+=dt;
   const lead=Math.max(...cars.map(c=>c.dist));
   cars.forEach(c=>{c.rb=clamp(1-(c.dist-player.dist)/N*.16,.9,1.07);if(c.dist<lead-N*.4)c.rb=Math.max(c.rb,1.05)});
   const st=4,h=dt/st;for(let s=0;s<st;s++){cars.forEach(c=>{
-   if(c.ai||c.fin!=null||state=='done')ai(c,h);else{c.thr=k('ArrowUp')||k('KeyW')?1:0;c.brk=k('ArrowDown')||k('KeyS')?1:0;c.hb=k('Space')?1:0;
-    const want=(k('ArrowRight')||k('KeyD')?1:0)-(k('ArrowLeft')||k('KeyA')?1:0);c.steer+=clamp(want-c.steer,-h*7,h*7)}
+   if(c.ai||c.fin!=null||state=='done')ai(c,h);else{c.brk=k('ArrowDown')||k('KeyS')?1:0;c.hb=k('Space')?1:0;c.pb=ctl=='pt';c.thr=c.pb?(c.brk||c.hb?0:1):k('ArrowUp')||k('KeyW')?1:0;
+    let want=(k('ArrowRight')||k('KeyD')?1:0)-(k('ArrowLeft')||k('KeyA')?1:0);
+    // Point mode: aim sharply away from the car's heading and the gas eases off; aim behind it to brake, then reverse
+    if(c.pb&&aim!=null){const d=wrapA(aim-c.a),ad=Math.abs(d),vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);
+     if(ad>2.3&&!c.hb){c.thr=0;c.brk=1;want=vf<40?clamp(-wrapA(aim-c.a-Math.PI)*2.4,-1,1):0}
+     else{want=clamp(d*2.4,-1,1);if(!c.hb&&!c.brk)c.thr=1-.75*clamp((ad-.6)/1,0,1)}}
+    c.steer+=clamp(want-c.steer,-h*7,h*7)}
    phys(c,h)});bump()}
   cars.forEach(c=>{laps(c);skid(c);if(c.z==0&&sp(c)>120&&Math.random()<(c.slip>80?.8:.12))clods(c,1)});
   buzz(dt);
+  if(player.boostT>0&&player.z==0&&Math.random()<.9){const c=player,fx=Math.cos(c.a),fy=Math.sin(c.a);parts.push({x:c.x-fx*22,y:c.y-fy*22,z:c.gz+5,g:c.gz,vx:c.vx*.5-fx*120+(Math.random()-.5)*40,vy:c.vy*.5-fy*120+(Math.random()-.5)*40,vz:20+Math.random()*30,l:0,m:.18+Math.random()*.12,col:Math.random()<.5?'#ff8a1e':'#ffd34a'})}
   if(state=='race'&&player.fin!=null&&(cars.every(c=>c.fin!=null)||raceT-doneT>7))state='done'}
  parts=parts.filter(p=>(p.l+=dt)<p.m&&p.z>=p.g);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vz-=500*dt;p.z+=p.vz*dt});
  const ahead=state=='menu'?0:.3;cam.x+=(player.x+player.vx*ahead-cam.x)*Math.min(1,dt*4);cam.y+=(player.y+player.vy*ahead-cam.y)*Math.min(1,dt*4)}
@@ -424,6 +461,8 @@ function draw(){
  ctx.drawImage(scr,0,0,LW,LH,0,0,cv.width,cv.height);
  // HUD in full resolution
  ctx.setTransform(dpr,0,0,dpr,0,0);
+ if(player.pb&&(player.chg>0||player.boostT>0)){const x=(sx(player.x,player.y)-ox)*PX,y=(sy(player.x,player.y,player.gz+player.z)-oy-30)*PX,w=44,f=player.boostT>0?1:player.chg;
+  ctx.fillStyle='rgba(20,14,10,.75)';ctx.fillRect(x-w/2-2,y-2,w+4,9);ctx.fillStyle=player.boostT>0?'#ff8a1e':f>.2?'#f6d33c':'#a89880';ctx.fillRect(x-w/2,y,Math.round(w*f),5)}
  ctx.font='600 11px Rubik,sans-serif';ctx.textAlign='center';cars.forEach(c=>{if(!c.ai)return;const x=(sx(c.x,c.y)-ox)*PX,y=(sy(c.x,c.y,c.gz+c.z)-oy-24)*PX;if(x<0||x>cw||y<0||y>ch)return;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(c.name,x+1,y+1);ctx.fillStyle='#fff';ctx.fillText(c.name,x,y)});ctx.textAlign='left';
  const st=standings(),pos=st.indexOf(player)+1,small=cw<520;
  if(state!='menu'){const bw=small?150:200,bh=small?64:76;ctx.fillStyle='rgba(20,14,10,.8)';ctx.fillRect(10,10,bw,bh);

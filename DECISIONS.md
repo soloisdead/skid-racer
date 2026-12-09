@@ -27,6 +27,15 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | Versioning | A build number is shown under the title. | Makes it easy to check which version a phone is showing. |
 | Home | All Skid Racer work lives in `soloisdead/skid-racer`. | |
 
+## Being compared
+
+| Area | Option A | Option B |
+| --- | --- | --- |
+| Touch controls | **Buttons** (default): ◀ ▶ on the left; Drift, Brake and Gas on the right. | **Point** (build 17): drag to aim the car on screen, automatic gas, aim away to ease off or behind to reverse, one big Drift button that charges a boost. |
+
+The first playtest found Brake is never used, which is why Point has no brake button.
+Decide after playing both: which one makes you want another race?
+
 ## Current numbers (tuned by feel, not yet tested with other players)
 
 - Track: 92 half-width plus 12 kerb; samples every 14 units; 3 laps.
