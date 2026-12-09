@@ -91,14 +91,14 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 
 /* ---------- track ---------- */
 // start straight, sweeper, chicane, banked horseshoe, esses, tight hairpin, jump straight, medium hairpin, back straight
-const CP=[[440,1250],[430,800],[560,440],[850,330],[1050,350],[1190,250],[1340,340],[1650,330],[1955,378],[2096,353],[2221,425],[2270,560],[2221,695],[2096,767],[1955,742],[1760,690],[1580,780],[1480,930],[1300,950],[1220,1060],[1130,1190],[1050,1325],[970,1450],[890,1590],[930,1700],[1100,1730],[1450,1720],[1750,1700],[1960,1660],[2050,1510],[1960,1370],[1750,1330],[1450,1325],[1050,1325],[650,1330],[490,1310]];
+const CP=[[432,1120],[430,800],[560,440],[850,330],[1050,350],[1190,250],[1340,340],[1650,330],[1955,378],[2096,353],[2221,425],[2270,560],[2221,695],[2096,767],[1955,742],[1760,690],[1580,780],[1480,930],[1300,950],[1220,1060],[1130,1190],[1050,1325],[970,1450],[890,1590],[930,1700],[1100,1730],[1450,1720],[1750,1700],[1960,1660],[2050,1510],[1960,1370],[1750,1330],[1450,1325],[1050,1325],[700,1330],[570,1315],[475,1245]];
 const cr=(p0,p1,p2,p3,t)=>[0,1].map(i=>.5*(2*p1[i]+(-p0[i]+p2[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t*t+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*t*t*t));
 const raw=[];for(let i=0;i<CP.length;i++){const n=CP.length;for(let k=0;k<60;k++)raw.push(cr(CP[(i-1+n)%n],CP[i],CP[(i+1)%n],CP[(i+2)%n],k/60))}
 let S=[raw[0]];
 {let acc=0;for(let i=1;i<=raw.length;i++){let a=raw[i-1];const b=raw[i%raw.length];let d=Math.hypot(b[0]-a[0],b[1]-a[1]);
  while(acc+d>=14){const t=(14-acc)/d,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];S.push(p);a=p;d=Math.hypot(b[0]-a[0],b[1]-a[1]);acc=0}acc+=d}}
 if(Math.hypot(S[S.length-1][0]-S[0][0],S[S.length-1][1]-S[0][1])<7)S.pop();
-{let bi=0,bd=1e9;S.forEach((p,i)=>{const d=Math.hypot(p[0]-440,p[1]-1000);if(d<bd){bd=d;bi=i}});S=S.slice(bi).concat(S.slice(0,bi))}
+{let bi=0,bd=1e9;S.forEach((p,i)=>{const d=Math.hypot(p[0]-438,p[1]-930);if(d<bd){bd=d;bi=i}});S=S.slice(bi).concat(S.slice(0,bi))}
 const N=S.length,NV=[],ANG=[];
 for(let i=0;i<N;i++){const a=S[(i-1+N)%N],b=S[(i+1)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]),tx=(b[0]-a[0])/l,ty=(b[1]-a[1])/l;NV[i]=[-ty,tx];ANG[i]=Math.atan2(ty,tx)}
 function nearestFull(x,y){let bi=0,bd=1e18;for(let i=0;i<N;i++){const d=(S[i][0]-x)**2+(S[i][1]-y)**2;if(d<bd){bd=d;bi=i}}return bi}
@@ -233,7 +233,7 @@ const BP=[];{const P3=(i,l,z)=>[S[i][0]+NV[i][0]*l,S[i][1]+NV[i][1]*l,z],Lb=[-HW
   for(let b=0;b<Lb.length-1;b++)add([P3(i,Lb[b],E[i]),P3(j,Lb[b],E[j]),P3(j,Lb[b+1],E[j]),P3(i,Lb[b+1],E[i])],span?'deck':b==0||b==Lb.length-2?'kerb':'ramp',i,[0,0,1]);
   for(const sd of [-1,1]){const o=sd*(HW+KERB),out=[NV[i][0]*sd,NV[i][1]*sd,0];
    if(span){add([P3(i,o,E[i]),P3(j,o,E[j]),P3(j,o,E[j]+9),P3(i,o,E[i]+9)],'rail',i,out);add([P3(i,o,E[i]-12),P3(j,o,E[j]-12),P3(j,o,E[j]),P3(i,o,E[i])],'fascia',i,out)}
-   else if(E[i]>.5||E[j]>.5)add([P3(i,o,E[i]),P3(j,o,E[j]),P3(j,o+sd*E[j]*.9,0),P3(i,o+sd*E[i]*.9,0)],'bank',i,[out[0],out[1],.6])}}}
+   else if(E[i]>.5||E[j]>.5)add([P3(i,o,E[i]),P3(j,o,E[j]),P3(j,o,0),P3(i,o,0)],'bank',i,out)}}}
 function drawPiece(q,ox,oy){const v=q.b,shade=(h,m=1)=>`rgb(${hex(h).map(x=>Math.min(255,x*v*m|0))})`;
  sc.fillStyle=q.type=='deck'?shade('#a0703e',q.i&1?.88:1):q.type=='kerb'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='ramp'?shade(TS.t[1]):q.type=='rail'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='fascia'?shade('#5b3a1e'):shade(TS.wall,(q.i>>2)&1?.95:1);
  sc.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y)-ox,py=sy(x,y,z)-oy;n?sc.lineTo(px,py):sc.moveTo(px,py)});sc.closePath();sc.fill();sc.strokeStyle=sc.fillStyle;sc.lineWidth=.7;sc.stroke();
