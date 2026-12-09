@@ -56,8 +56,7 @@ Decide after playing both: which one makes you want another race?
 - Bumping into other cars is so soft it is hardly noticeable: needs to be stronger.
 - Three laps is the right length for now.
 
-Owner, 9 Dec 2026, build 18 (landscape, Point controls):
-
+**9 December 2026, the owner, on iPhone (build 18, landscape, Point controls):**
 - Point controls are fun: "I want to keep playing again and again."
 - Pressing Drift flashed a big grey box on screen: Safari's tap highlight on the half-screen Drift area. Turned off in build 19.
 
