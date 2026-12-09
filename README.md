@@ -33,7 +33,7 @@ On touch screens, on-screen buttons appear under the race view.
 
 ## The three-quarter view (prototype 2)
 
-- **Camera:** fixed, tilted 50° above the ground. A world point `(x, y, z)` lands on screen at `(x, y·sin50° − z·cos50°)`, so the ground is squashed vertically and upright things show their sides.
+- **Camera:** fixed, looking at the map corner-on (turned 45°) from 35° above the ground, so the track runs diagonally across the screen. A world point `(x, y, z)` is first turned 45° to `(u, v)`, then lands on screen at `(u, v·sin35° − z·cos35°)`, so the ground is squashed vertically and upright things show their sides. The ground image is painted once through the same turn.
 - **Ground:** painted once into an image in that projection, then dithered with a 4×4 Bayer pattern and value noise for the 16-bit look. Skid marks are drawn into the same image.
 - **Cars:** small 3D models made of boxes and tapered boxes. They're projected, back-face culled and flat-shaded every frame, so they turn smoothly to any angle.
 - **Pixels:** the scene is drawn into a low-resolution canvas (about 300–520 px wide) and scaled up without smoothing. The HUD is drawn at full resolution on top.
