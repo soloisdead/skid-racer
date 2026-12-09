@@ -57,7 +57,7 @@ kbd{font:600 13px Rubik,sans-serif;background:var(--panel);color:#f3e6cf;border-
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 14</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 15</span></p></header>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
 <div class="pad" id="pad">
@@ -142,14 +142,28 @@ const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function paint(){
  const g=GB;g.setTransform(1,0,0,1,0,0);g.fillStyle=TS.g[1];g.fillRect(0,0,GW,GH);g.setTransform(...WT);
- // the road is one open stroke that leaves out the raised part of the crossover (the bridge pieces draw that).
- // It runs a few samples under the low ends of both ramps (up to 20 high), so the join never shows sand;
- // the ramp's side walls hide that overlap. The dark edge under it is shifted straight down the screen.
+ // The road leaves out the raised part of the crossover (the bridge pieces draw that) and runs a few samples
+ // under the low ends of both ramps (up to 20 high), where the ramp side walls hide it.
+ // It is built from filled shapes, not wide canvas strokes: Safari leaves cracks in very wide strokes.
+ // Bands (dark edge, red kerb, road) are a chain of overlapping circles, one per sample, filled as one shape;
+ // the white kerb stripes are one block per sample step. The dark edge is shifted straight down the screen.
  let RK=SPAN+RAMP;while(RK>SPAN&&E[(XI+RK-1)%N]<=20)RK--;
- const R0=(XI+RK)%N,RN=N-2*RK,road=(lw,st,dash,dn=0)=>{const ex=dn*SY,ey=dn*CY;g.beginPath();
-  for(let n=0;n<=RN;n++){const p=S[(R0+n)%N];n?g.lineTo(p[0]+ex,p[1]+ey):g.moveTo(p[0]+ex,p[1]+ey)}
-  g.lineWidth=lw;g.strokeStyle=st;g.setLineDash(dash||[]);g.lineJoin='round';g.lineCap='butt';g.stroke();g.setLineDash([])};
- road((HW+KERB)*2,TS.side,null,7);road((HW+KERB)*2,'#d8321e');road((HW+KERB)*2,'#f2eee6',[18,18]);road(HW*2,TS.t[1]);
+ const R0=(XI+RK)%N,RN=N-2*RK,idx=n=>(R0+n)%N;
+ const band=(r,col,dn=0)=>{const ex=dn*SY,ey=dn*CY;g.beginPath();
+  for(let n=0;n<=RN;n++){const p=S[idx(n)],x=p[0]+ex,y=p[1]+ey;g.moveTo(x+r,y);g.arc(x,y,r,0,TAU)}
+  g.fillStyle=col;g.fill()};
+ // square off both ends (the circles would leave round caps): clip away a box just past each end
+ g.save();g.beginPath();g.rect(-1e4,-1e4,3e4,3e4);
+ for(const [e,f] of [[idx(0),idx(1)],[idx(RN),idx(RN-1)]]){const d=[S[e][0]-S[f][0],S[e][1]-S[f][1]],l=Math.hypot(...d),dx=d[0]/l,dy=d[1]/l,w=150,L=160;
+  const P=(u,v)=>[S[e][0]+dx*u+NV[e][0]*v,S[e][1]+dy*u+NV[e][1]*v];g.moveTo(...P(0,-w));g.lineTo(...P(L,-w));g.lineTo(...P(L,w));g.lineTo(...P(0,w));g.closePath()}
+ g.clip('evenodd');
+ band(HW+KERB,TS.side,7);band(HW+KERB,'#d8321e');
+ g.fillStyle='#f2eee6';const KW=HW+KERB;
+ for(let n=0;n<RN;n++){const i=idx(n),j=idx(n+1);if(!((i>>0)&1))continue;
+  for(const sd of [-1,1]){const a0=[S[i][0]+NV[i][0]*HW*sd,S[i][1]+NV[i][1]*HW*sd],a1=[S[i][0]+NV[i][0]*KW*sd,S[i][1]+NV[i][1]*KW*sd],
+   b1=[S[j][0]+NV[j][0]*KW*sd,S[j][1]+NV[j][1]*KW*sd],b0=[S[j][0]+NV[j][0]*HW*sd,S[j][1]+NV[j][1]*HW*sd];
+   g.beginPath();g.moveTo(...a0);g.lineTo(...a1);g.lineTo(...b1);g.lineTo(...b0);g.closePath();g.fill()}}
+ band(HW,TS.t[1]);g.restore();
  g.setTransform(1,0,0,1,0,0);
  // the banked horseshoe: shaded 3D quads (surface slices, raised outer kerb, rim wall), painted back to front
  const mask=mk(GW,GH),MG=mask.getContext('2d'),tb=hex(TS.t[1]),qs=[],Q=[-HW,-HW*.75,-HW*.5,-HW*.25,0,HW*.25,HW*.5,HW*.75,HW,HW+KERB];
