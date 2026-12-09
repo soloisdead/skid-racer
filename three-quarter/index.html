@@ -91,13 +91,13 @@ const clearOf=(x,y,m)=>{const k=nearestFull(x,y);return Math.hypot(S[k][0]-x,S[k
 
 /* ---------- scenery layout (same for both settings) ---------- */
 const deco=[];
-for(let i=0;i<N;i+=4){const k=wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]);if(Math.abs(k)<.5)continue;const sg=-Math.sign(k),o=sg*(HW+KERB+16),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;
- if(clearOf(x,y,HW+KERB+10))deco.push({t:'bale',x,y,a:ANG[i]});
- if(i%16==0)for(let f=0;f<6;f++){const j=(i+Math.floor(rnd()*8))%N,oo=sg*(HW+KERB+40+rnd()*50),fx=S[j][0]+NV[j][0]*oo+(rnd()-.5)*24,fy=S[j][1]+NV[j][1]*oo+(rnd()-.5)*24;
-  if(clearOf(fx,fy,HW+KERB+28))deco.push({t:'fan',x:fx,y:fy,v:Math.floor(rnd()*6),ph:rnd()*TAU,sp:2+rnd()*3})}}
+for(let i=0;i<N;i+=4){const k=wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]);if(Math.abs(k)<.5)continue;const sg=-Math.sign(k),o=sg*(HW+KERB+36),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;
+ if(clearOf(x,y,HW+KERB+30))deco.push({t:'bale',x,y,a:ANG[i]});
+ if(i%16==0)for(let f=0;f<6;f++){const j=(i+Math.floor(rnd()*8))%N,oo=sg*(HW+KERB+56+rnd()*45),fx=S[j][0]+NV[j][0]*oo+(rnd()-.5)*24,fy=S[j][1]+NV[j][1]*oo+(rnd()-.5)*24;
+  if(clearOf(fx,fy,HW+KERB+48))deco.push({t:'fan',x:fx,y:fy,v:Math.floor(rnd()*6),ph:rnd()*TAU,sp:2+rnd()*3})}}
 ['FIZZ','GRIT','SKID','ZOOM','GRUB','FAST'].forEach((txt,n)=>{for(let tries=0;tries<40;tries++){const i=Math.floor(((n+rnd()*.6)/6)*N)%N;if(Math.abs(wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]))>.35)continue;
- const sg=rnd()<.5?-1:1,o=sg*(HW+KERB+34),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;if(clearOf(x,y,HW+KERB+26)){deco.push({t:'sign',x,y,txt});break}}});
-for(let t=0;t<1500&&deco.filter(d=>d.t=='tree').length<170;t++){const x=30+rnd()*(W-60),y=30+rnd()*(H-60);if(clearOf(x,y,HW+KERB+48))deco.push({t:'tree',x,y,v:rnd()<.72?0:1})}
+ const sg=rnd()<.5?-1:1,o=sg*(HW+KERB+50),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;if(clearOf(x,y,HW+KERB+42)){deco.push({t:'sign',x,y,txt});break}}});
+for(let t=0;t<1500&&deco.filter(d=>d.t=='tree').length<170;t++){const x=30+rnd()*(W-60),y=30+rnd()*(H-60);if(clearOf(x,y,HW+KERB+62))deco.push({t:'tree',x,y,v:rnd()<.72?0:1})}
 
 /* ---------- sprites and ground per setting ---------- */
 const THEMES={canyon:{g:['#c99352','#dcaa68','#e8bd80'],t:['#823c25','#9b4a2d','#ad5a38'],side:'#8f6a3c',grip:1,fan:'#f0c8a0',clod:'#7a3520'},
@@ -172,7 +172,8 @@ function drawModel(m,X,Y,Z,a,ox,oy){
   [A,B,V[i2],D].forEach(([x,y,z],i)=>{const px=x*SC-ox,py=(y*KY-z*KZ)*SC-oy;i?sc.lineTo(px,py):sc.moveTo(px,py)});sc.closePath();sc.fill()}}
 
 /* ---------- cars and race state ---------- */
-const DIRT={grip:4.2,max:410,drag:.5};
+const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={grip:3.2,max:250,drag:1.3},WALL=HW+KERB+18;
+const surfAt=c=>{const l=Math.abs((c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1]);return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
 let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0},parts=[],ready=false,clock=0;
 try{best=parseFloat(localStorage.getItem('skidracer34.best'))||null}catch(e){}
@@ -225,19 +226,21 @@ function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
 function phys(c,dt){
  const fx=Math.cos(c.a),fy=Math.sin(c.a),rx=-fy,ry=fx;let vf=c.vx*fx+c.vy*fy,vr=c.vx*rx+c.vy*ry;
  if(c.z>0){c.vz-=1150*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=0;clods(c,14)}}
- else{
-  if(c.thr)vf+=420*(1-vf/DIRT.max)*dt;
+ else{const sf=surfAt(c);
+  if(c.thr)vf+=420*(1-vf/sf.max)*dt;
   if(c.brk){if(vf>25)vf-=700*dt;else vf=Math.max(vf-320*dt,-150)}
-  if(!c.thr&&!c.brk)vf-=vf*DIRT.drag*dt;
+  if(!c.thr&&!c.brk||sf!==DIRT)vf-=vf*sf.drag*dt*(c.thr?.5:1);
   if(c.hb)vf-=vf*.7*dt;
-  vr*=Math.exp(-(c.hb?1.2:DIRT.grip*TS.grip)*dt);
+  vr*=Math.exp(-(c.hb?1.2:sf.grip*TS.grip)*dt);
   const s=Math.abs(vf),turn=2.75*clamp(s/120,0,1)*(1-.22*clamp(s/410,0,1))*(c.hb?1.45:1);
   c.a=wrapA(c.a+c.steer*turn*(vf<0?-1:1)*dt)}
  c.vx=fx*vf+rx*vr;c.vy=fy*vf+ry*vr;c.slip=Math.abs(vr)+(c.hb&&Math.abs(vf)>60?80:0)+(c.brk&&vf>150?70:0);
  c.x+=c.vx*dt;c.y+=c.vy*dt;
- const d=track(c),lim=HW+6;
+ const d=track(c),lim=WALL;
  if(Math.abs(d)>lim){const s=Math.sign(d),nx=NV[c.idx][0]*s,ny=NV[c.idx][1]*s,pen=Math.abs(d)-lim;c.x-=nx*pen;c.y-=ny*pen;
-  const vn=c.vx*nx+c.vy*ny;if(vn>0){c.vx-=1.35*vn*nx;c.vy-=1.35*vn*ny;c.vx*=.9;c.vy*=.9;if(vn>110)clods(c,8,'#f2eee6')}}}
+  const vn=c.vx*nx+c.vy*ny;if(vn>0){c.vx-=1.25*vn*nx;c.vy-=1.25*vn*ny;c.vx*=.99;c.vy*=.99;
+   const tx=-ny,ty=nx,al=c.vx*tx+c.vy*ty>=0?1:-1,df=wrapA(Math.atan2(ty*al,tx*al)-c.a);if(Math.abs(df)<2.3)c.a=wrapA(c.a+clamp(df*.35,-.2,.2));
+   if(vn>110)clods(c,8,'#f2eee6')}}}
 function bump(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],c=cars[j];if(Math.abs(a.z-c.z)>10)continue;
  const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>=CR*2||d==0)continue;const nx=dx/d,ny=dy/d,p=(CR*2-d)/2;a.x-=nx*p;a.y-=ny*p;c.x+=nx*p;c.y+=ny*p;
  const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){const j2=-1.4*rv/2;a.vx-=j2*nx;a.vy-=j2*ny;c.vx+=j2*nx;c.vy+=j2*ny;a.a+=(Math.random()-.5)*.12;c.a+=(Math.random()-.5)*.12}}}
