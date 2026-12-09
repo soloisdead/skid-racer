@@ -2,9 +2,14 @@
 
 A top-down drift racer for the browser. Race three computer opponents over three laps of a desert circuit with tarmac and loose dirt sections, a jump, skid marks and dust.
 
-## Play
+## Prototypes
 
-Open `index.html` in a browser. There's no build step and nothing to install.
+| File | View |
+|---|---|
+| `index.html` | Straight top-down camera, smooth vector art |
+| `three-quarter/index.html` | Tilted three-quarter overhead camera, 16-bit pixel art, real-time 3D cars, desert and snow settings |
+
+Open either file in a browser. There's no build step and nothing to install.
 
 ## Controls
 
@@ -25,3 +30,11 @@ On touch screens, on-screen buttons appear under the race view.
 - **Handling:** the car's velocity is split into forward and sideways parts. Each surface damps the sideways part at its own rate (grip), so tarmac snaps straight and dirt slides. The handbrake drops grip to start a drift.
 - **Track:** a closed Catmull-Rom spline, resampled every 14 px. Surface, walls, lap progress and race position all come from the nearest centreline sample.
 - **AI:** follows the centreline with a per-car lane offset. It limits its speed from upcoming curvature and braking distance, and slows or speeds up slightly depending on the gap to the player.
+
+## The three-quarter view (prototype 2)
+
+- **Camera:** fixed, tilted 50° above the ground. A world point `(x, y, z)` lands on screen at `(x, y·sin50° − z·cos50°)`, so the ground is squashed vertically and upright things show their sides.
+- **Ground:** painted once into an image in that projection, then dithered with a 4×4 Bayer pattern and value noise for the 16-bit look. Skid marks are drawn into the same image.
+- **Cars:** small 3D models made of boxes and tapered boxes. They're projected, back-face culled and flat-shaded every frame, so they turn smoothly to any angle.
+- **Pixels:** the scene is drawn into a low-resolution canvas (about 300–520 px wide) and scaled up without smoothing. The HUD is drawn at full resolution on top.
+- **Depth:** trees, spectators, bales, signs and cars are sorted by ground position, back to front.
