@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gravel Rash</title>
-<meta name="claude:search" content="Gravel Rash is a top-down drift racing game played in the browser. Steer a small rally car around a desert circuit of tarmac and loose dirt, slide through corners with the handbrake, take the jump and race three computer opponents over three laps. Chunky arcade cars, skid marks, dust clouds and a minimap, in the spirit of classic 16-bit overhead racers.">
+<title>Skid Racer</title>
+<meta name="claude:search" content="Skid Racer is a top-down drift racing game played in the browser. Steer a small rally car around a desert circuit of tarmac and loose dirt, slide through corners with the handbrake, take the jump and race three computer opponents over three laps. Chunky arcade cars, skid marks, dust clouds and a minimap, in the spirit of classic 16-bit overhead racers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@ kbd{font:600 13px Rubik,sans-serif;background:var(--panel);color:#f3e6cf;border-
 </head>
 <body>
 <div class="wrap">
-<header><h1>Gravel Rash</h1><p>Three laps of tarmac, loose dirt and one jump. Beat Bolt, Mango and Fern.</p></header>
+<header><h1>Skid Racer</h1><p>Three laps of tarmac, loose dirt and one jump. Beat Bolt, Mango and Fern.</p></header>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
 <div class="pad" id="pad">
@@ -250,7 +250,7 @@ function draw(){
  if(state=='count'||(state=='race'&&raceT<.8)){const n=Math.ceil(cd);ctx.textAlign='center';ctx.font=B;ctx.lineWidth=8;ctx.strokeStyle='rgba(24,18,14,.85)';const t=state=='race'?'GO!':String(Math.min(3,n));ctx.strokeText(t,cw/2,ch*.42);ctx.fillStyle=state=='race'?'#5fd16b':'#f6d33c';ctx.fillText(t,cw/2,ch*.42);ctx.textAlign='left'}
  if(state=='race'&&player.fin!=null){ctx.textAlign='center';ctx.font=`400 ${big+10}px Bungee,Impact,sans-serif`;ctx.fillStyle='#f6d33c';ctx.fillText('Finished! '+ord(pos),cw/2,ch*.3);ctx.textAlign='left'}
  const F=`400 ${cw<520?22:30}px Bungee,Impact,sans-serif`,f='15px Rubik,sans-serif';
- if(state=='menu')panel([['Gravel Rash',F,'#e3402b'],['3 laps against Bolt, Mango and Fern',f],['Arrows or WASD to drive, Space to drift',f],['',f],[matchMedia('(pointer:coarse)').matches?'Tap to start':'Press Enter or click to start','600 16px Rubik,sans-serif','#f6d33c']]);
+ if(state=='menu')panel([['Skid Racer',F,'#e3402b'],['3 laps against Bolt, Mango and Fern',f],['Arrows or WASD to drive, Space to drift',f],['',f],[matchMedia('(pointer:coarse)').matches?'Tap to start':'Press Enter or click to start','600 16px Rubik,sans-serif','#f6d33c']]);
  if(state=='done')panel([[player.fin!=null?`You finished ${ord(pos)}`:'Race over',F,'#f6d33c'],...st.map((c,i)=>[`${i+1}. ${c.name}   ${c.fin!=null?fmt(c.fin):'still racing'}`,c===player?'600 16px Rubik,sans-serif':f,c===player?'#fff':'#d9c7a8']),[`Your best lap ${fmt(Math.min(...player.lapT))}`,f],[matchMedia('(pointer:coarse)').matches?'Tap to race again':'Enter or click to race again','600 16px Rubik,sans-serif','#f6d33c']]);
  document.getElementById('best').textContent='Best lap: '+(best?fmt(best):'none yet')}
 let last=performance.now();

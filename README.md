@@ -1,4 +1,4 @@
-# Gravel Rash
+# Skid Racer
 
 A top-down drift racer for the browser. Race three computer opponents over three laps of a desert circuit with tarmac and loose dirt sections, a jump, skid marks and dust.
 
