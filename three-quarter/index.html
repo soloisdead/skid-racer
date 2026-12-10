@@ -88,14 +88,14 @@ body.land #pad{display:flex;justify-content:space-between;align-items:flex-end;i
 body.land #pad>*{pointer-events:auto}body.land #pad .steer{max-width:300px;min-height:84px;flex:0 1 300px}
 body.land .bar{position:fixed;left:50%;bottom:calc(var(--sb) + 4px);transform:translateX(-50%);z-index:3;width:max-content;max-width:92vw;justify-content:center;
  background:rgba(20,14,10,.88);border-radius:12px;padding:8px 10px;font-size:13px}
-body.land .bar button{min-height:38px;padding:0 12px;font-size:14px}
+body.land .bar{max-width:calc(100vw - var(--sl) - var(--sr));flex-wrap:nowrap;gap:6px;padding:6px 8px}body.land .bar>span{gap:5px;flex-wrap:nowrap}body.land .bar button{min-height:38px;padding:0 9px;font-size:13px;white-space:nowrap}body.land #best{font-size:12px;max-width:90px;line-height:1.2}
 body.land:not(.idle) .bar{display:none}
 body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 20</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 21</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
@@ -108,7 +108,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 <button data-k="Space" class="dbig go">Drift<small>hold, let go = boost</small></button>
 </div>
 <div class="bar"><span id="best">Best lap: none yet</span>
-<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="ctl" title="Switch the touch controls">Controls: Buttons</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
+<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="ctl" title="Switch the touch controls">Controls: Buttons</button><button id="cam" title="Try a different camera angle (reloads)">Camera: 35°</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
 </div>
 <div class="how">
 <section><h2>Controls</h2><ul><li><kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer</li><li><kbd>Space</kbd> drift: loosens the rear and keeps the power on, <kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
@@ -122,7 +122,9 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d'),cab=document.getEl
 const scr=document.createElement('canvas'),sc=scr.getContext('2d');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,wrapA=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 /* camera: the map is turned YAW about the vertical so the track runs diagonally, then viewed from TH above the ground */
-const W=2500,H=1900,HW=92,KERB=12,CR=13,LAPS=3,SC=.7,TH=35*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
+// camera angle under test (build 21): the Camera button cycles these and reloads, since the ground and bridge are built once at load
+const CAMS=[35,30,26.6,22];let CAMD=35;try{const v=+localStorage.getItem('skidracer34.cam');if(CAMS.includes(v))CAMD=v}catch(e){}
+const W=2500,H=1900,HW=92,KERB=12,CR=13,LAPS=3,SC=.7,TH=CAMD*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
 const DV=[SY*Math.cos(TH),CY*Math.cos(TH),Math.sin(TH)];
 const PRX=(x,y)=>x*CY-y*SY,PRY=(x,y)=>x*SY+y*CY,OX=H*SY*SC;
 const GW=Math.round((W*CY+H*SY)*SC),GH=Math.round((W*SY+H*CY)*SC*KY);
@@ -328,6 +330,7 @@ document.querySelectorAll('.pad button').forEach(btn=>{const k=btn.dataset.k;
 let ctl='btn';try{if(localStorage.getItem('skidracer34.ctl')=='pt')ctl='pt'}catch(e){}
 const ctlBtn=document.getElementById('ctl'),setCtl=m=>{ctl=m;document.body.classList.toggle('pt',m=='pt');ctlBtn.textContent='Controls: '+(m=='pt'?'Point':'Buttons');try{localStorage.setItem('skidracer34.ctl',m)}catch(e){}};
 setCtl(ctl);ctlBtn.addEventListener('click',()=>setCtl(ctl=='pt'?'btn':'pt'));
+{const b=document.getElementById('cam');b.textContent='Camera: '+CAMD+'°';b.addEventListener('click',()=>{try{localStorage.setItem('skidracer34.cam',CAMS[(CAMS.indexOf(CAMD)+1)%CAMS.length])}catch(e){}location.reload()})}
 // drag area: the thumb's direction from where it first touched, turned from screen into map directions, is where the car aims
 let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.ring'),knob=st.querySelector('.knob');let id=null,o=null;
  const pos=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};

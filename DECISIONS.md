@@ -66,7 +66,7 @@ Decide after playing both: which one makes you want another race?
 1. **Is it fun for other people?** The owner enjoyed it (see playtest notes); nobody else has played yet. This is the most important open question.
 2. **Handling:** first playtest asked for more drifting and sliding; build 16 adds power-drift and slides that last. Check whether it's now enough, or too much.
 3. **Touch steering:** are big buttons good enough for a whole championship, or should we try tilt steering or an on-screen wheel?
-4. **Camera:** zoom level, and whether you can see far enough ahead at top speed. Landscape (build 18) shows less height, so check the view ahead when driving up or down the screen.
+4. **Camera:** the angle above the ground is being test-driven in build 21 (Camera button between races: 35°, 30°, 26.6°, 22°). The owner thinks Skidmarks looks lower than our 35°. Also the zoom level, and whether you can see far enough ahead at top speed. Landscape (build 18) shows less height, so check the view ahead when driving up or down the screen.
 5. **Opponents:** difficulty and how much catch-up is fair. Bumps were far too soft in the first playtest; build 16 makes them much stronger. Check how they feel now.
 6. **Car variety:** one car that handles the same for everyone, or several cars with different grip, speed and weight?
 7. **Pickups or not:** turbo boosts, oil slicks and the like, or pure racing?
