@@ -81,7 +81,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 31</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 32</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -190,7 +190,7 @@ let XI=0;{let bd=1e9;for(let i=0;i<N;i++){const d=Math.hypot(S[i][0]-XP[0],S[i][
 if(HASBR)for(let k=-(SPAN+RAMP);k<=SPAN+RAMP;k++){const a=Math.abs(k),t=a<=SPAN?1:(SPAN+RAMP-a)/RAMP;E[(XI+k+N)%N]=BRH*t*t*(3-2*t)}
 // Kicker (Crossroads): a real wooden ramp across the road that rises KH over KL samples and ends at the jump sample J,
 // so cars climb it and are thrown into the air off its lip.
-const KICK=!!TD.kicker&&J>=0,KH=16,KL=6;if(KICK)for(let k=0;k<=KL;k++)E[(J-KL+k+N)%N]=KH*(k/KL)**1.3;
+const KICK=!!TD.kicker&&J>=0,KH=30,KL=9;if(KICK)for(let k=0;k<=KL;k++)E[(J-KL+k+N)%N]=KH*(k/KL)**1.3;
 const TV=i=>[NV[i][1],-NV[i][0]],eSlope=i=>(E[(i+1)%N]-E[(i-1+N)%N])/28;
 const eAt=c=>{const i=c.idx,t=TV(i),al=(c.x-S[i][0])*t[0]+(c.y-S[i][1])*t[1],j=(i+(al>=0?1:-1)+N)%N;return E[i]+(E[j]-E[i])*Math.min(1,Math.abs(al)/14)};
 const clearOf=(x,y,m)=>{const k=nearestFull(x,y),d=Math.hypot(S[k][0]-x,S[k][1]-y)-wx(k,Math.sign((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1]));if(E[k]>.5&&d<HW+KERB+95)return false;if(BK[k]>.05&&((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1])*OS[k]>0&&d<HW+KERB+120)return false;return d>m};
@@ -443,7 +443,7 @@ function sound(){if(!ac||!player)return;const t=ac.currentTime,s=sp(player),on=!
 const sp=c=>Math.hypot(c.vx,c.vy);
 function track(c){let bi=c.idx,bd=1e18;for(let j=-12;j<=24;j++){const i=(c.idx+j+N)%N,d=(S[i][0]-c.x)**2+(S[i][1]-c.y)**2;if(d<bd){bd=d;bi=i}}
  if(bd>200*200)bi=nearestFull(c.x,c.y);let dl=bi-c.idx;if(dl<-N/2)dl+=N;if(dl>N/2)dl-=N;
- if(c.z==0&&c.idx<J&&bi>=J&&dl>0&&dl<10){const vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);if(vf>140)c.vz=vf*.55,c.z=.1}
+ if(c.z==0&&c.idx<J&&bi>=J&&dl>0&&dl<10){const vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);if(vf>140){if(KICK){c.vz=vf*.95;c.z=c.gz+.1;c.gz=0;c.pitch=0}else c.vz=vf*.55,c.z=.1}}
  c.idx=bi;c.dist+=dl;return (c.x-S[bi][0])*NV[bi][0]+(c.y-S[bi][1])*NV[bi][1]}
 function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
  const ln=c.lane+OS[t]*BK[t]*42*WK,tx=S[t][0]+NV[t][0]*ln,ty=S[t][1]+NV[t][1]*ln,diff=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);
@@ -456,7 +456,9 @@ function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
  if(c.rev>0){c.rev-=dt;c.thr=0;c.brk=1;c.hb=0;c.steer=-c.steer}}
 function phys(c,dt){
  const fx=Math.cos(c.a),fy=Math.sin(c.a),rx=-fy,ry=fx;let vf=c.vx*fx+c.vy*fy,vr=c.vx*rx+c.vy*ry;
- if(c.z>0){c.vz-=1150*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=0;clods(c,14)}}
+ if(c.z>0){c.vz-=(KICK?900:1150)*dt;c.z+=c.vz*dt;if(c.z<=0){const hit=-c.vz;c.z=0;c.vz=0;clods(c,14);
+  // a hard landing bounces the car once and shakes it loose
+  if(KICK&&hit>240){c.vz=hit*.28;c.z=.1;c.loose=Math.max(c.loose,.5);clods(c,10);if(c===player){thud(clamp(hit/500,.4,1));if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}}}}
  else{const sf=surfAt(c);
   // Drift (handbrake) keeps the power on unless braking, so a single thumb can go Gas -> Drift without the car dying
   const gas=c.thr?c.thr:c.hb&&!c.brk?.85:0;
@@ -485,7 +487,8 @@ function phys(c,dt){
   const vn=c.vx*nx+c.vy*ny;if(vn>0){c.vx-=1.25*vn*nx;c.vy-=1.25*vn*ny;c.vx*=.99;c.vy*=.99;
    const tx=-ny,ty=nx,al=c.vx*tx+c.vy*ty>=0?1:-1,df=wrapA(Math.atan2(ty*al,tx*al)-c.a);if(Math.abs(df)<2.3)c.a=wrapA(c.a+clamp(df*.35,-.2,.2));
    if(vn>110)clods(c,8,'#f2eee6')}}
- const l=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1];const es=eSlope(c.idx),tv=TV(c.idx);c.gz=hAt(c.idx,l)+eAt(c);c.gs=gAt(c.idx,l);c.gx=c.gs*NV[c.idx][0]+es*tv[0];c.gy=c.gs*NV[c.idx][1]+es*tv[1]}
+ const l=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1];const es=eSlope(c.idx),tv=TV(c.idx);c.gz=KICK&&c.z>0?0:hAt(c.idx,l)+eAt(c);c.gs=gAt(c.idx,l);c.gx=c.gs*NV[c.idx][0]+es*tv[0];c.gy=c.gs*NV[c.idx][1]+es*tv[1];
+ if(KICK&&c.z>0){const p=clamp(c.vz/700,-.35,.35);c.gx=Math.cos(c.a)*p;c.gy=Math.sin(c.a)*p}}
 // car-to-car hits: cars are pushed apart with a lively rebound, spun by where they were hit along their length,
 // and loosened so they slide off. Hard hits throw sparks and, for the player, thud and buzz.
 const BR=17,CS=1.15; // CS: cars are drawn 15% bigger than their collision size
