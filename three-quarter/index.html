@@ -125,7 +125,7 @@ const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,wrapA=a=>{while(a>Math.PI)a-=TA
 // zoom under test (build 22): the Zoom button cycles these; higher shows less of the world, so cars and track look bigger
 const ZOOMS=[1,1.3,1.6,2];let ZM=1.6;try{const v=+localStorage.getItem('skidracer34.zoom');if(ZOOMS.includes(v))ZM=v}catch(e){}
 // track size under test (build 23): MS scales the whole circuit, TW is the road's half-width. The Track button cycles these and reloads
-const TRACKS=[['Normal',1,92],['Wide',1.25,125],['Wider',1.5,150]];let TRK=1;try{const v=+localStorage.getItem('skidracer34.track');if(TRACKS[v])TRK=v}catch(e){}
+const TRACKS=[['Normal',1,92],['Wide',1.25,125],['Wider',1.5,150]];let TRK=1;try{const v=localStorage.getItem('skidracer34.track');if(v!==null&&TRACKS[+v])TRK=+v}catch(e){}
 const [,MS,TW]=TRACKS[TRK],WK=TW/92;
 const W=Math.round(2500*MS),H=Math.round(1900*MS),HW=TW,KERB=12,CR=13,LAPS=3,SC=.7,TH=22*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
 const DV=[SY*Math.cos(TH),CY*Math.cos(TH),Math.sin(TH)];
