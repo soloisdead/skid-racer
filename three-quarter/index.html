@@ -95,7 +95,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 22</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 23</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
@@ -108,7 +108,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 <button data-k="Space" class="dbig go">Drift<small>hold, let go = boost</small></button>
 </div>
 <div class="bar"><span id="best">Best lap: none yet</span>
-<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="ctl" title="Switch the touch controls">Controls: Buttons</button><button id="zoom" title="Try a different zoom">Zoom: 1.6×</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
+<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="ctl" title="Switch the touch controls">Controls: Buttons</button><button id="trk" title="Try a different track size (reloads)">Track: Normal</button><button id="zoom" title="Try a different zoom">Zoom: 1.6×</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
 </div>
 <div class="how">
 <section><h2>Controls</h2><ul><li><kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer</li><li><kbd>Space</kbd> drift: loosens the rear and keeps the power on, <kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
@@ -124,7 +124,10 @@ const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,wrapA=a=>{while(a>Math.PI)a-=TA
 /* camera: the map is turned YAW about the vertical so the track runs diagonally, then viewed from TH above the ground */
 // zoom under test (build 22): the Zoom button cycles these; higher shows less of the world, so cars and track look bigger
 const ZOOMS=[1,1.3,1.6,2];let ZM=1.6;try{const v=+localStorage.getItem('skidracer34.zoom');if(ZOOMS.includes(v))ZM=v}catch(e){}
-const W=2500,H=1900,HW=92,KERB=12,CR=13,LAPS=3,SC=.7,TH=22*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
+// track size under test (build 23): MS scales the whole circuit, TW is the road's half-width. The Track button cycles these and reloads
+const TRACKS=[['Normal',1,92],['Wide',1.25,125],['Wider',1.5,150]];let TRK=1;try{const v=+localStorage.getItem('skidracer34.track');if(TRACKS[v])TRK=v}catch(e){}
+const [,MS,TW]=TRACKS[TRK],WK=TW/92;
+const W=Math.round(2500*MS),H=Math.round(1900*MS),HW=TW,KERB=12,CR=13,LAPS=3,SC=.7,TH=22*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
 const DV=[SY*Math.cos(TH),CY*Math.cos(TH),Math.sin(TH)];
 const PRX=(x,y)=>x*CY-y*SY,PRY=(x,y)=>x*SY+y*CY,OX=H*SY*SC;
 const GW=Math.round((W*CY+H*SY)*SC),GH=Math.round((W*SY+H*CY)*SC*KY);
@@ -136,28 +139,28 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 
 /* ---------- track ---------- */
 // start straight, sweeper, chicane, banked horseshoe, esses, tight hairpin, jump straight, medium hairpin, back straight
-const CP=[[432,1120],[430,800],[560,440],[850,330],[1050,350],[1190,250],[1340,340],[1650,330],[1955,378],[2096,353],[2221,425],[2270,560],[2221,695],[2096,767],[1955,742],[1760,690],[1580,780],[1480,930],[1300,950],[1220,1060],[1130,1190],[1050,1325],[970,1450],[890,1590],[930,1700],[1100,1730],[1450,1720],[1750,1700],[1960,1660],[2050,1510],[1960,1370],[1750,1330],[1450,1325],[1050,1325],[700,1330],[570,1315],[475,1245]];
+const CP=[[432,1120],[430,800],[560,440],[850,330],[1050,350],[1190,250],[1340,340],[1650,330],[1955,378],[2096,353],[2221,425],[2270,560],[2221,695],[2096,767],[1955,742],[1760,690],[1580,780],[1480,930],[1300,950],[1220,1060],[1130,1190],[1050,1325],[970,1450],[890,1590],[930,1700],[1100,1730],[1450,1720],[1750,1700],[1960,1660],[2050,1510],[1960,1370],[1750,1330],[1450,1325],[1050,1325],[700,1330],[570,1315],[475,1245]].map(([x,y])=>[x*MS,y*MS]);
 const cr=(p0,p1,p2,p3,t)=>[0,1].map(i=>.5*(2*p1[i]+(-p0[i]+p2[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t*t+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*t*t*t));
 const raw=[];for(let i=0;i<CP.length;i++){const n=CP.length;for(let k=0;k<60;k++)raw.push(cr(CP[(i-1+n)%n],CP[i],CP[(i+1)%n],CP[(i+2)%n],k/60))}
 let S=[raw[0]];
 {let acc=0;for(let i=1;i<=raw.length;i++){let a=raw[i-1];const b=raw[i%raw.length];let d=Math.hypot(b[0]-a[0],b[1]-a[1]);
  while(acc+d>=14){const t=(14-acc)/d,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];S.push(p);a=p;d=Math.hypot(b[0]-a[0],b[1]-a[1]);acc=0}acc+=d}}
 if(Math.hypot(S[S.length-1][0]-S[0][0],S[S.length-1][1]-S[0][1])<7)S.pop();
-{let bi=0,bd=1e9;S.forEach((p,i)=>{const d=Math.hypot(p[0]-438,p[1]-930);if(d<bd){bd=d;bi=i}});S=S.slice(bi).concat(S.slice(0,bi))}
+{let bi=0,bd=1e9;S.forEach((p,i)=>{const d=Math.hypot(p[0]-438*MS,p[1]-930*MS);if(d<bd){bd=d;bi=i}});S=S.slice(bi).concat(S.slice(0,bi))}
 const N=S.length,NV=[],ANG=[];
 for(let i=0;i<N;i++){const a=S[(i-1+N)%N],b=S[(i+1)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]),tx=(b[0]-a[0])/l,ty=(b[1]-a[1])/l;NV[i]=[-ty,tx];ANG[i]=Math.atan2(ty,tx)}
 function nearestFull(x,y){let bi=0,bd=1e18;for(let i=0;i<N;i++){const d=(S[i][0]-x)**2+(S[i][1]-y)**2;if(d<bd){bd=d;bi=i}}return bi}
-const J=nearestFull(1300,1722);
+const J=nearestFull(1300*MS,1722*MS);
 /* banked horseshoe: BK = how banked each sample is (0..1), OS = which side of the track is the outside (+1 along NV, -1 against) */
-const BC=[2060,560],BH=62,BK=[],OS=[];
-{const r=S.map(p=>clamp((300-Math.hypot(p[0]-BC[0],p[1]-BC[1]))/50,0,1));for(let i=0;i<N;i++){let t=0;for(let j=-6;j<=6;j++)t+=r[(i+j+N)%N];const b=t/13;BK[i]=b<.005?0:b*b*(3-2*b);
+const BC=[2060*MS,560*MS],BH=62,BK=[],OS=[];
+{const r=S.map(p=>clamp((300*MS-Math.hypot(p[0]-BC[0],p[1]-BC[1]))/(50*MS),0,1));for(let i=0;i<N;i++){let t=0;for(let j=-6;j<=6;j++)t+=r[(i+j+N)%N];const b=t/13;BK[i]=b<.005?0:b*b*(3-2*b);
  }const core=BK.indexOf(Math.max(...BK)),os=Math.sign((S[core][0]-BC[0])*NV[core][0]+(S[core][1]-BC[1])*NV[core][1])||1;OS.push(...BK.map(()=>os))}
 const bankU=(i,l)=>(l*OS[i]+HW)/(2*HW);
 const hAt=(i,l)=>BK[i]?BH*BK[i]*clamp(bankU(i,l),0,1)**1.6:0;
 const gAt=(i,l)=>{const u=bankU(i,l);return BK[i]&&u>0&&u<1?BH*BK[i]*1.6*u**.6/(2*HW)*OS[i]:0};
 /* crossover: the straight back to the start climbs ramps onto a bridge over the diagonal. E = road height per sample */
-const XP=[1050,1325],BRH=70,SPAN=14,RAMP=16,E=new Array(N).fill(0);
-let XI=0;{let bd=1e9;for(let i=0;i<N;i++){const d=Math.hypot(S[i][0]-XP[0],S[i][1]-XP[1]);if(d<80&&Math.abs(wrapA(ANG[i]-Math.PI))<.6&&d<bd){bd=d;XI=i}}}
+const XP=[1050*MS,1325*MS],BRH=70,SPAN=Math.round(14*MS),RAMP=Math.round(16*MS),E=new Array(N).fill(0);
+let XI=0;{let bd=1e9;for(let i=0;i<N;i++){const d=Math.hypot(S[i][0]-XP[0],S[i][1]-XP[1]);if(d<80*MS&&Math.abs(wrapA(ANG[i]-Math.PI))<.6&&d<bd){bd=d;XI=i}}}
 for(let k=-(SPAN+RAMP);k<=SPAN+RAMP;k++){const a=Math.abs(k),t=a<=SPAN?1:(SPAN+RAMP-a)/RAMP;E[(XI+k+N)%N]=BRH*t*t*(3-2*t)}
 const TV=i=>[NV[i][1],-NV[i][0]],eSlope=i=>(E[(i+1)%N]-E[(i-1+N)%N])/28;
 const eAt=c=>{const i=c.idx,t=TV(i),al=(c.x-S[i][0])*t[0]+(c.y-S[i][1])*t[1],j=(i+(al>=0?1:-1)+N)%N;return E[i]+(E[j]-E[i])*Math.min(1,Math.abs(al)/14)};
@@ -171,7 +174,7 @@ for(let i=0;i<N;i+=4){const k=wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]);if(Math.abs(k)<
   if(clearOf(fx,fy,HW+KERB+48))deco.push({t:'fan',x:fx,y:fy,v:Math.floor(rnd()*6),ph:rnd()*TAU,sp:2+rnd()*3})}}
 ['FIZZ','GRIT','SKID','ZOOM','GRUB','FAST'].forEach((txt,n)=>{for(let tries=0;tries<40;tries++){const i=Math.floor(((n+rnd()*.6)/6)*N)%N;if(Math.abs(wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]))>.35)continue;
  const sg=rnd()<.5?-1:1,o=sg*(HW+KERB+50),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;if(clearOf(x,y,HW+KERB+42)){deco.push({t:'sign',x,y,txt});break}}});
-for(let t=0;t<1500&&deco.filter(d=>d.t=='tree').length<170;t++){const x=30+rnd()*(W-60),y=30+rnd()*(H-60);if(clearOf(x,y,HW+KERB+62))deco.push({t:'tree',x,y,v:rnd()<.72?0:1})}
+for(let t=0;t<1500*MS*MS&&deco.filter(d=>d.t=='tree').length<Math.round(170*MS*MS);t++){const x=30+rnd()*(W-60),y=30+rnd()*(H-60);if(clearOf(x,y,HW+KERB+62))deco.push({t:'tree',x,y,v:rnd()<.72?0:1})}
 
 /* ---------- sprites and ground per setting ---------- */
 const THEMES={canyon:{g:['#c99352','#dcaa68','#e8bd80'],t:['#823c25','#9b4a2d','#ad5a38'],side:'#8f6a3c',wall:'#c9a06c',grip:1,fan:'#f0c8a0',clod:'#7a3520'},
@@ -234,7 +237,7 @@ function paint(){
  g.putImageData(im,0,0);
  g.setTransform(...WT);
  const across=(i,fn)=>{g.save();g.translate(S[i][0],S[i][1]);g.rotate(ANG[i]);fn();g.restore()};
- across(0,()=>{for(let r=0;r<2;r++)for(let c=0;c<16;c++){g.fillStyle=(r+c)%2?'#151515':'#f6f6f6';g.fillRect(-12+r*12,-HW+c*11.5,12,11.5)}});
+ across(0,()=>{for(let r=0;r<2;r++)for(let c=0;c<16;c++){g.fillStyle=(r+c)%2?'#151515':'#f6f6f6';g.fillRect(-12+r*12,-HW+c*HW/8,12,HW/8)}});
  for(let n=1;n<=4;n++)across((N-4*n-1)%N,()=>{g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=3;const o=n%2?-32:32;g.beginPath();g.moveTo(10,o-16);g.lineTo(-14,o-16);g.lineTo(-14,o+16);g.lineTo(10,o+16);g.stroke()});
  across(J,()=>{g.fillStyle='rgba(30,15,5,.55)';g.fillRect(14,-HW,14,HW*2);g.fillStyle='#c9965a';g.fillRect(-24,-HW,40,HW*2);g.fillStyle='#e2b678';g.fillRect(4,-HW,12,HW*2);g.fillStyle='rgba(90,55,20,.55)';for(let y=-HW;y<HW;y+=12)g.fillRect(-24,y,40,2)});
  g.setTransform(1,0,0,1,0,0);g.fillStyle=g.createPattern(dith,'repeat');
@@ -306,10 +309,10 @@ const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={g
 const surfAt=c=>{const l=Math.abs((c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1]);return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
 let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0},parts=[],ready=false,clock=0;
-try{best=parseFloat(localStorage.getItem('skidracer34.best'))||null}catch(e){}
-function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=i%2?32:-32;
+try{best=parseFloat(localStorage.getItem('skidracer34.best'+(TRK?'.'+TRK:'')))||null}catch(e){}
+function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=(i%2?32:-32)*WK;
  return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
- gz:0,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
+ gz:0,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
  player=cars[0];cam.x=player.x;cam.y=player.y;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
 function setTheme(t){theme=t;TS=THEMES[t];try{localStorage.setItem('skidracer34.theme',t)}catch(e){}
@@ -330,6 +333,7 @@ document.querySelectorAll('.pad button').forEach(btn=>{const k=btn.dataset.k;
 let ctl='btn';try{if(localStorage.getItem('skidracer34.ctl')=='pt')ctl='pt'}catch(e){}
 const ctlBtn=document.getElementById('ctl'),setCtl=m=>{ctl=m;document.body.classList.toggle('pt',m=='pt');ctlBtn.textContent='Controls: '+(m=='pt'?'Point':'Buttons');try{localStorage.setItem('skidracer34.ctl',m)}catch(e){}};
 setCtl(ctl);ctlBtn.addEventListener('click',()=>setCtl(ctl=='pt'?'btn':'pt'));
+{const b=document.getElementById('trk');b.textContent='Track: '+TRACKS[TRK][0];b.addEventListener('click',()=>{try{localStorage.setItem('skidracer34.track',(TRK+1)%TRACKS.length)}catch(e){}location.reload()})}
 {const b=document.getElementById('zoom'),lab=()=>b.textContent='Zoom: '+ZM+'×';lab();b.addEventListener('click',()=>{ZM=ZOOMS[(ZOOMS.indexOf(ZM)+1)%ZOOMS.length];try{localStorage.setItem('skidracer34.zoom',ZM)}catch(e){}lab();fit()})}
 // drag area: the thumb's direction from where it first touched, turned from screen into map directions, is where the car aims
 let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.ring'),knob=st.querySelector('.knob');let id=null,o=null;
@@ -374,7 +378,7 @@ function track(c){let bi=c.idx,bd=1e18;for(let j=-12;j<=24;j++){const i=(c.idx+j
  if(c.z==0&&c.idx<J&&bi>=J&&dl>0&&dl<10){const vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);if(vf>140)c.vz=vf*.55,c.z=.1}
  c.idx=bi;c.dist+=dl;return (c.x-S[bi][0])*NV[bi][0]+(c.y-S[bi][1])*NV[bi][1]}
 function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
- const ln=c.lane+OS[t]*BK[t]*42,tx=S[t][0]+NV[t][0]*ln,ty=S[t][1]+NV[t][1]*ln,diff=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);
+ const ln=c.lane+OS[t]*BK[t]*42*WK,tx=S[t][0]+NV[t][0]*ln,ty=S[t][1]+NV[t][1]*ln,diff=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);
  c.steer=clamp(diff*2.4,-1,1);
  let cap=1e9,kmax=0;for(let j=0;j<36;j+=2){const i=(c.idx+j)%N,kk=Math.abs(wrapA(ANG[(i+12)%N]-ANG[i]))+1e-3;
   kmax=Math.max(kmax,j<14?kk:0);cap=Math.min(cap,Math.sqrt(800*TS.grip*(1+1.1*BK[(i+6)%N])*168/kk*c.skill*c.rb+1100*j*14))}
@@ -426,7 +430,7 @@ function bump(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){c
   for(let k=0;k<clamp(J/10,4,16)&&parts.length<500;k++)parts.push({x:mx,y:my,z:g+6,g,vx:(a.vx+c.vx)/2+(Math.random()-.5)*220,vy:(a.vy+c.vy)/2+(Math.random()-.5)*220,vz:80+Math.random()*120,l:0,m:.25+Math.random()*.25,col:Math.random()<.5?'#ffd34a':'#fff3b0'});
   if(a===player||c===player){thud(clamp(J/120,.3,1));if(navigator.vibrate)try{navigator.vibrate(Math.round(clamp(J/2,30,90)))}catch(e){}}}}}
 function laps(c){if(c.fin!=null)return;while(Math.floor(c.dist/N)>c.laps&&c.dist>0){c.laps++;const lt=raceT-c.lapStart;c.lapT.push(lt);c.lapStart=raceT;
- if(c===player&&(best==null||lt<best)){best=lt;try{localStorage.setItem('skidracer34.best',best)}catch(e){}}
+ if(c===player&&(best==null||lt<best)){best=lt;try{localStorage.setItem('skidracer34.best'+(TRK?'.'+TRK:''),best)}catch(e){}}
  if(c.laps>=LAPS){c.fin=raceT;if(c===player)doneT=raceT;break}}}
 function clods(c,n,col){const fx=Math.cos(c.a),fy=Math.sin(c.a);for(let i=0;i<n&&parts.length<500;i++){const side=Math.random()<.5?-8:8;
  parts.push({x:c.x-fx*12-fy*side,y:c.y-fy*12+fx*side,z:c.gz+1,g:c.gz,vx:-c.vx*.15+(Math.random()-.5)*90,vy:-c.vy*.15+(Math.random()-.5)*90,vz:60+Math.random()*110,l:0,m:.5+Math.random()*.5,col:col||(Math.random()<.6?TS.clod:TS.t[0])})}}
