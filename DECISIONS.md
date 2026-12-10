@@ -33,7 +33,11 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 
 ## Being compared
 
-Nothing at the moment.
+| Area | Option A | Option B |
+| --- | --- | --- |
+| Circuit style | **Figure 8** (builds 1 to 26): spread out, with a crossover bridge, a banked horseshoe and a jump. Most of the screen is sand around one piece of road. | **Paperclip** (build 26): four legs stacked down the screen, joined by hairpins, so two or three pieces of track are on screen at once, like Skidmarks. Same road width and lap time, about 23 s. |
+
+Switch with the Track button between races. Decide whether the folded style is the way to fill the screen, and whether both styles belong in the MVP.
 
 ## Current numbers (tuned by feel, not yet tested with other players)
 
@@ -49,7 +53,8 @@ Nothing at the moment.
   - The low-resolution scene is drawn for the widest view (1.1×) and a part of it around the car is shown, so zooming costs nothing. Low-res width: 300 px on narrow screens, otherwise screen width ÷ 2.3 clamped to 380–520 px, then divided by 1.1.
   - The camera looks ahead of the car by 0.3 s plus 0.15 s for each step of zoom above 1× (about 0.38 s at 1.5×).
   - Fixed zooms 1× and 1.3× are still offered on the Zoom button.
-- Computer cars: about 22.4 to 23.3 seconds a lap, with mild catch-up for cars that fall behind.
+- Paperclip: legs run left to right on screen (the long, clear direction), 340, 360 and 400 apart centre to centre, joined by hairpins of radius 170 (A, banked), 180 (B) and 200 (C). No curve is tighter than radius 150 and no two legs come closer than 295, so there is a gap of at least 50 between the kerbs. Tall trees are kept out of the gaps between legs so they don't hide the leg behind. Lap about 7,800 units, like Figure 8.
+- Computer cars: about 22.4 to 23.3 seconds a lap on either circuit, with mild catch-up for cars that fall behind.
 
 ## Playtest notes
 

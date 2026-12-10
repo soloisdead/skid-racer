@@ -81,7 +81,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 25</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 26</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -90,12 +90,12 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 <button data-k="Space" class="dbig go">Drift<small>hold, let go = boost</small></button>
 </div>
 <div class="bar"><span id="best">Best lap: none yet</span>
-<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="zoom" title="Auto zooms in when slow and out at speed">Zoom: Auto</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
+<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="circ" title="Choose the circuit (reloads)">Track: Figure 8</button><button id="zoom" title="Auto zooms in when slow and out at speed">Zoom: Auto</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
 </div>
 <div class="how">
 <section><h2>Controls</h2><ul><li>The car accelerates by itself: you steer and slide</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>Space</kbd> drift: hold it through a slide to charge a boost, let go to fire it</li><li>Touch: drag on the left to aim the car, hold on the right to drift</li><li><kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
 <section><h2>The view</h2><p>A fixed camera 22° above the ground, looking at the map corner-on, so the track runs diagonally and you see the sides of cars, trees and people. Each car is a small 3D model drawn every frame, then the whole scene is scaled up with hard pixel edges.</p></section>
-<section><h2>Settings</h2><p>The circuit is a figure 8: a chicane, a banked horseshoe (run high to carry speed), esses, two hairpins, a jump that lands before a hairpin, and a crossover bridge. Canyon is red clay on desert sand; Frost is a snowy pine forest with a little less grip.</p></section>
+<section><h2>Circuits</h2><p>Figure 8 (Track button between races): a chicane, a banked horseshoe (run high to carry speed), esses, two hairpins, a jump that lands before a hairpin, and a crossover bridge. Paperclip folds four long legs on top of each other, joined by a banked hairpin, a tight flat hairpin and a wide one made for a long slide, with a kink, a chicane, a jump and esses on the legs. Canyon is red clay on desert sand; Frost is a snowy pine forest with a little less grip.</p></section>
 </div>
 </div>
 <script>
@@ -109,7 +109,29 @@ const ZOOMS=['auto',1,1.3];let ZM='auto';try{const v=localStorage.getItem('skidr
 const ZA=[1.5,1.1],ZB=()=>ZM=='auto'?ZA[1]:ZM;let zc=ZA[0];
 // MS scales the whole circuit (kept at 1: the Normal layout has the best rhythm); the road is about 20% wider than builds 1 to 22
 const MS=1,TW=110,WK=TW/92;
-const W=Math.round(2500*MS),H=Math.round(1900*MS),HW=TW,KERB=12,CR=13,LAPS=3,SC=.7,TH=22*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
+/* ---------- circuits ----------
+   Figure 8: start straight, sweeper, chicane, banked horseshoe, esses, tight hairpin, jump straight, medium hairpin, back straight over a bridge.
+   Paperclip: four legs stacked down the screen, joined by hairpins, so two or three pieces of track are on screen at once.
+   It is laid out in screen terms (u to the right, v down the screen, in map units) and turned into map coordinates. */
+const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[560,440],[850,330],[1050,350],[1190,250],[1340,340],[1650,330],[1955,378],[2096,353],[2221,425],[2270,560],[2221,695],[2096,767],[1955,742],[1760,690],[1580,780],[1480,930],[1300,950],[1220,1060],[1130,1190],[1050,1325],[970,1450],[890,1590],[930,1700],[1100,1730],[1450,1720],[1750,1700],[1960,1660],[2050,1510],[1960,1370],[1750,1330],[1450,1325],[1050,1325],[700,1330],[570,1315],[475,1245]],start:[438,930],jump:[1300,1722],bank:{c:[2060,560],r:300,f:50},bridge:{p:[1050,1325],dir:Math.PI},trees:44},
+ clip:(()=>{const P=[],arc=(cu,cv,rr,a0,a1,n)=>{for(let k=0;k<=n;k++){const a=(a0+(a1-a0)*k/n)*Math.PI/180;P.push([cu+rr*Math.cos(a),cv+rr*Math.sin(a)])}},pts=q=>P.push(...q);
+  arc(200,200,200,180,270,4);                                                     // turn onto the start straight
+  pts([[340,0],[600,0],[850,-55],[1100,0],[1380,0]]);                             // leg 1: start, fast kink
+  arc(1500,170,170,-90,90,8);                                                     // hairpin A, banked
+  pts([[1380,340],[1150,298],[950,340],[760,382],[600,340]]);                     // leg 2: chicane
+  arc(480,520,180,270,90,8);                                                      // hairpin B, flat and tight
+  pts([[600,700],[780,742],[960,700],[1150,700],[1380,700]]);                     // leg 3: jump
+  arc(1500,900,200,-90,90,8);                                                     // hairpin C, wide: a long slide
+  pts([[1380,1100],[1180,1160],[880,1055],[580,1160],[380,1100]]);                // leg 4: esses
+  arc(200,900,200,90,180,4);                                                      // bottom-left corner
+  pts([[0,780],[-50,550],[0,320]]);                                               // the run back up
+  const M=330,toMap=([u,v])=>[(u+v)/Math.SQRT2,(v-u)/Math.SQRT2],raw=P.map(toMap),mx=Math.min(...raw.map(p=>p[0]))-M,my=Math.min(...raw.map(p=>p[1]))-M,
+   mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
+  return {name:'Paperclip',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([560,0]),jump:mp([1150,700]),
+   bank:{c:mp([1500,170]),r:230,f:40},bridge:null,trees:80}})()};
+let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
+const TD=CIRCUITS[TK];
+const W=Math.round(TD.W*MS),H=Math.round(TD.H*MS),HW=TW,KERB=12,CR=13,LAPS=3,SC=.7,TH=22*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
 const DV=[SY*Math.cos(TH),CY*Math.cos(TH),Math.sin(TH)];
 const PRX=(x,y)=>x*CY-y*SY,PRY=(x,y)=>x*SY+y*CY,OX=H*SY*SC;
 const GW=Math.round((W*CY+H*SY)*SC),GH=Math.round((W*SY+H*CY)*SC*KY);
@@ -120,30 +142,29 @@ let seed=11;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 
 /* ---------- track ---------- */
-// start straight, sweeper, chicane, banked horseshoe, esses, tight hairpin, jump straight, medium hairpin, back straight
-const CP=[[432,1120],[430,800],[560,440],[850,330],[1050,350],[1190,250],[1340,340],[1650,330],[1955,378],[2096,353],[2221,425],[2270,560],[2221,695],[2096,767],[1955,742],[1760,690],[1580,780],[1480,930],[1300,950],[1220,1060],[1130,1190],[1050,1325],[970,1450],[890,1590],[930,1700],[1100,1730],[1450,1720],[1750,1700],[1960,1660],[2050,1510],[1960,1370],[1750,1330],[1450,1325],[1050,1325],[700,1330],[570,1315],[475,1245]].map(([x,y])=>[x*MS,y*MS]);
+const CP=TD.cp.map(([x,y])=>[x*MS,y*MS]);
 const cr=(p0,p1,p2,p3,t)=>[0,1].map(i=>.5*(2*p1[i]+(-p0[i]+p2[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t*t+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*t*t*t));
 const raw=[];for(let i=0;i<CP.length;i++){const n=CP.length;for(let k=0;k<60;k++)raw.push(cr(CP[(i-1+n)%n],CP[i],CP[(i+1)%n],CP[(i+2)%n],k/60))}
 let S=[raw[0]];
 {let acc=0;for(let i=1;i<=raw.length;i++){let a=raw[i-1];const b=raw[i%raw.length];let d=Math.hypot(b[0]-a[0],b[1]-a[1]);
  while(acc+d>=14){const t=(14-acc)/d,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];S.push(p);a=p;d=Math.hypot(b[0]-a[0],b[1]-a[1]);acc=0}acc+=d}}
 if(Math.hypot(S[S.length-1][0]-S[0][0],S[S.length-1][1]-S[0][1])<7)S.pop();
-{let bi=0,bd=1e9;S.forEach((p,i)=>{const d=Math.hypot(p[0]-438*MS,p[1]-930*MS);if(d<bd){bd=d;bi=i}});S=S.slice(bi).concat(S.slice(0,bi))}
+{let bi=0,bd=1e9;S.forEach((p,i)=>{const d=Math.hypot(p[0]-TD.start[0]*MS,p[1]-TD.start[1]*MS);if(d<bd){bd=d;bi=i}});S=S.slice(bi).concat(S.slice(0,bi))}
 const N=S.length,NV=[],ANG=[];
 for(let i=0;i<N;i++){const a=S[(i-1+N)%N],b=S[(i+1)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]),tx=(b[0]-a[0])/l,ty=(b[1]-a[1])/l;NV[i]=[-ty,tx];ANG[i]=Math.atan2(ty,tx)}
 function nearestFull(x,y){let bi=0,bd=1e18;for(let i=0;i<N;i++){const d=(S[i][0]-x)**2+(S[i][1]-y)**2;if(d<bd){bd=d;bi=i}}return bi}
-const J=nearestFull(1300*MS,1722*MS);
+const J=TD.jump?nearestFull(TD.jump[0]*MS,TD.jump[1]*MS):-1;
 /* banked horseshoe: BK = how banked each sample is (0..1), OS = which side of the track is the outside (+1 along NV, -1 against) */
-const BC=[2060*MS,560*MS],BH=62,BK=[],OS=[];
-{const r=S.map(p=>clamp((300*MS-Math.hypot(p[0]-BC[0],p[1]-BC[1]))/(50*MS),0,1));for(let i=0;i<N;i++){let t=0;for(let j=-6;j<=6;j++)t+=r[(i+j+N)%N];const b=t/13;BK[i]=b<.005?0:b*b*(3-2*b);
+const BC=TD.bank?TD.bank.c.map(v=>v*MS):[-1e5,-1e5],BKR=TD.bank?TD.bank.r*MS:0,BF=TD.bank?TD.bank.f*MS:1,BH=62,BK=[],OS=[];
+{const r=S.map(p=>clamp((BKR-Math.hypot(p[0]-BC[0],p[1]-BC[1]))/BF,0,1));for(let i=0;i<N;i++){let t=0;for(let j=-6;j<=6;j++)t+=r[(i+j+N)%N];const b=t/13;BK[i]=b<.005?0:b*b*(3-2*b);
  }const core=BK.indexOf(Math.max(...BK)),os=Math.sign((S[core][0]-BC[0])*NV[core][0]+(S[core][1]-BC[1])*NV[core][1])||1;OS.push(...BK.map(()=>os))}
 const bankU=(i,l)=>(l*OS[i]+HW)/(2*HW);
 const hAt=(i,l)=>BK[i]?BH*BK[i]*clamp(bankU(i,l),0,1)**1.6:0;
 const gAt=(i,l)=>{const u=bankU(i,l);return BK[i]&&u>0&&u<1?BH*BK[i]*1.6*u**.6/(2*HW)*OS[i]:0};
 /* crossover: the straight back to the start climbs ramps onto a bridge over the diagonal. E = road height per sample */
-const XP=[1050*MS,1325*MS],BRH=70,SPAN=Math.round(14*MS),RAMP=Math.round(16*MS),E=new Array(N).fill(0);
-let XI=0;{let bd=1e9;for(let i=0;i<N;i++){const d=Math.hypot(S[i][0]-XP[0],S[i][1]-XP[1]);if(d<80*MS&&Math.abs(wrapA(ANG[i]-Math.PI))<.6&&d<bd){bd=d;XI=i}}}
-for(let k=-(SPAN+RAMP);k<=SPAN+RAMP;k++){const a=Math.abs(k),t=a<=SPAN?1:(SPAN+RAMP-a)/RAMP;E[(XI+k+N)%N]=BRH*t*t*(3-2*t)}
+const HASBR=!!TD.bridge,XP=HASBR?TD.bridge.p.map(v=>v*MS):[0,0],BRH=70,SPAN=Math.round(14*MS),RAMP=Math.round(16*MS),E=new Array(N).fill(0);
+let XI=0;{let bd=1e9;for(let i=0;i<N;i++){const d=Math.hypot(S[i][0]-XP[0],S[i][1]-XP[1]);if(HASBR&&d<80*MS&&Math.abs(wrapA(ANG[i]-TD.bridge.dir))<.6&&d<bd){bd=d;XI=i}}}
+if(HASBR)for(let k=-(SPAN+RAMP);k<=SPAN+RAMP;k++){const a=Math.abs(k),t=a<=SPAN?1:(SPAN+RAMP-a)/RAMP;E[(XI+k+N)%N]=BRH*t*t*(3-2*t)}
 const TV=i=>[NV[i][1],-NV[i][0]],eSlope=i=>(E[(i+1)%N]-E[(i-1+N)%N])/28;
 const eAt=c=>{const i=c.idx,t=TV(i),al=(c.x-S[i][0])*t[0]+(c.y-S[i][1])*t[1],j=(i+(al>=0?1:-1)+N)%N;return E[i]+(E[j]-E[i])*Math.min(1,Math.abs(al)/14)};
 const clearOf=(x,y,m)=>{const k=nearestFull(x,y),d=Math.hypot(S[k][0]-x,S[k][1]-y);if(E[k]>.5&&d<HW+KERB+95)return false;if(BK[k]>.05&&((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1])*OS[k]>0&&d<HW+KERB+120)return false;return d>m};
@@ -159,7 +180,7 @@ for(let i=0;i<N;i+=3){if(rnd()<.35)continue;for(const sg of [-1,1]){if(rnd()<.3)
  if(clearOf(x,y,HW+KERB+20)&&!deco.some(d=>(d.t=='bale'||d.t=='sign')&&Math.hypot(d.x-x,d.y-y)<30))deco.push({t:'tyre',x,y,a:ANG[i]})}}
 ['FIZZ','GRIT','SKID','ZOOM','GRUB','FAST'].forEach((txt,n)=>{for(let tries=0;tries<40;tries++){const i=Math.floor(((n+rnd()*.6)/6)*N)%N;if(Math.abs(wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]))>.35)continue;
  const sg=rnd()<.5?-1:1,o=sg*(HW+KERB+50),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;if(clearOf(x,y,HW+KERB+42)){deco.push({t:'sign',x,y,txt});break}}});
-for(let t=0;t<1500*MS*MS&&deco.filter(d=>d.t=='tree').length<Math.round(230*MS*MS);t++){const x=30+rnd()*(W-60),y=30+rnd()*(H-60);if(clearOf(x,y,HW+KERB+44))deco.push({t:'tree',x,y,v:rnd()<.72?0:1})}
+for(let t=0;t<3000*MS*MS&&deco.filter(d=>d.t=='tree').length<Math.round(230*MS*MS*Math.min(2,W*H/4.75e6));t++){const x=30+rnd()*(W-60),y=30+rnd()*(H-60);if(clearOf(x,y,HW+KERB+TD.trees))deco.push({t:'tree',x,y,v:rnd()<.72?0:1})}
 
 /* ---------- sprites and ground per setting ---------- */
 const THEMES={canyon:{g:['#c99352','#dcaa68','#e8bd80'],t:['#823c25','#9b4a2d','#ad5a38'],side:'#8f6a3c',wall:'#c9a06c',grip:1,fan:'#f0c8a0',clod:'#7a3520'},
@@ -180,16 +201,16 @@ function paint(){
  // It is built from filled shapes, not wide canvas strokes: Safari leaves cracks in very wide strokes.
  // Bands (dark edge, red kerb, road) are a chain of overlapping circles, one per sample, filled as one shape;
  // the white kerb stripes are one block per sample step. The dark edge is shifted straight down the screen.
- let RK=SPAN+RAMP;while(RK>SPAN&&E[(XI+RK-1)%N]<=20)RK--;
+ let RK=SPAN+RAMP;while(RK>SPAN&&E[(XI+RK-1)%N]<=20)RK--;if(!HASBR)RK=0;
  const R0=(XI+RK)%N,RN=N-2*RK,idx=n=>(R0+n)%N;
  const band=(r,col,dn=0)=>{const ex=dn*SY,ey=dn*CY;g.beginPath();
   for(let n=0;n<=RN;n++){const p=S[idx(n)],x=p[0]+ex,y=p[1]+ey;g.moveTo(x+r,y);g.arc(x,y,r,0,TAU)}
   g.fillStyle=col;g.fill()};
  // square off both ends (the circles would leave round caps): clip away a box just past each end
- g.save();g.beginPath();g.rect(-1e4,-1e4,3e4,3e4);
+ g.save();if(HASBR){g.beginPath();g.rect(-1e4,-1e4,3e4,3e4);
  for(const [e,f] of [[idx(0),idx(1)],[idx(RN),idx(RN-1)]]){const d=[S[e][0]-S[f][0],S[e][1]-S[f][1]],l=Math.hypot(...d),dx=d[0]/l,dy=d[1]/l,w=150,L=160;
   const P=(u,v)=>[S[e][0]+dx*u+NV[e][0]*v,S[e][1]+dy*u+NV[e][1]*v];g.moveTo(...P(0,-w));g.lineTo(...P(L,-w));g.lineTo(...P(L,w));g.lineTo(...P(0,w));g.closePath()}
- g.clip('evenodd');
+ g.clip('evenodd')}
  band(HW+KERB,TS.side,7);band(HW+KERB,'#d8321e');
  g.fillStyle='#f2eee6';const KW=HW+KERB;
  for(let n=0;n<RN;n++){const i=idx(n),j=idx(n+1);if(!((i>>0)&1))continue;
@@ -224,9 +245,9 @@ function paint(){
  const across=(i,fn)=>{g.save();g.translate(S[i][0],S[i][1]);g.rotate(ANG[i]);fn();g.restore()};
  across(0,()=>{for(let r=0;r<2;r++)for(let c=0;c<16;c++){g.fillStyle=(r+c)%2?'#151515':'#f6f6f6';g.fillRect(-12+r*12,-HW+c*HW/8,12,HW/8)}});
  for(let n=1;n<=4;n++)across((N-4*n-1)%N,()=>{g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=3;const o=n%2?-32:32;g.beginPath();g.moveTo(10,o-16);g.lineTo(-14,o-16);g.lineTo(-14,o+16);g.lineTo(10,o+16);g.stroke()});
- across(J,()=>{g.fillStyle='rgba(30,15,5,.55)';g.fillRect(14,-HW,14,HW*2);g.fillStyle='#c9965a';g.fillRect(-24,-HW,40,HW*2);g.fillStyle='#e2b678';g.fillRect(4,-HW,12,HW*2);g.fillStyle='rgba(90,55,20,.55)';for(let y=-HW;y<HW;y+=12)g.fillRect(-24,y,40,2)});
+ if(J>=0)across(J,()=>{g.fillStyle='rgba(30,15,5,.55)';g.fillRect(14,-HW,14,HW*2);g.fillStyle='#c9965a';g.fillRect(-24,-HW,40,HW*2);g.fillStyle='#e2b678';g.fillRect(4,-HW,12,HW*2);g.fillStyle='rgba(90,55,20,.55)';for(let y=-HW;y<HW;y+=12)g.fillRect(-24,y,40,2)});
  g.setTransform(1,0,0,1,0,0);g.fillStyle=g.createPattern(dith,'repeat');
- {const lx=-LV[0]/LV[2],ly=-LV[1]/LV[2],ed=[];for(let k=-SPAN;k<=SPAN;k++){const i=(XI+k+N)%N;ed.push([S[i][0]+NV[i][0]*(HW+KERB)+lx*E[i],S[i][1]+NV[i][1]*(HW+KERB)+ly*E[i]])}
+ if(HASBR){const lx=-LV[0]/LV[2],ly=-LV[1]/LV[2],ed=[];for(let k=-SPAN;k<=SPAN;k++){const i=(XI+k+N)%N;ed.push([S[i][0]+NV[i][0]*(HW+KERB)+lx*E[i],S[i][1]+NV[i][1]*(HW+KERB)+ly*E[i]])}
   for(let k=SPAN;k>=-SPAN;k--){const i=(XI+k+N)%N;ed.push([S[i][0]-NV[i][0]*(HW+KERB)+lx*E[i],S[i][1]-NV[i][1]*(HW+KERB)+ly*E[i]])}
   g.beginPath();ed.forEach(([x,y],n)=>n?g.lineTo(sx(x,y),sy(x,y,0)):g.moveTo(sx(x,y),sy(x,y,0)));g.fill()}
  deco.forEach(o=>{const r=o.t=='tree'?(o.v?9:15):o.t=='sign'?14:o.t=='fan'?3:0;if(!r)return;g.beginPath();g.ellipse(Math.round(sx(o.x,o.y)+r*.5),Math.round(sy(o.x,o.y,0)+1),r*SC*1.2,r*SC*KY*.7,0,0,TAU);g.fill()});
@@ -278,7 +299,7 @@ function drawModel(m,X,Y,Z,a,ox,oy,gx=0,gy=0){
 const BP=[];{const P3=(i,l,z)=>[S[i][0]+NV[i][0]*l,S[i][1]+NV[i][1]*l,z],Lb=[-HW-KERB,-HW,-HW/2,0,HW/2,HW,HW+KERB];
  const add=(v,type,i,want)=>{const [A,B,C,D]=v,e=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],f=[D[0]-B[0],D[1]-B[1],D[2]-B[2]];let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];const l=Math.hypot(...n);if(l<1e-6)return;n=n.map(x=>x/l);
   if(dot(n,want)<0)n=n.map(x=>-x);if(dot(n,DV)<=.01)return;const c=[0,1,2].map(k=>(A[k]+B[k]+C[k]+D[k])/4);BP.push({v,type,i,c,key:dot(c,DV),b:clamp(1+1.2*(dot(n,LV)-LV[2]),.5,1.5)})};
- for(let k=-(SPAN+RAMP);k<SPAN+RAMP;k++){const i=(XI+k+N)%N,j=(i+1)%N,span=Math.abs(k)<SPAN&&Math.abs(k+1)<=SPAN;
+ if(HASBR)for(let k=-(SPAN+RAMP);k<SPAN+RAMP;k++){const i=(XI+k+N)%N,j=(i+1)%N,span=Math.abs(k)<SPAN&&Math.abs(k+1)<=SPAN;
   for(let b=0;b<Lb.length-1;b++)add([P3(i,Lb[b],E[i]),P3(j,Lb[b],E[j]),P3(j,Lb[b+1],E[j]),P3(i,Lb[b+1],E[i])],span?'deck':b==0||b==Lb.length-2?'kerb':'ramp',i,[0,0,1]);
   for(const sd of [-1,1]){const o=sd*(HW+KERB),out=[NV[i][0]*sd,NV[i][1]*sd,0];
    if(span){add([P3(i,o,E[i]),P3(j,o,E[j]),P3(j,o,E[j]+9),P3(i,o,E[i]+9)],'rail',i,out);add([P3(i,o,E[i]-12),P3(j,o,E[j]-12),P3(j,o,E[j]),P3(i,o,E[i])],'fascia',i,out)}
@@ -294,7 +315,7 @@ const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={g
 const surfAt=c=>{const l=Math.abs((c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1]);return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
 let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0},parts=[],ready=false,clock=0;
-try{best=parseFloat(localStorage.getItem('skidracer34.best24'))||null}catch(e){}
+try{best=parseFloat(localStorage.getItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK))||null}catch(e){}
 function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=(i%2?32:-32)*WK;
  return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
  gz:0,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
@@ -316,6 +337,7 @@ document.querySelectorAll('.pad button').forEach(btn=>{const k=btn.dataset.k;
  btn.addEventListener('pointerdown',e=>{on(e);try{btn.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,off));btn.addEventListener('contextmenu',e=>e.preventDefault())});
 // controls: the car accelerates by itself. Touch: drag on the left to aim, hold Drift on the right (charges a boost). Keyboard: arrows steer, Space drifts
 const ctl='pt';document.body.classList.add('pt');
+{const b=document.getElementById('circ'),ks=Object.keys(CIRCUITS);b.textContent='Track: '+TD.name;b.addEventListener('click',()=>{try{localStorage.setItem('skidracer34.circuit',ks[(ks.indexOf(TK)+1)%ks.length])}catch(e){}location.reload()})}
 {const b=document.getElementById('zoom'),lab=()=>b.textContent='Zoom: '+(ZM=='auto'?'Auto':ZM+'×');lab();b.addEventListener('click',()=>{ZM=ZOOMS[(ZOOMS.indexOf(ZM)+1)%ZOOMS.length];try{localStorage.setItem('skidracer34.zoom',ZM)}catch(e){}lab();fit()})}
 // drag area: the thumb's direction from where it first touched, turned from screen into map directions, is where the car aims
 let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.ring'),knob=st.querySelector('.knob');let id=null,o=null;
@@ -404,7 +426,7 @@ function bump(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){c
   for(let k=0;k<clamp(J/10,4,16)&&parts.length<500;k++)parts.push({x:mx,y:my,z:g+6,g,vx:(a.vx+c.vx)/2+(Math.random()-.5)*220,vy:(a.vy+c.vy)/2+(Math.random()-.5)*220,vz:80+Math.random()*120,l:0,m:.25+Math.random()*.25,col:Math.random()<.5?'#ffd34a':'#fff3b0'});
   if(a===player||c===player){thud(clamp(J/120,.3,1));if(navigator.vibrate)try{navigator.vibrate(Math.round(clamp(J/2,30,90)))}catch(e){}}}}}
 function laps(c){if(c.fin!=null)return;while(Math.floor(c.dist/N)>c.laps&&c.dist>0){c.laps++;const lt=raceT-c.lapStart;c.lapT.push(lt);c.lapStart=raceT;
- if(c===player&&(best==null||lt<best)){best=lt;try{localStorage.setItem('skidracer34.best24',best)}catch(e){}}
+ if(c===player&&(best==null||lt<best)){best=lt;try{localStorage.setItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK,best)}catch(e){}}
  if(c.laps>=LAPS){c.fin=raceT;if(c===player)doneT=raceT;break}}}
 function clods(c,n,col){const fx=Math.cos(c.a),fy=Math.sin(c.a);for(let i=0;i<n&&parts.length<500;i++){const side=Math.random()<.5?-8:8;
  parts.push({x:c.x-fx*12-fy*side,y:c.y-fy*12+fx*side,z:c.gz+1,g:c.gz,vx:-c.vx*.15+(Math.random()-.5)*90,vy:-c.vy*.15+(Math.random()-.5)*90,vz:60+Math.random()*110,l:0,m:.5+Math.random()*.5,col:col||(Math.random()<.6?TS.clod:TS.t[0])})}}
