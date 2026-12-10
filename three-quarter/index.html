@@ -81,7 +81,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 26</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 27</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -90,12 +90,12 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 <button data-k="Space" class="dbig go">Drift<small>hold, let go = boost</small></button>
 </div>
 <div class="bar"><span id="best">Best lap: none yet</span>
-<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="circ" title="Choose the circuit (reloads)">Track: Figure 8</button><button id="zoom" title="Auto zooms in when slow and out at speed">Zoom: Auto</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
+<span><button id="scene" title="Change the scenery">Scene: Canyon</button><button id="circ" title="Choose the circuit (reloads)">Track: Figure 8</button><button id="zoom" title="Auto zooms in when slow and out at speed">Zoom: Auto</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
 </div>
 <div class="how">
 <section><h2>Controls</h2><ul><li>The car accelerates by itself: you steer and slide</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>Space</kbd> drift: hold it through a slide to charge a boost, let go to fire it</li><li>Touch: drag on the left to aim the car, hold on the right to drift</li><li><kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
 <section><h2>The view</h2><p>A fixed camera 22° above the ground, looking at the map corner-on, so the track runs diagonally and you see the sides of cars, trees and people. Each car is a small 3D model drawn every frame, then the whole scene is scaled up with hard pixel edges.</p></section>
-<section><h2>Circuits</h2><p>Figure 8 (Track button between races): a chicane, a banked horseshoe (run high to carry speed), esses, two hairpins, a jump that lands before a hairpin, and a crossover bridge. Paperclip folds four long legs on top of each other, joined by a banked hairpin, a tight flat hairpin and a wide one made for a long slide, with a kink, a chicane, a jump and esses on the legs. Canyon is red clay on desert sand; Frost is a snowy pine forest with a little less grip.</p></section>
+<section><h2>Circuits</h2><p>Figure 8 (Track button between races): a chicane, a banked horseshoe (run high to carry speed), esses, two hairpins, a jump that lands before a hairpin, and a crossover bridge. Paperclip folds four long legs on top of each other, joined by a banked hairpin, a tight flat hairpin and a wide one made for a long slide, with a kink, a chicane, a jump and esses on the legs. Scene (between races): Canyon is red clay on desert sand, Meadow is clay through green fields, Frost is clay through a snowy pine forest with a little less grip, and Tarmac is grey asphalt with blue kerbs across the desert.</p></section>
 </div>
 </div>
 <script>
@@ -169,6 +169,14 @@ const TV=i=>[NV[i][1],-NV[i][0]],eSlope=i=>(E[(i+1)%N]-E[(i-1+N)%N])/28;
 const eAt=c=>{const i=c.idx,t=TV(i),al=(c.x-S[i][0])*t[0]+(c.y-S[i][1])*t[1],j=(i+(al>=0?1:-1)+N)%N;return E[i]+(E[j]-E[i])*Math.min(1,Math.abs(al)/14)};
 const clearOf=(x,y,m)=>{const k=nearestFull(x,y),d=Math.hypot(S[k][0]-x,S[k][1]-y);if(E[k]>.5&&d<HW+KERB+95)return false;if(BK[k]>.05&&((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1])*OS[k]>0&&d<HW+KERB+120)return false;return d>m};
 
+/* ---------- corners: flat kerbs on the inside, a raised kerb wall on the outside ---------- */
+// CK: how much the road turns around each sample. IK: side of the flat painted kerb. RW: side of the raised wall.
+const CK=ANG.map((_,i)=>wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N])),IK=new Int8Array(N),RW=new Int8Array(N);
+const nearJ=i=>J>=0&&Math.min(Math.abs(i-J),N-Math.abs(i-J))<14,nearBank=i=>{for(let k=-4;k<=4;k++)if(BK[(i+k+N)%N]>.03)return true;return false},nearE=i=>{for(let k=-3;k<=3;k++)if(E[(i+k+N)%N]>.5)return true;return false};
+for(let i=0;i<N;i++){if(nearBank(i)||nearE(i))continue;if(Math.abs(CK[i])>.36)IK[i]=Math.sign(CK[i]);if(Math.abs(CK[i])>.5&&!nearJ(i))RW[i]=-Math.sign(CK[i])}
+for(let i=0;i<N;i++)if(RW[i]&&RW[(i-1+N)%N]!=RW[i]){let n=0;while(n<N&&RW[(i+n)%N]==RW[i])n++;if(n<6)for(let k=0;k<n;k++)RW[(i+k)%N]=0}
+const RW0=HW+KERB+6,RW1=HW+KERB+14,RWH=9;
+
 /* ---------- scenery layout (same for both settings) ---------- */
 const deco=[];
 for(let i=0;i<N;i+=4){const k=wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]);if(Math.abs(k)<.5)continue;const sg=-Math.sign(k),o=sg*(HW+KERB+36),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;
@@ -176,15 +184,18 @@ for(let i=0;i<N;i+=4){const k=wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]);if(Math.abs(k)<
  if(i%16==0)for(let f=0;f<6;f++){const j=(i+Math.floor(rnd()*8))%N,oo=sg*(HW+KERB+40+rnd()*40),fx=S[j][0]+NV[j][0]*oo+(rnd()-.5)*24,fy=S[j][1]+NV[j][1]*oo+(rnd()-.5)*24;
   if(clearOf(fx,fy,HW+KERB+34))deco.push({t:'fan',x:fx,y:fy,v:Math.floor(rnd()*6),ph:rnd()*TAU,sp:2+rnd()*3})}}
 // tyre stacks in short runs along both edges, so the ground next to the road isn't empty sand
-for(let i=0;i<N;i+=3){if(rnd()<.35)continue;for(const sg of [-1,1]){if(rnd()<.3)continue;const o=sg*(HW+KERB+26),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;
+for(let i=0;i<N;i+=3){if(rnd()<.35)continue;for(const sg of [-1,1]){if(rnd()<.3||RW[i]==sg)continue;const o=sg*(HW+KERB+26),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;
  if(clearOf(x,y,HW+KERB+20)&&!deco.some(d=>(d.t=='bale'||d.t=='sign')&&Math.hypot(d.x-x,d.y-y)<30))deco.push({t:'tyre',x,y,a:ANG[i]})}}
 ['FIZZ','GRIT','SKID','ZOOM','GRUB','FAST'].forEach((txt,n)=>{for(let tries=0;tries<40;tries++){const i=Math.floor(((n+rnd()*.6)/6)*N)%N;if(Math.abs(wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]))>.35)continue;
  const sg=rnd()<.5?-1:1,o=sg*(HW+KERB+50),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;if(clearOf(x,y,HW+KERB+42)){deco.push({t:'sign',x,y,txt});break}}});
 for(let t=0;t<3000*MS*MS&&deco.filter(d=>d.t=='tree').length<Math.round(230*MS*MS*Math.min(2,W*H/4.75e6));t++){const x=30+rnd()*(W-60),y=30+rnd()*(H-60);if(clearOf(x,y,HW+KERB+TD.trees))deco.push({t:'tree',x,y,v:rnd()<.72?0:1})}
 
 /* ---------- sprites and ground per setting ---------- */
-const THEMES={canyon:{g:['#c99352','#dcaa68','#e8bd80'],t:['#823c25','#9b4a2d','#ad5a38'],side:'#8f6a3c',wall:'#c9a06c',grip:1,fan:'#f0c8a0',clod:'#7a3520'},
- frost:{g:['#c3c8e8','#e2e5f5','#f7f8fd'],t:['#7b3a26','#934a30','#a65b3d'],side:'#a3a6c8',wall:'#cdd1ea',grip:.86,fan:'#f0c8a0',clod:'#f7f8fd'}};
+// gp / tp: the ground and road shades, darkest first. The third is the key colour the painter looks for.
+const THEMES={canyon:{name:'Canyon',g:['#c98e52','#d39a5c','#dca668'],gp:['#bd8248','#c98e52','#d39a5c','#dca668'],t:['#9b4e37','#a5553c','#b0603f'],tp:['#8f4632','#9b4e37','#a5553c','#b0603f'],kc:'#d8321e',side:'#8f6a3c',wall:'#c9a06c',grip:1,fan:'#f0c8a0',clod:'#7a3520'},
+ meadow:{name:'Meadow',g:['#358f36','#3e9e3c','#4aad44'],gp:['#2c7f30','#358f36','#3e9e3c','#4aad44'],t:['#9b4e37','#a5553c','#b0603f'],tp:['#8f4632','#9b4e37','#a5553c','#b0603f'],kc:'#d8321e',side:'#2c6a2c',wall:'#8fb06a',grip:1,fan:'#f0c8a0',clod:'#7a3520'},
+ frost:{name:'Frost',g:['#c8cbe7','#d6d9ef','#e6e8f6'],gp:['#b7bbdc','#c8cbe7','#d6d9ef','#e6e8f6'],t:['#9b4e37','#a5553c','#b0603f'],tp:['#8f4632','#9b4e37','#a5553c','#b0603f'],kc:'#d8321e',side:'#a3a6c8',wall:'#cdd1ea',grip:.86,fan:'#f0c8a0',clod:'#f7f8fd'},
+ tarmac:{name:'Tarmac',g:['#c98e52','#d39a5c','#dca668'],gp:['#bd8248','#c98e52','#d39a5c','#dca668'],t:['#53535f','#5c5c68','#676773'],tp:['#4a4a56','#53535f','#5c5c68','#676773'],kc:'#2c6fd6',side:'#8f6a3c',wall:'#c9a06c',grip:1.05,fan:'#f0c8a0',clod:'#3a3a44'}};
 let theme='canyon',TS=THEMES.canyon,SPR={};
 try{const t=localStorage.getItem('skidracer34.theme');if(THEMES[t])theme=t,TS=THEMES[t]}catch(e){}
 const ground=mk(GW,GH),G=ground.getContext('2d'),gbase=mk(GW,GH),GB=gbase.getContext('2d');
@@ -211,13 +222,11 @@ function paint(){
  for(const [e,f] of [[idx(0),idx(1)],[idx(RN),idx(RN-1)]]){const d=[S[e][0]-S[f][0],S[e][1]-S[f][1]],l=Math.hypot(...d),dx=d[0]/l,dy=d[1]/l,w=150,L=160;
   const P=(u,v)=>[S[e][0]+dx*u+NV[e][0]*v,S[e][1]+dy*u+NV[e][1]*v];g.moveTo(...P(0,-w));g.lineTo(...P(L,-w));g.lineTo(...P(L,w));g.lineTo(...P(0,w));g.closePath()}
  g.clip('evenodd')}
- band(HW+KERB,TS.side,7);band(HW+KERB,'#d8321e');
- g.fillStyle='#f2eee6';const KW=HW+KERB;
- for(let n=0;n<RN;n++){const i=idx(n),j=idx(n+1);if(!((i>>0)&1))continue;
-  for(const sd of [-1,1]){const a0=[S[i][0]+NV[i][0]*HW*sd,S[i][1]+NV[i][1]*HW*sd],a1=[S[i][0]+NV[i][0]*KW*sd,S[i][1]+NV[i][1]*KW*sd],
-   b1=[S[j][0]+NV[j][0]*KW*sd,S[j][1]+NV[j][1]*KW*sd],b0=[S[j][0]+NV[j][0]*HW*sd,S[j][1]+NV[j][1]*HW*sd];
-   g.beginPath();g.moveTo(...a0);g.lineTo(...a1);g.lineTo(...b1);g.lineTo(...b0);g.closePath();g.fill()}}
- band(HW,TS.t[1]);g.restore();
+ // a thin white line along both edges, then the road; flat red-and-white kerbs only on the inside of corners
+ band(HW+5,'#f4f2ee');band(HW,TS.t[1]);
+ for(let n=0;n<RN;n++){const i=idx(n),j=idx(n+1),sd=IK[i];if(!sd||!IK[j])continue;g.fillStyle=(i>>1)&1?'#f4f2ee':TS.kc;
+  const P=(k,l)=>[S[k][0]+NV[k][0]*l*sd,S[k][1]+NV[k][1]*l*sd];g.beginPath();g.moveTo(...P(i,HW-8));g.lineTo(...P(i,HW+7));g.lineTo(...P(j,HW+7));g.lineTo(...P(j,HW-8));g.closePath();g.fill();g.strokeStyle=g.fillStyle;g.lineWidth=1;g.stroke()}
+ g.restore();
  g.setTransform(1,0,0,1,0,0);
  // the banked horseshoe: shaded 3D quads (surface slices, raised outer kerb, rim wall), painted back to front
  const mask=mk(GW,GH),MG=mask.getContext('2d'),tb=hex(TS.t[1]),qs=[],Q=[-HW,-HW*.75,-HW*.5,-HW*.25,0,HW*.25,HW*.5,HW*.75,HW,HW+KERB];
@@ -235,16 +244,28 @@ function paint(){
   const col=`rgb(${rgb})`;g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.8;g.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y),py=sy(x,y,z);n?g.lineTo(px,py):g.moveTo(px,py)});g.closePath();g.fill();g.stroke();
   MG.fillStyle=q.k=='track'?'#fff':'#000';MG.strokeStyle=MG.fillStyle;MG.lineWidth=.8;MG.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y),py=sy(x,y,z);n?MG.lineTo(px,py):MG.moveTo(px,py)});MG.closePath();MG.fill();MG.stroke()});
  const md=MG.getImageData(0,0,GW,GH).data;
- const im=g.getImageData(0,0,GW,GH),d=im.data,gc=TS.g.map(hex),tc=TS.t.map(hex),kg=gc[1][0]<<16|gc[1][1]<<8|gc[1][2],kt=tc[1][0]<<16|tc[1][1]<<8|tc[1][2];
- for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const o=(y*GW+x)*4,k=d[o]<<16|d[o+1]<<8|d[o+2],bank=md[o]>128;let pal=bank?null:k===kg?gc:k===kt?tc:null;if(!pal&&!bank)continue;
-  const v=vn(x/20,y/13)*.62+vn(x/6+31,y/4+17)*.38+(BY[(y&3)*4+(x&3)]/16-.5)*.28;
-  if(bank){const m=v<.4?.88:v>.64?1.1:1;d[o]=Math.min(255,d[o]*m);d[o+1]=Math.min(255,d[o+1]*m);d[o+2]=Math.min(255,d[o+2]*m);continue}
-  const c=v<.4?pal[0]:v>.64?pal[2]:pal[1];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2]}
+ // Ground and road: big flat triangles, each lit a little differently (a crumpled low-poly sheet), drawn in four
+ // shades with an ordered dither between them, so every surface has the fine checker stipple of old 16-bit games.
+ const im=g.getImageData(0,0,GW,GH),d=im.data,gp=TS.gp.map(hex),tp=TS.tp.map(hex),gk=hex(TS.g[1]),tk=hex(TS.t[1]),kg=gk[0]<<16|gk[1]<<8|gk[2],kt=tk[0]<<16|tk[1]<<8|tk[2];
+ const FC=72,FA=30,hh=(i,j)=>{const v=Math.sin(i*127.1+j*311.7)*43758.5453;return (v-Math.floor(v))*FA},hs=(x,y)=>{const v=Math.sin(x*12.9898+y*78.233)*43758.5453;return v-Math.floor(v)};
+ const iS=1/SC,iK=1/(SC*KY);
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const o=(y*GW+x)*4,k=d[o]<<16|d[o+1]<<8|d[o+2],bank=md[o]>128;let pal=bank?null:k===kg?gp:k===kt?tp:null;if(!pal&&!bank)continue;
+  if(bank){const v=vn(x/20,y/13)*.62+vn(x/6+31,y/4+17)*.38+(BY[(y&3)*4+(x&3)]/16-.5)*.28,m=v<.4?.88:v>.64?1.1:1;d[o]=Math.min(255,d[o]*m);d[o+1]=Math.min(255,d[o+1]*m);d[o+2]=Math.min(255,d[o+2]*m);continue}
+  const px=(x-OX)*iS,py=y*iK,wx=px*CY+py*SY,wy=-px*SY+py*CY,cx=Math.floor(wx/FC),cy=Math.floor(wy/FC),fx=wx/FC-cx,fy=wy/FC-cy;
+  let dx,dy;if(fx+fy<1){const h=hh(cx,cy);dx=(hh(cx+1,cy)-h)/FC;dy=(hh(cx,cy+1)-h)/FC}else{const h=hh(cx+1,cy+1);dx=(h-hh(cx,cy+1))/FC;dy=(h-hh(cx+1,cy))/FC}
+  const nl=Math.hypot(dx,dy,1),lit=(-dx*LV[0]-dy*LV[1]+LV[2])/nl-LV[2];
+  const f=.5+lit*2.6+(vn(wx/260,wy/260)-.5)*.4;let lv=Math.floor(f*3+BY[(y&3)*4+(x&3)]/16);lv=lv<0?0:lv>3?3:lv;if(hs(x,y)<.006)lv=Math.max(0,lv-2);
+  const c=pal[lv];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2]}
  g.putImageData(im,0,0);
  g.setTransform(...WT);
  const across=(i,fn)=>{g.save();g.translate(S[i][0],S[i][1]);g.rotate(ANG[i]);fn();g.restore()};
  across(0,()=>{for(let r=0;r<2;r++)for(let c=0;c<16;c++){g.fillStyle=(r+c)%2?'#151515':'#f6f6f6';g.fillRect(-12+r*12,-HW+c*HW/8,12,HW/8)}});
  for(let n=1;n<=4;n++)across((N-4*n-1)%N,()=>{g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=3;const o=n%2?-32:32;g.beginPath();g.moveTo(10,o-16);g.lineTo(-14,o-16);g.lineTo(-14,o+16);g.lineTo(10,o+16);g.stroke()});
+ // pale painted arrows on the road before each corner, pointing the way through it
+ for(let i=0;i<N;i++){if(!(Math.abs(CK[i])>.5&&Math.abs(CK[(i-1+N)%N])<=.5))continue;const sd=Math.sign(CK[i]);
+  for(const back of [12]){const k=(i-back+N)%N;if(nearE(k)||nearBank(k)||nearJ(k)||k<6||k>N-24)continue;
+   for(const lane of [-.42,.42]){g.save();g.translate(S[k][0]+NV[k][0]*HW*lane,S[k][1]+NV[k][1]*HW*lane);g.rotate(ANG[k]+sd*.3);g.fillStyle='#d2d0ee';g.beginPath();
+    [[20,0],[4,-13],[4,-5],[-18,-5],[-18,5],[4,5],[4,13]].forEach(([u,v],n)=>n?g.lineTo(u,v):g.moveTo(u,v));g.fill();g.restore()}}}
  if(J>=0)across(J,()=>{g.fillStyle='rgba(30,15,5,.55)';g.fillRect(14,-HW,14,HW*2);g.fillStyle='#c9965a';g.fillRect(-24,-HW,40,HW*2);g.fillStyle='#e2b678';g.fillRect(4,-HW,12,HW*2);g.fillStyle='rgba(90,55,20,.55)';for(let y=-HW;y<HW;y+=12)g.fillRect(-24,y,40,2)});
  g.setTransform(1,0,0,1,0,0);g.fillStyle=g.createPattern(dith,'repeat');
  if(HASBR){const lx=-LV[0]/LV[2],ly=-LV[1]/LV[2],ed=[];for(let k=-SPAN;k<=SPAN;k++){const i=(XI+k+N)%N;ed.push([S[i][0]+NV[i][0]*(HW+KERB)+lx*E[i],S[i][1]+NV[i][1]*(HW+KERB)+ly*E[i]])}
@@ -257,11 +278,12 @@ function sprites(){
  const round=()=>{const c=mk(20,26),g=c.getContext('2d');P(g,'#6b4423',9,15,3,11);P(g,'#4e3018',11,15,1,11);
   [[10,10,8,'#2f6a2a'],[7,9,5,'#3f8233'],[13,8,5,'#3f8233'],[9,6,4,'#5aa53f'],[8,5,2,'#86c95a']].forEach(([x,y,r,col])=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()});return c};
  const cactus=()=>{const c=mk(14,22),g=c.getContext('2d');P(g,'#2f7a3c',5,2,4,20);P(g,'#2f7a3c',1,8,3,7);P(g,'#2f7a3c',1,12,5,3);P(g,'#2f7a3c',10,5,3,8);P(g,'#2f7a3c',8,10,4,3);P(g,'#5fb25e',6,3,1,18);P(g,'#5fb25e',2,9,1,5);P(g,'#5fb25e',11,6,1,6);return c};
- const pine=(h)=>{const c=mk(18,h+4),g=c.getContext('2d');P(g,'#5a3a20',8,h-4,2,8);
+ const pine=(h,snow=1)=>{const c=mk(18,h+4),g=c.getContext('2d');P(g,'#5a3a20',8,h-4,2,8);
   for(let i=0;i<4;i++){const y=2+i*(h-6)/4,w=4+i*3.2;g.fillStyle='#2c5a3c';g.beginPath();g.moveTo(9,y);g.lineTo(9+w,y+(h-6)/4+3);g.lineTo(9-w,y+(h-6)/4+3);g.fill();
+   if(!snow){g.fillStyle='#3f7a4a';g.fillRect(Math.round(9-w*.5),Math.round(y+(h-6)/4+1),Math.round(w*.6),1);continue}
    g.fillStyle='#f4f6ff';g.fillRect(Math.round(9-w*.6),Math.round(y+(h-6)/4+1),Math.round(w*.7),1);g.fillRect(Math.round(9+w*.1),Math.round(y+(h-6)/4+2),Math.round(w*.5),1)}
-  P(g,'#f4f6ff',8,1,2,2);return c};
- SPR.tree=theme=='canyon'?[round(),cactus()]:[pine(26),pine(18)];
+  if(snow)P(g,'#f4f6ff',8,1,2,2);return c};
+ SPR.tree=theme=='canyon'?[round(),round()]:theme=='meadow'?[round(),pine(24,0)]:theme=='tarmac'?[cactus(),cactus()]:[pine(26),pine(18)];
  const skin=['#f0c8a0','#c98b5a','#8a5a36'],shirt=['#d8321e','#2c6fd6','#f2eee6','#f2b417','#29a35a','#7b3fb3'];
  SPR.fan=shirt.map((s,v)=>[0,1].map(f=>{const c=mk(5,11),g=c.getContext('2d'),sk=skin[v%3];
   P(g,'#2b3a6b',1,7,1,3);P(g,'#2b3a6b',3,7,1,3);P(g,'#222',1,10,1,1);P(g,'#222',3,10,1,1);P(g,s,1,3,3,4);P(g,s,0,3,1,3);
@@ -281,10 +303,10 @@ const MODELS=[
 const BALE=[{x0:-8,x1:8,w:4.5,z0:0,z1:7,col:'#e6c35c'}],TYRES=[{x0:-5,x1:5,w:5,z0:0,z1:4,col:'#2a2a2a'},{x0:-5,x1:5,w:5,z0:4,z1:5,col:'#5a5a5a'},{x0:-5,x1:5,w:5,z0:5,z1:9,col:'#2a2a2a'}];
 MODELS.flat().concat(BALE,TYRES).forEach(p=>p.rgb=hex(p.col));
 const GLASS=hex('#2b3e52'),CAGE=hex('#262626');
-function drawModel(m,X,Y,Z,a,ox,oy,gx=0,gy=0){
+function drawModel(m,X,Y,Z,a,ox,oy,gx=0,gy=0,s=1){
  const ca=Math.cos(a),sa=Math.sin(a),ctr=[X,Y,Z+8],parts=[];
  for(const p of m){const yc=p.y||0,zf=p.zf??p.z1,tx0=p.tx0??p.x0,tx1=p.tx1??p.x1,tw=p.tw??p.w;
-  const V=[[p.x0,yc-p.w,p.z0],[p.x1,yc-p.w,p.z0],[p.x1,yc+p.w,p.z0],[p.x0,yc+p.w,p.z0],[tx0,yc-tw,p.z1],[tx1,yc-tw,zf],[tx1,yc+tw,zf],[tx0,yc+tw,p.z1]].map(([x,y,z])=>{const dx=x*ca-y*sa,dy=x*sa+y*ca;return [X+dx,Y+dy,Z+z+dx*gx+dy*gy]});
+  const V=[[p.x0,yc-p.w,p.z0],[p.x1,yc-p.w,p.z0],[p.x1,yc+p.w,p.z0],[p.x0,yc+p.w,p.z0],[tx0,yc-tw,p.z1],[tx1,yc-tw,zf],[tx1,yc+tw,zf],[tx0,yc+tw,p.z1]].map(([x,y,z])=>{x*=s;y*=s;z*=s;const dx=x*ca-y*sa,dy=x*sa+y*ca;return [X+dx,Y+dy,Z+z+dx*gx+dy*gy]});
   const c=[0,1,2].map(i=>V.reduce((s,v)=>s+v[i],0)/8);
   parts.push({p,V,c,o:p.wheel?(dot(c,DV)<dot(ctr,DV)?-1:5):p.glass?2:p.z0>=10?3:1})}
  parts.sort((a,b)=>a.o-b.o);
@@ -303,9 +325,14 @@ const BP=[];{const P3=(i,l,z)=>[S[i][0]+NV[i][0]*l,S[i][1]+NV[i][1]*l,z],Lb=[-HW
   for(let b=0;b<Lb.length-1;b++)add([P3(i,Lb[b],E[i]),P3(j,Lb[b],E[j]),P3(j,Lb[b+1],E[j]),P3(i,Lb[b+1],E[i])],span?'deck':b==0||b==Lb.length-2?'kerb':'ramp',i,[0,0,1]);
   for(const sd of [-1,1]){const o=sd*(HW+KERB),out=[NV[i][0]*sd,NV[i][1]*sd,0];
    if(span){add([P3(i,o,E[i]),P3(j,o,E[j]),P3(j,o,E[j]+9),P3(i,o,E[i]+9)],'rail',i,out);add([P3(i,o,E[i]-12),P3(j,o,E[j]-12),P3(j,o,E[j]),P3(i,o,E[i])],'fascia',i,out)}
-   else if(E[i]>.5||E[j]>.5)add([P3(i,o,E[i]),P3(j,o,E[j]),P3(j,o,0),P3(i,o,0)],'bank',i,out)}}}
+   else if(E[i]>.5||E[j]>.5)add([P3(i,o,E[i]),P3(j,o,E[j]),P3(j,o,0),P3(i,o,0)],'bank',i,out)}}
+ // raised kerb walls: red-and-white blocks three samples long, with end caps
+ for(let i=0;i<N;i++){const sd=RW[i],j=(i+1)%N;if(!sd||RW[j]!=sd)continue;const out=[NV[i][0]*sd,NV[i][1]*sd,0],a=RW0*sd,b=RW1*sd;
+  add([P3(i,a,0),P3(j,a,0),P3(j,a,RWH),P3(i,a,RWH)],'kwall',i,out.map(x=>-x));add([P3(i,a,RWH),P3(j,a,RWH),P3(j,b,RWH),P3(i,b,RWH)],'kwall',i,[0,0,1]);add([P3(i,b,0),P3(j,b,0),P3(j,b,RWH),P3(i,b,RWH)],'kwall',i,out);
+  const t=TV(i);if(RW[(i-1+N)%N]!=sd)add([P3(i,a,0),P3(i,b,0),P3(i,b,RWH),P3(i,a,RWH)],'kwall',i,[-t[0],-t[1],0]);
+  if(RW[(j+1)%N]!=sd)add([P3(j,a,0),P3(j,b,0),P3(j,b,RWH),P3(j,a,RWH)],'kwall',i,[t[0],t[1],0])}}
 function drawPiece(q,ox,oy){const v=q.b,shade=(h,m=1)=>`rgb(${hex(h).map(x=>Math.min(255,x*v*m|0))})`;
- sc.fillStyle=q.type=='deck'?shade('#a0703e',q.i&1?.88:1):q.type=='kerb'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='ramp'?shade(TS.t[1]):q.type=='rail'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='fascia'?shade('#5b3a1e'):shade(TS.wall,(q.i>>2)&1?.95:1);
+ sc.fillStyle=q.type=='deck'?shade('#a0703e',q.i&1?.88:1):q.type=='kerb'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='ramp'?shade(TS.t[1]):q.type=='rail'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='fascia'?shade('#5b3a1e'):q.type=='kwall'?shade(Math.floor(q.i/3)&1?'#f4f2ee':TS.kc,Math.max(1,1.08/v)):shade(TS.wall,(q.i>>2)&1?.95:1);
  sc.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y)-ox,py=sy(x,y,z)-oy;n?sc.lineTo(px,py):sc.moveTo(px,py)});sc.closePath();sc.fill();sc.strokeStyle=sc.fillStyle;sc.lineWidth=.7;sc.stroke();
  if(q.type=='ramp'){sc.globalAlpha=.18;sc.fillStyle=dpat;sc.fill();sc.globalAlpha=1}}
 let dpat=null;
@@ -321,9 +348,10 @@ function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=(i%2?32:-32
  gz:0,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
  player=cars[0];cam.x=player.x;cam.y=player.y;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
+const sceneBtn=document.getElementById('scene'),sceneLabel=()=>sceneBtn.textContent='Scene: '+TS.name;
 function setTheme(t){theme=t;TS=THEMES[t];try{localStorage.setItem('skidracer34.theme',t)}catch(e){}
- document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th==t));paint();sprites();if(state!='menu')state='menu';setup()}
-document.querySelectorAll('[data-th]').forEach(b=>b.addEventListener('click',()=>{if(ready&&b.dataset.th!=theme)setTheme(b.dataset.th)}));
+ sceneLabel();paint();sprites();if(state!='menu')state='menu';setup()}
+sceneBtn.addEventListener('click',()=>{if(!ready)return;const ks=Object.keys(THEMES);setTheme(ks[(ks.indexOf(theme)+1)%ks.length])});
 
 /* ---------- input ---------- */
 const keys=new Set(),DRIVE=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD']);
@@ -407,7 +435,8 @@ function phys(c,dt){
  c.vx=fx*vf+rx*vr;c.vy=fy*vf+ry*vr;c.slip=Math.abs(vr)+(c.hb&&Math.abs(vf)>60?80:0)+(c.brk&&vf>150?70:0);
  if(c.z==0&&c.gs){const pull=900*c.gs/Math.sqrt(1+c.gs*c.gs)*Math.max(0,1-sp(c)/260);c.vx-=NV[c.idx][0]*pull*dt;c.vy-=NV[c.idx][1]*pull*dt}
  c.x+=c.vx*dt;c.y+=c.vy*dt;
- const d=track(c),lim=Math.min(Math.sign(d)==OS[c.idx]?WALL-(WALL-HW-KERB+2)*clamp(BK[c.idx]*2,0,1):WALL,WALL-(WALL-HW-KERB+6)*clamp(E[c.idx]/8,0,1));
+ const d=track(c);let lim=Math.min(Math.sign(d)==OS[c.idx]?WALL-(WALL-HW-KERB+2)*clamp(BK[c.idx]*2,0,1):WALL,WALL-(WALL-HW-KERB+6)*clamp(E[c.idx]/8,0,1));
+ if(RW[c.idx]&&Math.sign(d)==RW[c.idx])lim=Math.min(lim,RW0-10);
  if(Math.abs(d)>lim){const s=Math.sign(d),nx=NV[c.idx][0]*s,ny=NV[c.idx][1]*s,pen=Math.abs(d)-lim;c.x-=nx*pen;c.y-=ny*pen;
   const vn=c.vx*nx+c.vy*ny;if(vn>0){c.vx-=1.25*vn*nx;c.vy-=1.25*vn*ny;c.vx*=.99;c.vy*=.99;
    const tx=-ny,ty=nx,al=c.vx*tx+c.vy*ty>=0?1:-1,df=wrapA(Math.atan2(ty*al,tx*al)-c.a);if(Math.abs(df)<2.3)c.a=wrapA(c.a+clamp(df*.35,-.2,.2));
@@ -415,7 +444,7 @@ function phys(c,dt){
  const l=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1];const es=eSlope(c.idx),tv=TV(c.idx);c.gz=hAt(c.idx,l)+eAt(c);c.gs=gAt(c.idx,l);c.gx=c.gs*NV[c.idx][0]+es*tv[0];c.gy=c.gs*NV[c.idx][1]+es*tv[1]}
 // car-to-car hits: cars are pushed apart with a lively rebound, spun by where they were hit along their length,
 // and loosened so they slide off. Hard hits throw sparks and, for the player, thud and buzz.
-const BR=17;
+const BR=17,CS=1.15; // CS: cars are drawn 15% bigger than their collision size
 function knock(c,nx,ny,J){const fx=Math.cos(c.a),fy=Math.sin(c.a),u=fx*nx+fy*ny,cr=fx*ny-fy*nx;
  c.a=wrapA(c.a+clamp(-u*cr*J*.0065,-.5,.5)+(Math.random()-.5)*Math.min(.15,J*.0006));c.loose=Math.max(c.loose,clamp(J/170,0,.9))}
 function bump(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],c=cars[j];if(Math.abs(a.gz+a.z-c.gz-c.z)>22)continue;
@@ -487,7 +516,7 @@ function draw(){
  sc.fillStyle=TS.g[1];sc.fillRect(0,0,LW,LH);sc.drawImage(ground,-ox,-oy);
  // car shadows
  sc.fillStyle=dpat=dpat||sc.createPattern(dith,'repeat');
- const carShadow=c=>{sc.fillStyle=dpat;const ca=Math.cos(c.a),sa=Math.sin(c.a);sc.beginPath();[[-22,-12],[22,-12],[22,12],[-22,12]].forEach(([u,v],i)=>{const dx=u*ca-v*sa+3+c.z*.3,dy=u*sa+v*ca+3,z=c.gz+dx*c.gx+dy*c.gy,x=c.x+dx,y=c.y+dy;i?sc.lineTo(sx(x,y)-ox,sy(x,y,z)-oy):sc.moveTo(sx(x,y)-ox,sy(x,y,z)-oy)});sc.fill()};
+ const carShadow=c=>{sc.fillStyle=dpat;const ca=Math.cos(c.a),sa=Math.sin(c.a);sc.beginPath();[[-22,-12],[22,-12],[22,12],[-22,12]].forEach(([u,v],i)=>{u*=CS;v*=CS;const dx=u*ca-v*sa+3+c.z*.3,dy=u*sa+v*ca+3,z=c.gz+dx*c.gx+dy*c.gy,x=c.x+dx,y=c.y+dy;i?sc.lineTo(sx(x,y)-ox,sy(x,y,z)-oy):sc.moveTo(sx(x,y)-ox,sy(x,y,z)-oy)});sc.fill()};
  cars.forEach(c=>{if(E[c.idx]<1)carShadow(c)});
  // depth-sorted upright things
  const list=[];
@@ -497,7 +526,7 @@ function draw(){
  const kf=o=>o.v&&o.type?o.key:o.m?o.x*DV[0]+o.y*DV[1]+24*KZ+(o.gz+o.z+8)*DV[2]:o.x*DV[0]+o.y*DV[1];list.sort((a,b)=>kf(a)-kf(b));
  for(const o of list){if(o.type){drawPiece(o,ox,oy);continue}const px=Math.round(sx(o.x,o.y)-ox),py=Math.round(sy(o.x,o.y,0)-oy);
   if(o.m&&E[o.idx]>=1)carShadow(o);
-  if(o.m)drawModel(o.m,o.x,o.y,o.gz+o.z,o.a,ox,oy,o.gx,o.gy);
+  if(o.m)drawModel(o.m,o.x,o.y,o.gz+o.z,o.a,ox,oy,o.gx,o.gy,CS);
   else if(o.t=='tree'){const s=SPR.tree[o.v];sc.drawImage(s,px-(s.width>>1),py-s.height+2)}
   else if(o.t=='bale')drawModel(BALE,o.x,o.y,0,o.a,ox,oy);
   else if(o.t=='tyre')drawModel(TYRES,o.x,o.y,0,o.a,ox,oy);
@@ -530,7 +559,7 @@ let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(ready)update(dt);draw();sound();chrome();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 const fontWait=document.fonts&&document.fonts.load?Promise.race([document.fonts.load('8px "Press Start 2P"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}):Promise.resolve();
-fontWait.then(()=>{document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th==theme));paint();sprites();setup();ready=true});
+fontWait.then(()=>{sceneLabel();paint();sprites();setup();ready=true});
 }
 </script>
 </body>
