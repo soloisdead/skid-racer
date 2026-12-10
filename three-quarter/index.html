@@ -81,7 +81,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 30</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 31</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -142,7 +142,7 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
   loop(840,190,-1);                                                               // left loop: tighter corners
   const M=330,toMap=([u,v])=>[(u+v)/Math.SQRT2,(v-u)/Math.SQRT2],raw=P.map(toMap),mx=Math.min(...raw.map(p=>p[0]))-M,my=Math.min(...raw.map(p=>p[1]))-M,
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
-  return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:null,
+  return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,
    banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,trees:70,flare:110,flareJoin:30}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
 const TD=CIRCUITS[TK];
@@ -188,6 +188,9 @@ const gAt=(i,l)=>{const u=bankU(i,l);return BK[i]&&u>0&&u<1?BHS[i]*BK[i]*1.6*u**
 const HASBR=!!TD.bridge,XP=HASBR?TD.bridge.p.map(v=>v*MS):[0,0],BRH=70,SPAN=Math.round(14*MS),RAMP=Math.round(16*MS),E=new Array(N).fill(0);
 let XI=0;{let bd=1e9;for(let i=0;i<N;i++){const d=Math.hypot(S[i][0]-XP[0],S[i][1]-XP[1]);if(HASBR&&d<80*MS&&Math.abs(wrapA(ANG[i]-TD.bridge.dir))<.6&&d<bd){bd=d;XI=i}}}
 if(HASBR)for(let k=-(SPAN+RAMP);k<=SPAN+RAMP;k++){const a=Math.abs(k),t=a<=SPAN?1:(SPAN+RAMP-a)/RAMP;E[(XI+k+N)%N]=BRH*t*t*(3-2*t)}
+// Kicker (Crossroads): a real wooden ramp across the road that rises KH over KL samples and ends at the jump sample J,
+// so cars climb it and are thrown into the air off its lip.
+const KICK=!!TD.kicker&&J>=0,KH=16,KL=6;if(KICK)for(let k=0;k<=KL;k++)E[(J-KL+k+N)%N]=KH*(k/KL)**1.3;
 const TV=i=>[NV[i][1],-NV[i][0]],eSlope=i=>(E[(i+1)%N]-E[(i-1+N)%N])/28;
 const eAt=c=>{const i=c.idx,t=TV(i),al=(c.x-S[i][0])*t[0]+(c.y-S[i][1])*t[1],j=(i+(al>=0?1:-1)+N)%N;return E[i]+(E[j]-E[i])*Math.min(1,Math.abs(al)/14)};
 const clearOf=(x,y,m)=>{const k=nearestFull(x,y),d=Math.hypot(S[k][0]-x,S[k][1]-y)-wx(k,Math.sign((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1]));if(E[k]>.5&&d<HW+KERB+95)return false;if(BK[k]>.05&&((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1])*OS[k]>0&&d<HW+KERB+120)return false;return d>m};
@@ -298,7 +301,7 @@ function paint(){
   for(const back of [12]){const k=(i-back+N)%N;if(nearE(k)||BK[k]>.15||nearJ(k)||k<6||k>N-24)continue;
    for(const lane of [-.42,.42]){g.save();g.translate(S[k][0]+NV[k][0]*HW*lane,S[k][1]+NV[k][1]*HW*lane);g.rotate(ANG[k]+sd*.3);g.fillStyle='#d2d0ee';g.beginPath();
     [[20,0],[4,-13],[4,-5],[-18,-5],[-18,5],[4,5],[4,13]].forEach(([u,v],n)=>n?g.lineTo(u,v):g.moveTo(u,v));g.fill();g.restore()}}}
- if(J>=0)across(J,()=>{g.fillStyle='rgba(30,15,5,.55)';g.fillRect(14,-HW,14,HW*2);g.fillStyle='#c9965a';g.fillRect(-24,-HW,40,HW*2);g.fillStyle='#e2b678';g.fillRect(4,-HW,12,HW*2);g.fillStyle='rgba(90,55,20,.55)';for(let y=-HW;y<HW;y+=12)g.fillRect(-24,y,40,2)});
+ if(J>=0&&!KICK)across(J,()=>{g.fillStyle='rgba(30,15,5,.55)';g.fillRect(14,-HW,14,HW*2);g.fillStyle='#c9965a';g.fillRect(-24,-HW,40,HW*2);g.fillStyle='#e2b678';g.fillRect(4,-HW,12,HW*2);g.fillStyle='rgba(90,55,20,.55)';for(let y=-HW;y<HW;y+=12)g.fillRect(-24,y,40,2)});
  g.setTransform(1,0,0,1,0,0);g.fillStyle=g.createPattern(dith,'repeat');
  if(HASBR){const lx=-LV[0]/LV[2],ly=-LV[1]/LV[2],ed=[];for(let k=-SPAN;k<=SPAN;k++){const i=(XI+k+N)%N;ed.push([S[i][0]+NV[i][0]*(HW+KERB)+lx*E[i],S[i][1]+NV[i][1]*(HW+KERB)+ly*E[i]])}
   for(let k=SPAN;k>=-SPAN;k--){const i=(XI+k+N)%N;ed.push([S[i][0]-NV[i][0]*(HW+KERB)+lx*E[i],S[i][1]-NV[i][1]*(HW+KERB)+ly*E[i]])}
@@ -362,7 +365,16 @@ const BP=[];{const P3=(i,l,z)=>[S[i][0]+NV[i][0]*l,S[i][1]+NV[i][1]*l,z],Lb=[-HW
  for(let i=0;i<N;i++){const sd=RW[i],j=(i+1)%N;if(!sd||RW[j]!=sd)continue;const out=[NV[i][0]*sd,NV[i][1]*sd,0],a=(RW0+wx(i,sd))*sd,b=(RW1+wx(i,sd))*sd,a2=(RW0+wx(j,sd))*sd,b2=(RW1+wx(j,sd))*sd;
   add([P3(i,a,0),P3(j,a2,0),P3(j,a2,RWH),P3(i,a,RWH)],'kwall',i,out.map(x=>-x));add([P3(i,a,RWH),P3(j,a2,RWH),P3(j,b2,RWH),P3(i,b,RWH)],'kwall',i,[0,0,1]);add([P3(i,b,0),P3(j,b2,0),P3(j,b2,RWH),P3(i,b,RWH)],'kwall',i,out);
   const t=TV(i);if(RW[(i-1+N)%N]!=sd)add([P3(i,a,0),P3(i,b,0),P3(i,b,RWH),P3(i,a,RWH)],'kwall',i,[-t[0],-t[1],0]);
-  if(RW[(j+1)%N]!=sd)add([P3(j,a2,0),P3(j,b2,0),P3(j,b2,RWH),P3(j,a2,RWH)],'kwall',i,[t[0],t[1],0])}}
+  if(RW[(j+1)%N]!=sd)add([P3(j,a2,0),P3(j,b2,0),P3(j,b2,RWH),P3(j,a2,RWH)],'kwall',i,[t[0],t[1],0])}
+ // the kicker: plank deck across the full (flared) width, dark side walls and a dark front face at the lip
+ if(KICK){const k0=BP.length,L0=i=>-(HW+KERB+wx(i,-1)),L1=i=>HW+KERB+wx(i,1);
+  for(let k=0;k<KL;k++){const i=(J-KL+k+N)%N,j=(i+1)%N;
+   const M=8,lv=(k,m)=>L0(k)+(L1(k)-L0(k))*m/M;// sliced across, so each slice sorts properly against the cars on it
+   for(let m=0;m<M;m++)add([P3(i,lv(i,m),E[i]),P3(j,lv(j,m),E[j]),P3(j,lv(j,m+1),E[j]),P3(i,lv(i,m+1),E[i])],'deck',i,[0,0,1]);
+   for(const [L,sd] of [[L0,-1],[L1,1]])if(E[j]>.5)add([P3(i,L(i),E[i]),P3(j,L(j),E[j]),P3(j,L(j),0),P3(i,L(i),0)],'fascia',i,[NV[i][0]*sd,NV[i][1]*sd,0])}
+  const t=TV(J);for(let m=0;m<8;m++){const la=L0(J)+(L1(J)-L0(J))*m/8,lb=L0(J)+(L1(J)-L0(J))*(m+1)/8;add([P3(J,la,E[J]),P3(J,lb,E[J]),P3(J,lb,0),P3(J,la,0)],'fascia',J,[t[0],t[1],0])}
+  // the kicker is low: sort it a little further back, so a car straddling two slices is never cut by the nearer one
+  for(let n=k0;n<BP.length;n++)BP[n].key-=30}}
 function drawPiece(q,ox,oy){const v=q.b,shade=(h,m=1)=>`rgb(${hex(h).map(x=>Math.min(255,x*v*m|0))})`;
  sc.fillStyle=q.type=='deck'?shade('#a0703e',q.i&1?.88:1):q.type=='kerb'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='ramp'?shade(TS.t[1]):q.type=='rail'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='fascia'?shade('#5b3a1e'):q.type=='kwall'?shade(Math.floor(q.i/3)&1?'#f4f2ee':TS.kc,Math.max(1,1.08/v)):shade(TS.wall,(q.i>>2)&1?.95:1);
  sc.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y)-ox,py=sy(x,y,z)-oy;n?sc.lineTo(px,py):sc.moveTo(px,py)});sc.closePath();sc.fill();sc.strokeStyle=sc.fillStyle;sc.lineWidth=.7;sc.stroke();
