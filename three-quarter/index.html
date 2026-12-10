@@ -95,7 +95,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 19</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 20</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
@@ -320,8 +320,9 @@ addEventListener('keydown',e=>{audioOn();if(DRIVE.has(e.code))e.preventDefault()
  if(e.code=='Enter'&&(state=='menu'||state=='done'))startRace();if(e.code=='KeyR'&&state!='menu')startRace();if(e.code=='KeyM')toggleMute()});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 cv.addEventListener('pointerdown',()=>{audioOn();if(state=='menu'||state=='done')startRace()});
+const resets=[];
 document.querySelectorAll('.pad button').forEach(btn=>{const k=btn.dataset.k;
- const on=e=>{e.preventDefault();audioOn();keys.add(k);btn.classList.add('on');if(state=='menu'||state=='done')startRace()},off=()=>{keys.delete(k);btn.classList.remove('on')};
+ const on=e=>{e.preventDefault();audioOn();keys.add(k);btn.classList.add('on');if(state=='menu'||state=='done')startRace()},off=()=>{keys.delete(k);btn.classList.remove('on')};resets.push(off);
  btn.addEventListener('pointerdown',e=>{on(e);try{btn.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,off));btn.addEventListener('contextmenu',e=>e.preventDefault())});
 // control mode: 'btn' (steer buttons, Drift, Brake, Gas) or 'pt' (drag to aim, automatic gas, Drift charges a boost)
 let ctl='btn';try{if(localStorage.getItem('skidracer34.ctl')=='pt')ctl='pt'}catch(e){}
@@ -330,11 +331,11 @@ setCtl(ctl);ctlBtn.addEventListener('click',()=>setCtl(ctl=='pt'?'btn':'pt'));
 // drag area: the thumb's direction from where it first touched, turned from screen into map directions, is where the car aims
 let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.ring'),knob=st.querySelector('.knob');let id=null,o=null;
  const pos=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
- st.addEventListener('pointerdown',e=>{e.preventDefault();audioOn();if(id!=null)return;id=e.pointerId;try{st.setPointerCapture(id)}catch(_){}o=pos(e);aim=null;
+ st.addEventListener('pointerdown',e=>{e.preventDefault();audioOn();if(id!=null){try{st.releasePointerCapture(id)}catch(_){}}id=e.pointerId;try{st.setPointerCapture(id)}catch(_){}o=pos(e);aim=null;
   st.classList.add('on');ring.style.left=knob.style.left=o[0]+'px';ring.style.top=knob.style.top=o[1]+'px';if(state=='menu'||state=='done')startRace()});
  st.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const [x,y]=pos(e),dx=x-o[0],dy=y-o[1],d=Math.hypot(dx,dy),k=Math.min(1,40/(d||1));
   knob.style.left=o[0]+dx*k+'px';knob.style.top=o[1]+dy*k+'px';if(d>10){const wx=dx*CY+dy/KY*SY,wy=-dx*SY+dy/KY*CY;aim=Math.atan2(wy,wx)}});
- const up=e=>{if(e.pointerId!==id)return;id=null;aim=null;st.classList.remove('on')};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>st.addEventListener(ev,up));
+ const clear=()=>{id=null;aim=null;st.classList.remove('on')},up=e=>{if(e.pointerId===id)clear()};resets.push(clear);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>st.addEventListener(ev,up));
  st.addEventListener('contextmenu',e=>e.preventDefault())}
 // steering buttons: each finger keeps the side it pressed until it lifts, even if it rolls across
 {const st=document.getElementById('steer'),[sl,sr]=st.children,fing=new Map();
@@ -342,7 +343,11 @@ let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.
  const side=e=>e.clientX<sr.getBoundingClientRect().left?-1:1;
  st.addEventListener('pointerdown',e=>{e.preventDefault();audioOn();try{st.setPointerCapture(e.pointerId)}catch(_){}fing.set(e.pointerId,side(e));sync();if(state=='menu'||state=='done')startRace()});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>st.addEventListener(ev,e=>{if(fing.delete(e.pointerId))sync()}));
+ resets.push(()=>{fing.clear();sync()});
  st.addEventListener('contextmenu',e=>e.preventDefault())}
+// safety net: iOS can swallow a finger-lift near the screen edges; once no finger is on the screen, let go of every control
+['touchend','touchcancel'].forEach(ev=>addEventListener(ev,e=>{if(!e.touches.length)resets.forEach(f=>f())},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resets.forEach(f=>f())});
 document.getElementById('again').addEventListener('click',()=>{audioOn();startRace()});
 const k=c=>keys.has(c);
 
