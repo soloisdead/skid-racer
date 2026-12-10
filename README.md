@@ -35,10 +35,10 @@ On touch screens, on-screen buttons appear under the race view.
 
 ## The three-quarter view (prototype 2)
 
-- **Camera:** fixed, looking at the map corner-on (turned 45°) from 35° above the ground, so the track runs diagonally across the screen. A world point `(x, y, z)` is first turned 45° to `(u, v)`, then lands on screen at `(u, v·sin35° − z·cos35°)`, so the ground is squashed vertically and upright things show their sides. The ground image is painted once through the same turn.
+- **Camera:** fixed, looking at the map corner-on (turned 45°) from 22° above the ground (the angle closest to Skidmarks after test-driving 35°, 30°, 26.6° and 22°), so the track runs diagonally across the screen. A world point `(x, y, z)` is first turned 45° to `(u, v)`, then lands on screen at `(u, v·sin22° − z·cos22°)`, so the ground is squashed vertically and upright things show their sides. The ground image is painted once through the same turn.
 - **Ground:** painted once into an image in that projection, then dithered with a 4×4 Bayer pattern and value noise for the 16-bit look. Skid marks are drawn into the same image.
 - **Cars:** small 3D models made of boxes and tapered boxes. They're projected, back-face culled and flat-shaded every frame, so they turn smoothly to any angle.
-- **Pixels:** the scene is drawn into a low-resolution canvas (about 300–520 px wide) and scaled up without smoothing. The HUD is drawn at full resolution on top.
+- **Pixels:** the scene is drawn into a low-resolution canvas (about 300–520 px wide, divided by the zoom: at 1.6× about 190–325 px) and scaled up without smoothing. The Zoom button between races (1×, 1.3×, 1.6×, 2×) is there for test-driving; the camera looks a little further ahead when zoomed in. The HUD is drawn at full resolution on top.
 - **Depth:** trees, spectators, bales, signs and cars are sorted by ground position, back to front.
 - **Circuit:** a figure-8. Start straight, fast sweeper, chicane, a banked horseshoe, fast esses, a diagonal down to the south-west, a jump on the bottom straight, a tight hairpin, then the run back to the start over a crossover bridge that spans the diagonal.
 - **Drift:** in the 3/4 view, Drift (Space) loosens the rear and keeps the power on unless you brake, so one thumb can move from Gas to Drift without the car dying. The rear's looseness fades over about a second after you let go, and a car that is already sliding grips less until it straightens, so you can hold a slide on the gas. Computer cars corner on grip and don't use Drift.

@@ -14,7 +14,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | --- | --- | --- |
 | Race length | 3 laps. | Confirmed in the first playtest. |
 | Main prototype | Carry on with the 3/4 view (`three-quarter/`). The top-down prototype (`index.html`) stays as a reference and gets no more work. | The 3/4 view is closer to the look we want. |
-| Camera | Fixed isometric-style view: the map turned 45° so the track runs diagonally, seen from 35° above the ground. The camera follows the player and looks slightly ahead. | Tried a straight-on view tilted 50°: it felt too top-down. The corner-on view is closer to classic isometric racers. |
+| Camera | Fixed isometric-style view: the map turned 45° so the track runs diagonally, seen from 22° above the ground (was 35°; build 22). The camera follows the player and looks slightly ahead. | Tried a straight-on view tilted 50°: it felt too top-down. The corner-on view is closer to classic isometric racers. The owner test-drove 35°, 30°, 26.6° and 22° in build 21: 22° looks closest to Skidmarks. |
 | Art direction | Low-resolution pixel art scaled up with hard edges, dithered ground, real-time 3D box models for cars, flat sprites for people and trees. All original art: no copied brands, signs or tracks. | Gives the retro look and stays cheap to make. |
 | Touch controls | Two big hold-to-steer buttons (◀ ▶) on the left with no gap between them; Drift, Brake and Gas on the right. A press keeps its side until the thumb lifts. In portrait, Drift sits over Brake beside a tall Gas. | Small buttons were often missed. A sliding steer strip, with or without a neutral zone, felt confusing and was dropped. |
 | Phone orientation | Landscape. On a phone turned sideways the race fills the whole screen and the controls sit on top of it; portrait shows a "turn your phone" hint (and still works). | Room for both thumbs without covering the track. Safari can shrink its address bar in landscape. |
@@ -66,7 +66,7 @@ Decide after playing both: which one makes you want another race?
 1. **Is it fun for other people?** The owner enjoyed it (see playtest notes); nobody else has played yet. This is the most important open question.
 2. **Handling:** first playtest asked for more drifting and sliding; build 16 adds power-drift and slides that last. Check whether it's now enough, or too much.
 3. **Touch steering:** are big buttons good enough for a whole championship, or should we try tilt steering or an on-screen wheel?
-4. **Camera:** the angle above the ground is being test-driven in build 21 (Camera button between races: 35°, 30°, 26.6°, 22°). The owner thinks Skidmarks looks lower than our 35°. Also the zoom level, and whether you can see far enough ahead at top speed. Landscape (build 18) shows less height, so check the view ahead when driving up or down the screen.
+4. **Camera zoom:** Skidmarks fills the screen with track and cars; at the old zoom our cars and track looked tiny with too much sand around them. Build 22 has a Zoom button (1×, 1.3×, 1.6×, 2×, default 1.6×) to test-drive. Check that you can still see far enough ahead at top speed when zoomed in.
 5. **Opponents:** difficulty and how much catch-up is fair. Bumps were far too soft in the first playtest; build 16 makes them much stronger. Check how they feel now.
 6. **Car variety:** one car that handles the same for everyone, or several cars with different grip, speed and weight?
 7. **Pickups or not:** turbo boosts, oil slicks and the like, or pure racing?

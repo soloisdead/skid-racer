@@ -95,7 +95,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 21</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 22</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
@@ -108,7 +108,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 <button data-k="Space" class="dbig go">Drift<small>hold, let go = boost</small></button>
 </div>
 <div class="bar"><span id="best">Best lap: none yet</span>
-<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="ctl" title="Switch the touch controls">Controls: Buttons</button><button id="cam" title="Try a different camera angle (reloads)">Camera: 35°</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
+<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="ctl" title="Switch the touch controls">Controls: Buttons</button><button id="zoom" title="Try a different zoom">Zoom: 1.6×</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
 </div>
 <div class="how">
 <section><h2>Controls</h2><ul><li><kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer</li><li><kbd>Space</kbd> drift: loosens the rear and keeps the power on, <kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
@@ -122,9 +122,9 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d'),cab=document.getEl
 const scr=document.createElement('canvas'),sc=scr.getContext('2d');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,wrapA=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 /* camera: the map is turned YAW about the vertical so the track runs diagonally, then viewed from TH above the ground */
-// camera angle under test (build 21): the Camera button cycles these and reloads, since the ground and bridge are built once at load
-const CAMS=[35,30,26.6,22];let CAMD=35;try{const v=+localStorage.getItem('skidracer34.cam');if(CAMS.includes(v))CAMD=v}catch(e){}
-const W=2500,H=1900,HW=92,KERB=12,CR=13,LAPS=3,SC=.7,TH=CAMD*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
+// zoom under test (build 22): the Zoom button cycles these; higher shows less of the world, so cars and track look bigger
+const ZOOMS=[1,1.3,1.6,2];let ZM=1.6;try{const v=+localStorage.getItem('skidracer34.zoom');if(ZOOMS.includes(v))ZM=v}catch(e){}
+const W=2500,H=1900,HW=92,KERB=12,CR=13,LAPS=3,SC=.7,TH=22*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
 const DV=[SY*Math.cos(TH),CY*Math.cos(TH),Math.sin(TH)];
 const PRX=(x,y)=>x*CY-y*SY,PRY=(x,y)=>x*SY+y*CY,OX=H*SY*SC;
 const GW=Math.round((W*CY+H*SY)*SC),GH=Math.round((W*SY+H*CY)*SC*KY);
@@ -330,7 +330,7 @@ document.querySelectorAll('.pad button').forEach(btn=>{const k=btn.dataset.k;
 let ctl='btn';try{if(localStorage.getItem('skidracer34.ctl')=='pt')ctl='pt'}catch(e){}
 const ctlBtn=document.getElementById('ctl'),setCtl=m=>{ctl=m;document.body.classList.toggle('pt',m=='pt');ctlBtn.textContent='Controls: '+(m=='pt'?'Point':'Buttons');try{localStorage.setItem('skidracer34.ctl',m)}catch(e){}};
 setCtl(ctl);ctlBtn.addEventListener('click',()=>setCtl(ctl=='pt'?'btn':'pt'));
-{const b=document.getElementById('cam');b.textContent='Camera: '+CAMD+'°';b.addEventListener('click',()=>{try{localStorage.setItem('skidracer34.cam',CAMS[(CAMS.indexOf(CAMD)+1)%CAMS.length])}catch(e){}location.reload()})}
+{const b=document.getElementById('zoom'),lab=()=>b.textContent='Zoom: '+ZM+'×';lab();b.addEventListener('click',()=>{ZM=ZOOMS[(ZOOMS.indexOf(ZM)+1)%ZOOMS.length];try{localStorage.setItem('skidracer34.zoom',ZM)}catch(e){}lab();fit()})}
 // drag area: the thumb's direction from where it first touched, turned from screen into map directions, is where the car aims
 let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.ring'),knob=st.querySelector('.knob');let id=null,o=null;
  const pos=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
@@ -457,14 +457,14 @@ function update(dt){clock+=dt;
   if(player.boostT>0&&player.z==0&&Math.random()<.9){const c=player,fx=Math.cos(c.a),fy=Math.sin(c.a);parts.push({x:c.x-fx*22,y:c.y-fy*22,z:c.gz+5,g:c.gz,vx:c.vx*.5-fx*120+(Math.random()-.5)*40,vy:c.vy*.5-fy*120+(Math.random()-.5)*40,vz:20+Math.random()*30,l:0,m:.18+Math.random()*.12,col:Math.random()<.5?'#ff8a1e':'#ffd34a'})}
   if(state=='race'&&player.fin!=null&&(cars.every(c=>c.fin!=null)||raceT-doneT>7))state='done'}
  parts=parts.filter(p=>(p.l+=dt)<p.m&&p.z>=p.g);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vz-=500*dt;p.z+=p.vz*dt});
- const ahead=state=='menu'?0:.3;cam.x+=(player.x+player.vx*ahead-cam.x)*Math.min(1,dt*4);cam.y+=(player.y+player.vy*ahead-cam.y)*Math.min(1,dt*4)}
+ const ahead=state=='menu'?0:.3+.15*(ZM-1);cam.x+=(player.x+player.vx*ahead-cam.x)*Math.min(1,dt*4);cam.y+=(player.y+player.vy*ahead-cam.y)*Math.min(1,dt*4)}
 
 /* ---------- drawing ---------- */
 let dpr=1,cw=800,ch=500,LW=480,LH=300,PX=2;
 const LAND=matchMedia('(pointer:coarse) and (orientation:landscape)');
 function fit(){if(document.body.classList.contains('land')){cw=innerWidth;ch=innerHeight}
  else{cw=cab.clientWidth-20;ch=Math.round(Math.max(260,cw<600?Math.min(cw*1.1,innerHeight*.6):Math.min(cw*.6,innerHeight*.74)))}
- dpr=Math.min(devicePixelRatio||1,2);LW=Math.round(cw<600?300:clamp(cw/2.3,380,520));PX=cw/LW;LH=Math.round(ch/PX);
+ dpr=Math.min(devicePixelRatio||1,2);LW=Math.round((cw<600?300:clamp(cw/2.3,380,520))/ZM);PX=cw/LW;LH=Math.round(ch/PX);
  scr.width=LW;scr.height=LH;cv.style.height=ch+'px';cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}
 const ro=new ResizeObserver(fit);ro.observe(cab);
 const setLand=()=>{document.body.classList.toggle('land',LAND.matches);fit()};LAND.addEventListener('change',setLand);addEventListener('resize',fit);setLand();
