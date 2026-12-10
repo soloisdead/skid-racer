@@ -30,7 +30,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | Tech | One HTML file per prototype, plain canvas, no engine, no build step. Track painting uses filled shapes only, never wide strokes. | Fast to change. Safari leaves cracks in very wide strokes. |
 | Versioning | A build number is shown under the title. | Makes it easy to check which version a phone is showing. |
 | Home | All Skid Racer work lives in `soloisdead/skid-racer`. | |
-| Aim side | The Aim button mirrors the touch controls (aim with the right thumb, drift with the left). Left-thumb aim stays the default (build 34). | Owner's idea: some players will use the Point control with the right thumb. |
+| Aim side | The Aim button mirrors the touch controls (aim with the right thumb, drift with the left). Left-thumb aim stays the default (build 34). | Owner's idea: some players will use the Point control with the right thumb. Owner tested it on 10 Dec: works, and right-thumb aim feels good. |
 
 ## Being compared
 
