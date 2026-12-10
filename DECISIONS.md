@@ -36,6 +36,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | Area | Option A | Option B |
 | --- | --- | --- |
 | Circuit style | **Figure 8** (builds 1 to 26): spread out, with a crossover bridge, a banked horseshoe and a jump. Most of the screen is sand around one piece of road. | **Paperclip** (build 26): four legs stacked down the screen, joined by hairpins, so two or three pieces of track are on screen at once, like Skidmarks. Same road width and lap time, about 23 s. |
+| Circuit style (cont.) | **Crossroads** (build 28): a plain flat figure of eight with an at-grade crossing, made to look like a Skidmarks track on screen. Laps about 20.6 s. | |
 | Look | **Build 26 and earlier:** soft noisy ground, red-and-white kerbs all the way round, a dark edge under the road. | **Skidmarks-style (build 27):** faceted, dithered ground and road; thin white edge lines; kerbs only on the inside of corners; raised kerb walls on the outside; arrows before corners; four scenes (Canyon, Meadow, Frost, Tarmac). Made from the 48 Skidmarks screenshots the owner sent on 10 Dec, with original art only. |
 
 Switch with the Track button between races. Decide whether the folded style is the way to fill the screen, and whether both styles belong in the MVP. For the look, build 26 is in git history (commit a2ca442) if a side-by-side is needed.
