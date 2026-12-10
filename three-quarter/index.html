@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 34</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 35</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -198,7 +198,7 @@ let XI=0;{let bd=1e9;for(let i=0;i<N;i++){const d=Math.hypot(S[i][0]-XP[0],S[i][
 if(HASBR)for(let k=-(SPAN+RAMP);k<=SPAN+RAMP;k++){const a=Math.abs(k),t=a<=SPAN?1:(SPAN+RAMP-a)/RAMP;E[(XI+k+N)%N]=BRH*t*t*(3-2*t)}
 // Kicker (Crossroads): a real wooden ramp across the road that rises KH over KL samples and ends at the jump sample J,
 // so cars climb it and are thrown into the air off its lip.
-const KICK=!!TD.kicker&&J>=0,KH=30,KL=9;if(KICK)for(let k=0;k<=KL;k++)E[(J-KL+k+N)%N]=KH*(k/KL)**2;
+const KICK=!!TD.kicker&&J>=0,KH=40,KL=7;if(KICK)for(let k=0;k<=KL;k++)E[(J-KL+k+N)%N]=KH*k/KL; // a flat, straight ramp
 const KLIP=KICK?(E[J]-E[(J-1+N)%N])/14:0; // slope of the ramp's last plank: the take-off angle
 const TV=i=>[NV[i][1],-NV[i][0]],eSlope=i=>(E[(i+1)%N]-E[(i-1+N)%N])/28;
 const eAt=c=>{const i=c.idx,t=TV(i),al=(c.x-S[i][0])*t[0]+(c.y-S[i][1])*t[1],j=(i+(al>=0?1:-1)+N)%N;return E[i]+(E[j]-E[i])*Math.min(1,Math.abs(al)/14)};

@@ -64,7 +64,7 @@ Decide which circuit style fills the screen best and how many circuits (and whic
   - The camera looks ahead of the car by 0.3 s plus 0.15 s for each step of zoom above 1× (about 0.38 s at 1.5×).
   - Fixed zooms 1× and 1.3× are still offered on the Zoom button.
 - Paperclip: legs run left to right on screen (the long, clear direction), 340, 360 and 400 apart centre to centre, joined by hairpins of radius 170 (A, banked), 180 (B) and 200 (C). No curve is tighter than radius 150 and no two legs come closer than 295, so there is a gap of at least 50 between the kerbs. Tall trees are kept out of the gaps between legs so they don't hide the leg behind. Lap about 7,800 units, like Figure 8.
-- Crossroads: two straight legs crossing at 76° (map units); right loop legs 1000 with corners of radius 250, left loop legs 840 with radius 190, each with a short end straight. Lap about 7,200 units. Corner flare up to 110 on the outside, joined across each end straight (30 samples) and eased over 20. Loop ends banked to 26. Kicker 520 from the crossing on the straight back into it: 30 high over 9 samples (126 units), curving up; cars leave along the lip slope with gravity 480 (normally 1150): about 0.8 s in the air, peak about 55, landing about 300 on. No bounce on landing.
+- Crossroads: two straight legs crossing at 76° (map units); right loop legs 1000 with corners of radius 250, left loop legs 840 with radius 190, each with a short end straight. Lap about 7,200 units. Corner flare up to 110 on the outside, joined across each end straight (30 samples) and eased over 20. Loop ends banked to 26. Kicker 520 from the crossing on the straight back into it: a flat straight slope, 40 high over 7 samples (98 units; build 35, it was curved); cars leave along the slope with gravity 480 (normally 1150): about 0.8 s in the air, peak about 58, landing about 280 on. No bounce on landing.
 - Computer cars: about 22.4 to 23.3 seconds a lap on Figure 8 and Paperclip, about 20.6 to 21.6 on Crossroads, with mild catch-up for cars that fall behind.
 
 ## Playtest notes
@@ -92,6 +92,7 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 - Crossroads (build 28): "not bad". Wanted the road to widen in the corners with a bigger bend (build 29), the 180° bends a little banked (build 30) and a bump on a long straight that sends the car into the air (build 31).
 - Build 31: air time too short (build 32 throws much harder). Build 32: the hop when leaving the ramp is unnecessary, just flying forward is enough (build 33).
 - Build 34: Aim: Right works, and aiming with the right thumb feels good.
+- The Crossroads ramp should be flat, not curved (build 35: a straight slope, steeper so the air time stays about 0.8 s).
 - Crossroads with its banked loop ends and the kicker jump: raced by the owner, enjoyed it.
 
 ## Still open
