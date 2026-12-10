@@ -55,3 +55,17 @@ These are the top-down prototype's keys; on touch screens, on-screen buttons app
 - **Skid buzz:** while your car skids, the phone gives short buzzes, longer the harder it slides. This works on Android; iPhone browsers have no vibration.
 - **Crossover bridge:** each centreline sample has a road elevation. On the return straight it ramps up over 16 samples to 70 units, stays level across the span, and ramps down again. The road under the bridge is painted into the ground image, with a dithered shadow. The bridge itself (deck, kerbs, rails, fascia and ramp retaining walls) is built once as small 3D quads, and each frame they are depth-sorted together with the cars and scenery, so cars underneath disappear under the deck and cars on top are drawn over it. Cars slow going uphill, leave no skid marks up there, and only collide with cars at the same level.
 - **Banking:** each centreline sample has a bank amount (0 to 1) and an outside direction. The surface height rises from the inner edge to a raised rim (up to 62 units), with a sloped embankment outside it. The horseshoe turns about 240° on a radius of 210, with its entry and exit legs pinching in at the neck. The bank is painted as shaded 3D strips into the ground image. Cars ride at the surface height and tilt with the slope. On the banking they get extra grip, and below about 260 speed they slide downhill, so the high line is the fast one.
+
+## How to work on this
+
+The game is built a small step at a time with Claude, and everything a new session needs lives in this repository, not in a chat.
+
+- **Home:** all work goes in this repository (`soloisdead/skid-racer`) on `main`. Prototype 2 is one file, `three-quarter/index.html`.
+- **One thread per topic, one at a time.** Start a new chat for each focused topic (a circuit, controls, a new feature) and close it when the topic is done or the chat gets long. Don't run two threads on the game at once: everything is in one file, so parallel edits collide.
+- **Start a thread** by pointing it here, for example: "Continue Skid Racer in soloisdead/skid-racer (main only). Focus: <topic>. Read README.md and DECISIONS.md first. Test with three-quarter/tools/."
+- **Small builds.** One change per build: build, check, publish, play, react. Each build bumps the number in the page header.
+- **Check every build** with the scripts in `three-quarter/tools/` (see its README): laps still finish with no page errors, lap times stay put unless handling was meant to change, jump air times look right, and screenshots of the changed track look right.
+- **Keep the docs current.** README says how things work now; DECISIONS says what was chosen and why, the playtest notes and what's still open. Update both with every build, then commit and push.
+- **Playtest notes** go in DECISIONS straight after playing, even one line: they show what's working so later changes don't undo it.
+- **Publishing:** the playable page is the private artifact `37697aed-ec4e-4f48-b406-84ef5939052b` (Skid Racer 3/4); republish `three-quarter/index.html` to it after each build.
+- **Housekeeping:** every so often, review DECISIONS: close answered questions and trim the still-open list.
