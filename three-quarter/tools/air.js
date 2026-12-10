@@ -1,6 +1,6 @@
 // Drives the player's car (computer-driven) round a circuit for three laps and logs every time it leaves the ground:
 // track sample where it took off, speed, upward speed, time in the air, highest point and where it landed.
-// Usage: node air.js [circuit]   (default x8, Crossroads: kicker near sample 199, whoops, plateau crest)
+// Usage: node air.js [circuit]   (default x8, Crossroads: kicker near sample 199, plateau crest)
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log('ERROR',e.message));
 const tk=process.argv[2]||'x8';await p.addInitScript(tk=>{localStorage.clear();localStorage.setItem('skidracer34.circuit',tk)},tk);
