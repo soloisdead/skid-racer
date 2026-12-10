@@ -19,14 +19,14 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | Race rhythm | Keep the Normal circuit's pace: a corner every second or two, laps about 23 s. Don't fill the screen by making the circuit bigger. | Build 23's larger circuits looked better but felt slow and boring. |
 | Camera | Fixed isometric-style view: the map turned 45° so the track runs diagonally, seen from 22° above the ground (was 35°; build 22). The camera follows the player and looks slightly ahead. | Tried a straight-on view tilted 50°: it felt too top-down. The corner-on view is closer to classic isometric racers. The owner test-drove 35°, 30°, 26.6° and 22° in build 21: 22° looks closest to Skidmarks. |
 | Art direction | Low-resolution pixel art scaled up with hard edges, dithered ground, real-time 3D box models for cars, flat sprites for people and trees. All original art: no copied brands, signs or tracks. | Gives the retro look and stays cheap to make. |
-| Controls | One mode, Point (build 25): the car accelerates by itself; you steer and power-slide. Touch: drag on the left to aim, hold on the right to drift, let go to boost. Keyboard: arrows or A/D steer, Space drifts and charges the boost, down brakes and reverses. | Build 17 to 24 offered Buttons (◀ ▶, Drift, Brake, Gas) beside Point. The owner preferred Point on both the iPhone and the Mac, and Brake was never used. Small buttons were often missed, and a sliding steer strip felt confusing. |
+| Controls | One mode, Point (build 25): the car accelerates by itself; you steer and power-slide. Touch: drag on one side to aim, hold on the other to drift, let go to boost. The Aim button chooses the side (see Aim side). Keyboard: arrows or A/D steer, Space drifts and charges the boost, down brakes and reverses. | Build 17 to 24 offered Buttons (◀ ▶, Drift, Brake, Gas) beside Point. The owner preferred Point on both the iPhone and the Mac, and Brake was never used. Small buttons were often missed, and a sliding steer strip felt confusing. This also settles the old open question about touch steering. |
 | Phone orientation | Landscape. On a phone turned sideways the race fills the whole screen and the controls sit on top of it; portrait shows a "turn your phone" hint (and still works). | Room for both thumbs without covering the track. Safari can shrink its address bar in landscape. |
 | Screen edges | Touch zones stay 36 px above the bottom edge (plus the safe area) and 22 px from the sides. The settings bar only shows between races, and the controls hide then. | The bottom edge on iPhone is the home swipe; the side edges are the back swipe. |
 | Drift button | Power-drift: Drift loosens the rear and keeps the power on unless braking. The slide fades over about a second after letting go. | On a phone one thumb moves between Gas, Brake and Drift; a handbrake that killed the speed made Drift useless. |
 | Skid feedback | Skid marks, dust, a tyre screech and, on Android, a short phone buzz while sliding. | iPhone browsers have no vibration, so the buzz can't be the only cue. |
-| Track features | Keep: banked horseshoe (high line is fastest), crossover bridge, a jump, hairpins, drivable kerbs, slower runoff. | Each one changes how you drive a corner. |
-| Walls and kerbs | Kerbs are drivable with a little less grip. Hitting a wall keeps your speed along the wall and turns the nose with it. | Cars used to almost stop on kerbs, which felt unfair. |
-| Settings | Two looks for the same layout: Canyon (red clay, desert) and Frost (snowy, a little less grip). | Cheap variety, and it tests that grip changes are noticeable. |
+| Track features | Keep: banking (high line is fastest), crossover bridge, jumps, hairpins, drivable kerbs, slower runoff. Crossroads adds a flat crossing where cars can meet, corners that flare out wide on the outside, and a 3D kicker ramp that throws cars into the air (builds 28 to 33). | Each one changes how you drive a corner. The owner liked the flared corners ("looks way more cooler") and asked for more air off the ramp, then for a smooth take-off without a hop. |
+| Walls and kerbs | Flat red-and-white kerbs on the inside of corners, drivable with a little less grip. Raised kerb walls on the outside of sharper corners (not on banks, the bridge or near jumps): hard, you can't run wide there. Elsewhere a thin white edge line. Hitting a wall keeps your speed along the wall and turns the nose with it (build 27). | Matches the Skidmarks screenshots. Cars used to almost stop on kerbs, which felt unfair. |
+| Scenes | Four scenes for every circuit, chosen with the Scene button: Canyon (red clay, desert sand), Meadow (clay through green fields), Frost (clay through snow, a little less grip) and Tarmac (grey asphalt, blue kerbs, desert). Build 27; Canyon and Frost since build 9. | Cheap variety, and it tests that grip changes are noticeable. |
 | Tech | One HTML file per prototype, plain canvas, no engine, no build step. Track painting uses filled shapes only, never wide strokes. | Fast to change. Safari leaves cracks in very wide strokes. |
 | Versioning | A build number is shown under the title. | Makes it easy to check which version a phone is showing. |
 | Home | All Skid Racer work lives in `soloisdead/skid-racer`. | |
@@ -34,13 +34,19 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 
 ## Being compared
 
-| Area | Option A | Option B |
-| --- | --- | --- |
-| Circuit style | **Figure 8** (builds 1 to 26): spread out, with a crossover bridge, a banked horseshoe and a jump. Most of the screen is sand around one piece of road. | **Paperclip** (build 26): four legs stacked down the screen, joined by hairpins, so two or three pieces of track are on screen at once, like Skidmarks. Same road width and lap time, about 23 s. |
-| Circuit style (cont.) | **Crossroads** (build 28): a plain flat figure of eight with an at-grade crossing, made to look like a Skidmarks track on screen. Build 29: corners flare out to a much wider, bigger bend on the outside (owner: "looks way more cooler"). Build 30: the 180° loop ends are a little banked (rim 26 units, the Figure 8 horseshoe is 62). Build 31: a wooden kicker ramp on the long straight back into the crossing throws the cars into the air. Build 32: owner found the air time too short; the ramp is taller and throws much harder (about 0.9 s in the air instead of 0.35 s), with pitch and a landing bounce. Build 33: owner found the take-off hop unnecessary; the car now leaves along the curved ramp's lip and floats forward (about 0.8 s, lighter gravity), and landings no longer bounce. Laps about 20.6 s. | |
-| Look | **Build 26 and earlier:** soft noisy ground, red-and-white kerbs all the way round, a dark edge under the road. | **Skidmarks-style (build 27):** faceted, dithered ground and road; thin white edge lines; kerbs only on the inside of corners; raised kerb walls on the outside; arrows before corners; four scenes (Canyon, Meadow, Frost, Tarmac). Made from the 48 Skidmarks screenshots the owner sent on 10 Dec, with original art only. |
+**Circuits** (switch with the Track button between races; it reloads):
 
-Switch with the Track button between races. Decide whether the folded style is the way to fill the screen, and whether both styles belong in the MVP. For the look, build 26 is in git history (commit a2ca442) if a side-by-side is needed.
+| Circuit | What it is | Lap (computer) | Owner's view so far |
+| --- | --- | --- | --- |
+| **Figure 8** (builds 1 to 26) | Spread out, with a crossover bridge, a banked horseshoe and a jump. Most of the screen is sand around one piece of road. | about 22.7 s | The reference: liked the flow in build 24. |
+| **Paperclip** (build 26) | Four legs stacked down the screen, joined by hairpins (one banked), so two or three pieces of track are on screen at once. | about 22.6 s | Not commented on yet. |
+| **Crossroads** (builds 28 to 33) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends and a kicker ramp. | about 20.7 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. |
+
+Decide which circuit style fills the screen best and how many circuits (and which) go into the MVP.
+
+**Look:** the Skidmarks-style look (build 27: faceted, dithered ground and road; thin white edge lines; kerbs only on the inside of corners; raised kerb walls on the outside; arrows before corners; four scenes) has been the only look since build 27, made from the 48 Skidmarks screenshots the owner sent on 10 Dec, with original art only. The owner has kept building on it but hasn't said yet that it is settled. Still unbuilt from the screenshots: a dot-matrix scoreboard, marquee tents and yellow-and-black chevron signs. The old look (build 26) is in git history (commit a2ca442) if a side-by-side is needed.
+
+**Flared corners on the other circuits:** Crossroads only so far. Possible on Figure 8 and Paperclip, but where two legs run close together the flare must be limited.
 
 ## Current numbers (tuned by feel, not yet tested with other players)
 
@@ -48,7 +54,8 @@ Switch with the Track button between races. Decide whether the folded style is t
 - Dirt: top speed 410, grip 4.2. Kerb: 370, 3.8. Runoff: 250, 3.2. Frost multiplies grip by 0.86.
 - Steering builds up with speed (full from 120) and eases off slightly near top speed; Drift gives up to 1.45× steering, cuts sideways grip by up to 72% and keeps 85% power; looseness fades at 1.1 per second. A sliding car grips up to 30% less until it straightens.
 - Bumps: rebound 0.8, cars 34 apart at contact, spin from where they are hit, sparks, thud and buzz on hard hits.
-- Bank: rim up to 62 high; extra grip on the slope; below about 260 speed cars slide downhill.
+- Bank: rim up to 62 high on the Figure 8 horseshoe and the Paperclip hairpin, 26 on the Crossroads loop ends; extra grip on the slope; below about 260 speed cars slide downhill. A bank is a spine segment with a reach, an ease-out and a height, so a circuit can have several.
+- Corners (build 27): flat kerbs on the inside where the road turns more than 0.36 rad over ±8 samples; raised kerb walls (9 high, from 6 to 14 outside the kerb) on the outside where it turns more than 0.5, in runs of at least 6 samples; the car's centre is held 10 inside the wall.
 - Bridge: 70 high; ramps of 16 samples.
 - Camera: 22° above the ground, map turned 45°. Auto zoom (owner likes it, 10 Dec 2026):
   - Target zoom from the player's speed: 1.5× at speed 90 or less, falling in a straight line to 1.1× at speed 350 and above (top speed on dirt is 410).
@@ -57,7 +64,8 @@ Switch with the Track button between races. Decide whether the folded style is t
   - The camera looks ahead of the car by 0.3 s plus 0.15 s for each step of zoom above 1× (about 0.38 s at 1.5×).
   - Fixed zooms 1× and 1.3× are still offered on the Zoom button.
 - Paperclip: legs run left to right on screen (the long, clear direction), 340, 360 and 400 apart centre to centre, joined by hairpins of radius 170 (A, banked), 180 (B) and 200 (C). No curve is tighter than radius 150 and no two legs come closer than 295, so there is a gap of at least 50 between the kerbs. Tall trees are kept out of the gaps between legs so they don't hide the leg behind. Lap about 7,800 units, like Figure 8.
-- Computer cars: about 22.4 to 23.3 seconds a lap on either circuit, with mild catch-up for cars that fall behind.
+- Crossroads: two straight legs crossing at 76° (map units); right loop legs 1000 with corners of radius 250, left loop legs 840 with radius 190, each with a short end straight. Lap about 7,200 units. Corner flare up to 110 on the outside, joined across each end straight (30 samples) and eased over 20. Loop ends banked to 26. Kicker 520 from the crossing on the straight back into it: 30 high over 9 samples (126 units), curving up; cars leave along the lip slope with gravity 480 (normally 1150): about 0.8 s in the air, peak about 55, landing about 300 on. No bounce on landing.
+- Computer cars: about 22.4 to 23.3 seconds a lap on Figure 8 and Paperclip, about 20.6 to 21.6 on Crossroads, with mild catch-up for cars that fall behind.
 
 ## Playtest notes
 
@@ -78,17 +86,24 @@ Switch with the Track button between races. Decide whether the folded style is t
 - Build 24: enjoys the game flow. Best time went down from about 1:09 to 1:04 (on the Mac, so not directly comparable with phone times). Auto zoom "adds a little extra". The tyre stacks make the scenery better; trees and spectators close to the road are good too.
 - Build 24 on iPhone as well: the game flow is enjoyable there too. Best time 1:06.
 
+**10 December 2026, the owner (builds 25 to 34):**
+- Buttons mode isn't needed: Point works on the Mac too (build 25 drops Buttons).
+- Build 26 look: "not bad, but not close enough to Skidmarks; Skidmarks looks way cooler". Sent 48 reference screenshots; build 27 is the Skidmarks-style look.
+- Crossroads (build 28): "not bad". Wanted the road to widen in the corners with a bigger bend (build 29), the 180° bends a little banked (build 30) and a bump on a long straight that sends the car into the air (build 31).
+- Build 31: air time too short (build 32 throws much harder). Build 32: the hop when leaving the ramp is unnecessary, just flying forward is enough (build 33).
+- Build 34: Aim: Right works, and aiming with the right thumb feels good.
+- Not yet played by the owner with real touch: Crossroads with its banking and kicker (only computer-driven tests so far).
+
 ## Still open
 
 1. **Is it fun for other people?** The owner enjoyed it (see playtest notes); nobody else has played yet. This is the most important open question.
-2. **Handling:** first playtest asked for more drifting and sliding; build 16 adds power-drift and slides that last. Check whether it's now enough, or too much.
-3. **Touch steering:** are big buttons good enough for a whole championship, or should we try tilt steering or an on-screen wheel?
-4. **Filling the screen:** Skidmarks fills the screen with track and cars. Tried so far: fixed zoom (1.6× looked good but the road still felt narrow; 2× hid the track ahead), and bigger circuits with wider roads (build 23: Wide and Wider looked better but felt slow and boring, because corners came less often). The owner's verdict: the Normal circuit at 1× to 1.3× has the best flow. Build 24 keeps the Normal circuit and its rhythm, widens the road about 20% (as far as the layout allows), adds Auto zoom (1.5× slow, 1.1× at top speed) and puts tyre stacks and scenery close to the road. Next idea if still not enough: a new, more compact circuit that folds back on itself, so two or three pieces of track are on screen at once, like Skidmarks.
-5. **Opponents:** difficulty and how much catch-up is fair. Bumps were far too soft in the first playtest; build 16 makes them much stronger. Check how they feel now. Not a focus for the prototype (owner, 10 Dec 2026): tune difficulty for the MVP. For reference, in build 24 the owner's best race (1:04 to 1:06) beats the fastest computer car, Bolt (about 1:09.5), by 3 to 5 seconds.
-6. **Car variety:** one car that handles the same for everyone, or several cars with different grip, speed and weight?
-7. **Pickups or not:** turbo boosts, oil slicks and the like, or pure racing?
-8. **Sound:** the current sound effects are made in code as placeholders.
-9. **Tech for the MVP:** stay with one file and plain canvas, or split into modules with a simple build?
+2. **Handling:** first playtest asked for more drifting and sliding; build 16 adds power-drift and slides that last, and the owner has enjoyed the flow since (builds 18 to 24). Check with other players whether it's enough, or too much.
+3. **Filling the screen:** Skidmarks fills the screen with track and cars. Tried: fixed zoom (1.6× good but the road still felt narrow; 2× hid the track ahead); bigger circuits (build 23: looked better but slow and boring); the Normal circuit with a 20% wider road, Auto zoom and scenery close to the road (build 24, liked); circuits that fold back on themselves (Paperclip, build 26; Crossroads, build 28); the Skidmarks-style look (build 27) and flared corners (build 29). What's left is choosing the circuit style (see Being compared) and checking it with other players.
+4. **Opponents:** difficulty and how much catch-up is fair. Bumps were far too soft in the first playtest; build 16 makes them much stronger. Check how they feel now. Not a focus for the prototype (owner, 10 Dec 2026): tune difficulty for the MVP. For reference, in build 24 the owner's best race (1:04 to 1:06) beats the fastest computer car, Bolt (about 1:09.5), by 3 to 5 seconds.
+5. **Car variety:** one car that handles the same for everyone, or several cars with different grip, speed and weight?
+6. **Pickups or not:** turbo boosts, oil slicks and the like, or pure racing?
+7. **Sound:** the current sound effects are made in code as placeholders.
+8. **Tech for the MVP:** stay with one file and plain canvas, or split into modules with a simple build?
 
 ## How to close the open questions
 
@@ -98,7 +113,7 @@ Switch with the Track button between races. Decide whether the folded style is t
 
 ## MVP scope (proposal, not yet agreed)
 
-- 3 tracks, each with at least one signature feature (banking, a bridge, jumps).
+- 3 tracks, each with at least one signature feature (banking, a bridge, jumps, a flat crossing).
 - 4 cars with clearly different handling.
 - A championship of races, with points and standings.
 - Best laps and results saved on the device.
