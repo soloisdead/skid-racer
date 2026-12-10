@@ -63,6 +63,7 @@ The game is built a small step at a time with Claude, and everything a new sessi
 - **Home:** all work goes in this repository (`soloisdead/skid-racer`) on `main`. Prototype 2 is one file, `three-quarter/index.html`.
 - **One thread per topic, one at a time.** Start a new chat for each focused topic (a circuit, controls, a new feature) and close it when the topic is done or the chat gets long. Don't run two threads on the game at once: everything is in one file, so parallel edits collide.
 - **Start a thread** by pointing it here, for example: "Continue Skid Racer in soloisdead/skid-racer (main only). Focus: <topic>. Read README.md and DECISIONS.md first. Test with three-quarter/tools/."
+- **Ready-made prompts** for bigger tasks are in [`prompts/`](prompts/), for example [a new fun circuit](prompts/new-circuit.md).
 - **Small builds.** One change per build: build, check, publish, play, react. Each build bumps the number in the page header.
 - **Check every build** with the scripts in `three-quarter/tools/` (see its README): laps still finish with no page errors, lap times stay put unless handling was meant to change, jump air times look right, and screenshots of the changed track look right.
 - **Keep the docs current.** README says how things work now; DECISIONS says what was chosen and why, the playtest notes and what's still open. Update both with every build, then commit and push.
