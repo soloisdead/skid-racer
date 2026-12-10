@@ -76,12 +76,20 @@ body.land .bar{position:fixed;left:50%;bottom:calc(var(--sb) + 4px);transform:tr
  background:rgba(20,14,10,.88);border-radius:12px;padding:8px 10px;font-size:13px}
 body.land .bar{max-width:calc(100vw - var(--sl) - var(--sr));flex-wrap:nowrap;gap:6px;padding:6px 8px}body.land .bar>span{gap:5px;flex-wrap:nowrap}body.land .bar button{min-height:38px;padding:0 9px;font-size:13px;white-space:nowrap}body.land #best{font-size:12px;max-width:90px;line-height:1.2}
 body.land:not(.idle) .bar{display:none}
+/* Aim: Right puts the aim area on the right and Drift on the left (portrait pad and landscape overlay) */
+body.lefty .pad{flex-direction:row-reverse}
+body.land.lefty #pad2 .stick{left:auto;right:var(--sr);width:calc(50% - var(--sr))}body.land.lefty #pad2 .stick .hint{place-items:end end;padding:0 6px 10px 0}
+body.land.lefty #pad2 .dbig,body.land.lefty #pad2 .dbig.on{right:auto;left:var(--sl);width:calc(50% - var(--sl))}body.land.lefty #pad2 .dbig::after{right:auto;left:14px}
+@media (pointer:fine){#hand{display:none}}
+.pre{font-style:normal}
+/* small phones on their side: buttons show only their value (Canyon, Left, Paperclip...) */
+@media (max-width:600px){body.land .bar button{padding:0 8px}body.land .bar .pre{display:none}}
 body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 33</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 34</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -90,10 +98,10 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 <button data-k="Space" class="dbig go">Drift<small>hold, let go = boost</small></button>
 </div>
 <div class="bar"><span id="best">Best lap: none yet</span>
-<span><button id="scene" title="Change the scenery">Scene: Canyon</button><button id="circ" title="Choose the circuit (reloads)">Track: Figure 8</button><button id="zoom" title="Auto zooms in when slow and out at speed">Zoom: Auto</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
+<span><button id="scene" title="Change the scenery"><i class="pre">Scene: </i>Canyon</button><button id="hand" title="Which thumb aims the car on a touch screen (Aim: Left or Right)">Aim<i class="pre">:</i> Left</button><button id="circ" title="Choose the circuit (reloads)"><i class="pre">Track: </i>Figure 8</button><button id="zoom" title="Auto zooms in when slow and out at speed"><i class="pre">Zoom: </i>Auto</button><button id="mute"><i class="pre">Sound: </i>on</button><button id="again" class="go">Start race</button></span></div>
 </div>
 <div class="how">
-<section><h2>Controls</h2><ul><li>The car accelerates by itself: you steer and slide</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>Space</kbd> drift: hold it through a slide to charge a boost, let go to fire it</li><li>Touch: drag on the left to aim the car, hold on the right to drift</li><li><kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
+<section><h2>Controls</h2><ul><li>The car accelerates by itself: you steer and slide</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>Space</kbd> drift: hold it through a slide to charge a boost, let go to fire it</li><li>Touch: drag on the left to aim the car, hold on the right to drift. The Aim button swaps the sides, for aiming with your right thumb</li><li><kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
 <section><h2>The view</h2><p>A fixed camera 22° above the ground, looking at the map corner-on, so the track runs diagonally and you see the sides of cars, trees and people. Each car is a small 3D model drawn every frame, then the whole scene is scaled up with hard pixel edges.</p></section>
 <section><h2>Circuits</h2><p>Figure 8 (Track button between races): a chicane, a banked horseshoe (run high to carry speed), esses, two hairpins, a jump that lands before a hairpin, and a crossover bridge. Paperclip folds four long legs on top of each other, joined by a banked hairpin, a tight flat hairpin and a wide one made for a long slide, with a kink, a chicane, a jump and esses on the legs. Crossroads is a plain figure of eight that crosses itself at road level, like the old Amiga tracks: a big fast loop, a tighter loop, and a crossing in the middle where cars can meet. Scene (between races): Canyon is red clay on desert sand, Meadow is clay through green fields, Frost is clay through a snowy pine forest with a little less grip, and Tarmac is grey asphalt with blue kerbs across the desert.</p></section>
 </div>
@@ -393,7 +401,7 @@ function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=(i%2?32:-32
  gz:0,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
  player=cars[0];cam.x=player.x;cam.y=player.y;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
-const sceneBtn=document.getElementById('scene'),sceneLabel=()=>sceneBtn.textContent='Scene: '+TS.name;
+const sceneBtn=document.getElementById('scene'),sceneLabel=()=>sceneBtn.innerHTML='<i class="pre">Scene: </i>'+TS.name;
 function setTheme(t){theme=t;TS=THEMES[t];try{localStorage.setItem('skidracer34.theme',t)}catch(e){}
  sceneLabel();paint();sprites();if(state!='menu')state='menu';setup()}
 sceneBtn.addEventListener('click',()=>{if(!ready)return;const ks=Object.keys(THEMES);setTheme(ks[(ks.indexOf(theme)+1)%ks.length])});
@@ -410,8 +418,12 @@ document.querySelectorAll('.pad button').forEach(btn=>{const k=btn.dataset.k;
  btn.addEventListener('pointerdown',e=>{on(e);try{btn.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,off));btn.addEventListener('contextmenu',e=>e.preventDefault())});
 // controls: the car accelerates by itself. Touch: drag on the left to aim, hold Drift on the right (charges a boost). Keyboard: arrows steer, Space drifts
 const ctl='pt';document.body.classList.add('pt');
-{const b=document.getElementById('circ'),ks=Object.keys(CIRCUITS);b.textContent='Track: '+TD.name;b.addEventListener('click',()=>{try{localStorage.setItem('skidracer34.circuit',ks[(ks.indexOf(TK)+1)%ks.length])}catch(e){}location.reload()})}
-{const b=document.getElementById('zoom'),lab=()=>b.textContent='Zoom: '+(ZM=='auto'?'Auto':ZM+'×');lab();b.addEventListener('click',()=>{ZM=ZOOMS[(ZOOMS.indexOf(ZM)+1)%ZOOMS.length];try{localStorage.setItem('skidracer34.zoom',ZM)}catch(e){}lab();fit()})}
+// Aim side: 'L' (default: left thumb aims, right thumb drifts) or 'R' (mirrored), kept between visits
+let HAND='L';try{if(localStorage.getItem('skidracer34.hand')==='R')HAND='R'}catch(e){}
+{const b=document.getElementById('hand'),show=()=>{document.body.classList.toggle('lefty',HAND=='R');b.innerHTML='Aim<i class="pre">:</i> '+(HAND=='R'?'Right':'Left')};show();
+ b.addEventListener('click',()=>{HAND=HAND=='R'?'L':'R';try{localStorage.setItem('skidracer34.hand',HAND)}catch(e){}show();cv.focus()})}
+{const b=document.getElementById('circ'),ks=Object.keys(CIRCUITS);b.innerHTML='<i class="pre">Track: </i>'+TD.name;b.addEventListener('click',()=>{try{localStorage.setItem('skidracer34.circuit',ks[(ks.indexOf(TK)+1)%ks.length])}catch(e){}location.reload()})}
+{const b=document.getElementById('zoom'),lab=()=>b.innerHTML='<i class="pre">Zoom: </i>'+(ZM=='auto'?'Auto':ZM+'×');lab();b.addEventListener('click',()=>{ZM=ZOOMS[(ZOOMS.indexOf(ZM)+1)%ZOOMS.length];try{localStorage.setItem('skidracer34.zoom',ZM)}catch(e){}lab();fit()})}
 // drag area: the thumb's direction from where it first touched, turned from screen into map directions, is where the car aims
 let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.ring'),knob=st.querySelector('.knob');let id=null,o=null;
  const pos=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
@@ -434,7 +446,7 @@ function audioOn(){if(ac){if(ac.state=='suspended')ac.resume();return}try{ac=new
 function thud(k){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';
  o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4*k,t+.008);
  g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}
-function toggleMute(){muted=!muted;muteBtn.textContent='Sound: '+(muted?'off':'on')}
+function toggleMute(){muted=!muted;muteBtn.innerHTML='<i class="pre">Sound: </i>'+(muted?'off':'on')}
 muteBtn.addEventListener('click',toggleMute);
 function sound(){if(!ac||!player)return;const t=ac.currentTime,s=sp(player),on=!muted&&state!='menu';
  engG.gain.setTargetAtTime(on?.035:0,t,.08);eng.frequency.setTargetAtTime(45+s*.28+(player.thr?16:0)+(player.boostT>0?30:0)+((s/4)%20),t,.05);
@@ -600,7 +612,7 @@ function draw(){
  if(state=='count'||(state=='race'&&raceT<.8)){const t=state=='race'?'GO!':String(Math.min(3,Math.ceil(cd)));ctx.textAlign='center';ctx.font=big;ctx.fillStyle='rgba(20,14,10,.85)';ctx.fillText(t,cw/2+4,ch*.42+4);ctx.fillStyle=state=='race'?'#5fd16b':'#f6d33c';ctx.fillText(t,cw/2,ch*.42);ctx.textAlign='left'}
  if(state=='race'&&player.fin!=null){ctx.textAlign='center';ctx.font=`${small?14:20}px ${PF}`;ctx.fillStyle='#f6d33c';ctx.fillText('FINISHED '+ord(pos).toUpperCase(),cw/2,ch*.3);ctx.textAlign='left'}
  const T=`${small?13:18}px ${PF}`,f=`${small?13:15}px Rubik,sans-serif`,touch=matchMedia('(pointer:coarse)').matches;
- if(state=='menu')panel([['SKID RACER',T,'#d8321e'],['3 laps against Bolt, Mango and Fern',f],[touch?'Drag left to aim, hold right to drift':'Gas is automatic: arrows steer, Space to drift',f],['',f],[touch?'Tap to start':'Press Enter or click to start',`600 ${small?14:16}px Rubik,sans-serif`,'#f6d33c']]);
+ if(state=='menu')panel([['SKID RACER',T,'#d8321e'],['3 laps against Bolt, Mango and Fern',f],[touch?(HAND=='R'?'Drag right to aim, hold left to drift':'Drag left to aim, hold right to drift'):'Gas is automatic: arrows steer, Space to drift',f],['',f],[touch?'Tap to start':'Press Enter or click to start',`600 ${small?14:16}px Rubik,sans-serif`,'#f6d33c']]);
  if(state=='done')panel([[player.fin!=null?`YOU FINISHED ${ord(pos).toUpperCase()}`:'RACE OVER',T,'#f6d33c'],...st.map((c,i)=>[`${i+1}. ${c.name}   ${c.fin!=null?fmt(c.fin):'still racing'}`,c===player?`600 ${small?14:16}px Rubik,sans-serif`:f,c===player?'#fff':'#d9c7a8']),[`Your best lap ${fmt(Math.min(...player.lapT))}`,f],[touch?'Tap to race again':'Enter or click to race again',`600 ${small?14:16}px Rubik,sans-serif`,'#f6d33c']]);
  document.getElementById('best').textContent='Best lap: '+(best?fmt(best):'none yet')}
 let last=performance.now();
