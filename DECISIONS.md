@@ -40,7 +40,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | --- | --- | --- | --- |
 | **Figure 8** (builds 1 to 26) | Spread out, with a crossover bridge, a banked horseshoe and a jump. Most of the screen is sand around one piece of road. | about 22.7 s | The reference: liked the flow in build 24. |
 | **Paperclip** (build 26) | Four legs stacked down the screen, joined by hairpins (one banked), so two or three pieces of track are on screen at once. | about 22.6 s | Not commented on yet. |
-| **Crossroads** (builds 28 to 33) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends and a kicker ramp. | about 20.7 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. |
+| **Crossroads** (builds 28 to 33) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends and a kicker ramp. | about 20.7 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. |
 
 Decide which circuit style fills the screen best and how many circuits (and which) go into the MVP.
 
@@ -92,7 +92,7 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 - Crossroads (build 28): "not bad". Wanted the road to widen in the corners with a bigger bend (build 29), the 180° bends a little banked (build 30) and a bump on a long straight that sends the car into the air (build 31).
 - Build 31: air time too short (build 32 throws much harder). Build 32: the hop when leaving the ramp is unnecessary, just flying forward is enough (build 33).
 - Build 34: Aim: Right works, and aiming with the right thumb feels good.
-- Not yet played by the owner with real touch: Crossroads with its banking and kicker (only computer-driven tests so far).
+- Crossroads with its banked loop ends and the kicker jump: raced by the owner, enjoyed it.
 
 ## Still open
 
