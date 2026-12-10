@@ -34,22 +34,10 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button.go{background:var(--red);color:#fff}
 button[aria-pressed=true]{background:#f3e6cf;color:#2b2420}
 .pad{display:none;justify-content:space-between;gap:12px;padding:12px max(14px,env(safe-area-inset-right)) 4px max(14px,env(safe-area-inset-left));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.pad .btns{display:flex;gap:6px;flex:0 0 auto}
 .pad button{min-width:52px;padding:0 8px;min-height:76px;font-size:16px;touch-action:none}
 .pad button.on{background:var(--red)}
-/* two big steering buttons side by side, no gap between them; a press holds its side until the thumb lifts */
-.steer{flex:1 1 0;max-width:360px;display:flex;min-height:76px;border-radius:12px;background:#3d342d;touch-action:none;overflow:hidden;cursor:pointer}
-.steer span{flex:1 1 0;display:grid;place-items:center;font-size:24px;color:#f3e6cf}
-.steer span+span{border-left:2px solid #1a1410}
-.steer span.on{background:var(--red);color:#fff}
-/* narrow phones: Drift over Brake beside a tall Gas, so the steering strip gets the room */
-@media (max-width:520px){.pad .btns{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr}
- .pad .btns button{min-height:42px;min-width:58px;padding:0 6px;font-size:15px}
- .pad .btns button.go{grid-column:2;grid-row:1/3;min-height:90px;min-width:62px}
- .steer{min-height:90px}}
 @media (pointer:coarse){.pad{display:flex}}
 /* Point mode: a drag area on the left (aim the car), one big Drift button that charges a boost on the right */
-body.pt #pad{display:none!important}body:not(.pt) #pad2{display:none!important}
 .stick{position:relative;flex:1 1 0;max-width:360px;min-height:96px;border-radius:12px;background:#3d342d;touch-action:none;overflow:hidden;cursor:pointer}
 .stick .hint{position:absolute;inset:0;display:grid;place-items:center;color:#a89880;font-size:14px;pointer-events:none}
 .stick .ring,.stick .knob{position:absolute;border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%)}
@@ -84,8 +72,6 @@ body.land #pad2 .dbig::after{content:'DRIFT';position:absolute;right:14px;bottom
  background:rgba(216,50,30,.32);border:2px solid rgba(255,255,255,.35);color:rgba(255,255,255,.85);font:600 14px Rubik,sans-serif;transition:background .1s,box-shadow .1s}
 body.land #pad2 .dbig.on::after{background:rgba(216,50,30,.75)}
 body.land #pad2 .dbig.full::after{box-shadow:0 0 0 5px rgba(246,211,60,.85)}
-body.land #pad{display:flex;justify-content:space-between;align-items:flex-end;inset:auto var(--sr) var(--sb) var(--sl);opacity:.55}
-body.land #pad>*{pointer-events:auto}body.land #pad .steer{max-width:300px;min-height:84px;flex:0 1 300px}
 body.land .bar{position:fixed;left:50%;bottom:calc(var(--sb) + 4px);transform:translateX(-50%);z-index:3;width:max-content;max-width:92vw;justify-content:center;
  background:rgba(20,14,10,.88);border-radius:12px;padding:8px 10px;font-size:13px}
 body.land .bar{max-width:calc(100vw - var(--sl) - var(--sr));flex-wrap:nowrap;gap:6px;padding:6px 8px}body.land .bar>span{gap:5px;flex-wrap:nowrap}body.land .bar button{min-height:38px;padding:0 9px;font-size:13px;white-space:nowrap}body.land #best{font-size:12px;max-width:90px;line-height:1.2}
@@ -95,24 +81,20 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 24</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 25</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
-<canvas id="c" tabindex="0" aria-label="Race view. Arrow keys or WASD to drive, Space for handbrake, Enter to start."></canvas>
-<div class="pad" id="pad">
-<div class="steer" id="steer" role="group" aria-label="Steering"><span data-k="ArrowLeft" aria-label="Steer left">◀</span><span data-k="ArrowRight" aria-label="Steer right">▶</span></div>
-<div class="btns"><button data-k="Space">Drift</button><button data-k="ArrowDown">Brake</button><button data-k="ArrowUp" class="go">Gas</button></div>
-</div>
+<canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
 <div class="pad" id="pad2">
 <div class="stick" id="stick" role="group" aria-label="Drag to aim the car"><span class="hint">Drag to aim the car</span><span class="ring"></span><span class="knob"></span></div>
 <button data-k="Space" class="dbig go">Drift<small>hold, let go = boost</small></button>
 </div>
 <div class="bar"><span id="best">Best lap: none yet</span>
-<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="ctl" title="Switch the touch controls">Controls: Buttons</button><button id="zoom" title="Auto zooms in when slow and out at speed">Zoom: Auto</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
+<span><button data-th="canyon" aria-pressed="true">Canyon</button><button data-th="frost" aria-pressed="false">Frost</button><button id="zoom" title="Auto zooms in when slow and out at speed">Zoom: Auto</button><button id="mute">Sound: on</button><button id="again" class="go">Start race</button></span></div>
 </div>
 <div class="how">
-<section><h2>Controls</h2><ul><li><kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer</li><li><kbd>Space</kbd> drift: loosens the rear and keeps the power on, <kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
-<section><h2>The view</h2><p>A fixed camera 35° above the ground, looking at the map corner-on, so the track runs diagonally and you see the sides of cars, trees and people. Each car is a small 3D model drawn every frame, then the whole scene is scaled up with hard pixel edges.</p></section>
+<section><h2>Controls</h2><ul><li>The car accelerates by itself: you steer and slide</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>Space</kbd> drift: hold it through a slide to charge a boost, let go to fire it</li><li>Touch: drag on the left to aim the car, hold on the right to drift</li><li><kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
+<section><h2>The view</h2><p>A fixed camera 22° above the ground, looking at the map corner-on, so the track runs diagonally and you see the sides of cars, trees and people. Each car is a small 3D model drawn every frame, then the whole scene is scaled up with hard pixel edges.</p></section>
 <section><h2>Settings</h2><p>The circuit is a figure 8: a chicane, a banked horseshoe (run high to carry speed), esses, two hairpins, a jump that lands before a hairpin, and a crossover bridge. Canyon is red clay on desert sand; Frost is a snowy pine forest with a little less grip.</p></section>
 </div>
 </div>
@@ -332,10 +314,8 @@ const resets=[];
 document.querySelectorAll('.pad button').forEach(btn=>{const k=btn.dataset.k;
  const on=e=>{e.preventDefault();audioOn();keys.add(k);btn.classList.add('on');if(state=='menu'||state=='done')startRace()},off=()=>{keys.delete(k);btn.classList.remove('on')};resets.push(off);
  btn.addEventListener('pointerdown',e=>{on(e);try{btn.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,off));btn.addEventListener('contextmenu',e=>e.preventDefault())});
-// control mode: 'btn' (steer buttons, Drift, Brake, Gas) or 'pt' (drag to aim, automatic gas, Drift charges a boost)
-let ctl='btn';try{if(localStorage.getItem('skidracer34.ctl')=='pt')ctl='pt'}catch(e){}
-const ctlBtn=document.getElementById('ctl'),setCtl=m=>{ctl=m;document.body.classList.toggle('pt',m=='pt');ctlBtn.textContent='Controls: '+(m=='pt'?'Point':'Buttons');try{localStorage.setItem('skidracer34.ctl',m)}catch(e){}};
-setCtl(ctl);ctlBtn.addEventListener('click',()=>setCtl(ctl=='pt'?'btn':'pt'));
+// controls: the car accelerates by itself. Touch: drag on the left to aim, hold Drift on the right (charges a boost). Keyboard: arrows steer, Space drifts
+const ctl='pt';document.body.classList.add('pt');
 {const b=document.getElementById('zoom'),lab=()=>b.textContent='Zoom: '+(ZM=='auto'?'Auto':ZM+'×');lab();b.addEventListener('click',()=>{ZM=ZOOMS[(ZOOMS.indexOf(ZM)+1)%ZOOMS.length];try{localStorage.setItem('skidracer34.zoom',ZM)}catch(e){}lab();fit()})}
 // drag area: the thumb's direction from where it first touched, turned from screen into map directions, is where the car aims
 let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.ring'),knob=st.querySelector('.knob');let id=null,o=null;
@@ -345,14 +325,6 @@ let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.
  st.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const [x,y]=pos(e),dx=x-o[0],dy=y-o[1],d=Math.hypot(dx,dy),k=Math.min(1,40/(d||1));
   knob.style.left=o[0]+dx*k+'px';knob.style.top=o[1]+dy*k+'px';if(d>10){const wx=dx*CY+dy/KY*SY,wy=-dx*SY+dy/KY*CY;aim=Math.atan2(wy,wx)}});
  const clear=()=>{id=null;aim=null;st.classList.remove('on')},up=e=>{if(e.pointerId===id)clear()};resets.push(clear);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>st.addEventListener(ev,up));
- st.addEventListener('contextmenu',e=>e.preventDefault())}
-// steering buttons: each finger keeps the side it pressed until it lifts, even if it rolls across
-{const st=document.getElementById('steer'),[sl,sr]=st.children,fing=new Map();
- const sync=()=>{const v=[...fing.values()];[[sl,'ArrowLeft',-1],[sr,'ArrowRight',1]].forEach(([el,k,d])=>{const on=v.includes(d);el.classList.toggle('on',on);on?keys.add(k):keys.delete(k)})};
- const side=e=>e.clientX<sr.getBoundingClientRect().left?-1:1;
- st.addEventListener('pointerdown',e=>{e.preventDefault();audioOn();try{st.setPointerCapture(e.pointerId)}catch(_){}fing.set(e.pointerId,side(e));sync();if(state=='menu'||state=='done')startRace()});
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>st.addEventListener(ev,e=>{if(fing.delete(e.pointerId))sync()}));
- resets.push(()=>{fing.clear();sync()});
  st.addEventListener('contextmenu',e=>e.preventDefault())}
 // safety net: iOS can swallow a finger-lift near the screen edges; once no finger is on the screen, let go of every control
 ['touchend','touchcancel'].forEach(ev=>addEventListener(ev,e=>{if(!e.touches.length)resets.forEach(f=>f())},{passive:true}));
@@ -529,7 +501,7 @@ function draw(){
  if(state=='count'||(state=='race'&&raceT<.8)){const t=state=='race'?'GO!':String(Math.min(3,Math.ceil(cd)));ctx.textAlign='center';ctx.font=big;ctx.fillStyle='rgba(20,14,10,.85)';ctx.fillText(t,cw/2+4,ch*.42+4);ctx.fillStyle=state=='race'?'#5fd16b':'#f6d33c';ctx.fillText(t,cw/2,ch*.42);ctx.textAlign='left'}
  if(state=='race'&&player.fin!=null){ctx.textAlign='center';ctx.font=`${small?14:20}px ${PF}`;ctx.fillStyle='#f6d33c';ctx.fillText('FINISHED '+ord(pos).toUpperCase(),cw/2,ch*.3);ctx.textAlign='left'}
  const T=`${small?13:18}px ${PF}`,f=`${small?13:15}px Rubik,sans-serif`,touch=matchMedia('(pointer:coarse)').matches;
- if(state=='menu')panel([['SKID RACER',T,'#d8321e'],['3 laps against Bolt, Mango and Fern',f],['Arrows or WASD to drive, Space to drift',f],['',f],[touch?'Tap to start':'Press Enter or click to start',`600 ${small?14:16}px Rubik,sans-serif`,'#f6d33c']]);
+ if(state=='menu')panel([['SKID RACER',T,'#d8321e'],['3 laps against Bolt, Mango and Fern',f],[touch?'Drag left to aim, hold right to drift':'Gas is automatic: arrows steer, Space to drift',f],['',f],[touch?'Tap to start':'Press Enter or click to start',`600 ${small?14:16}px Rubik,sans-serif`,'#f6d33c']]);
  if(state=='done')panel([[player.fin!=null?`YOU FINISHED ${ord(pos).toUpperCase()}`:'RACE OVER',T,'#f6d33c'],...st.map((c,i)=>[`${i+1}. ${c.name}   ${c.fin!=null?fmt(c.fin):'still racing'}`,c===player?`600 ${small?14:16}px Rubik,sans-serif`:f,c===player?'#fff':'#d9c7a8']),[`Your best lap ${fmt(Math.min(...player.lapT))}`,f],[touch?'Tap to race again':'Enter or click to race again',`600 ${small?14:16}px Rubik,sans-serif`,'#f6d33c']]);
  document.getElementById('best').textContent='Best lap: '+(best?fmt(best):'none yet')}
 let last=performance.now();

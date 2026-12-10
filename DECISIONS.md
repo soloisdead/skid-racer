@@ -19,10 +19,9 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | Race rhythm | Keep the Normal circuit's pace: a corner every second or two, laps about 23 s. Don't fill the screen by making the circuit bigger. | Build 23's larger circuits looked better but felt slow and boring. |
 | Camera | Fixed isometric-style view: the map turned 45° so the track runs diagonally, seen from 22° above the ground (was 35°; build 22). The camera follows the player and looks slightly ahead. | Tried a straight-on view tilted 50°: it felt too top-down. The corner-on view is closer to classic isometric racers. The owner test-drove 35°, 30°, 26.6° and 22° in build 21: 22° looks closest to Skidmarks. |
 | Art direction | Low-resolution pixel art scaled up with hard edges, dithered ground, real-time 3D box models for cars, flat sprites for people and trees. All original art: no copied brands, signs or tracks. | Gives the retro look and stays cheap to make. |
-| Touch controls | Two big hold-to-steer buttons (◀ ▶) on the left with no gap between them; Drift, Brake and Gas on the right. A press keeps its side until the thumb lifts. In portrait, Drift sits over Brake beside a tall Gas. | Small buttons were often missed. A sliding steer strip, with or without a neutral zone, felt confusing and was dropped. |
+| Controls | One mode, Point (build 25): the car accelerates by itself; you steer and power-slide. Touch: drag on the left to aim, hold on the right to drift, let go to boost. Keyboard: arrows or A/D steer, Space drifts and charges the boost, down brakes and reverses. | Build 17 to 24 offered Buttons (◀ ▶, Drift, Brake, Gas) beside Point. The owner preferred Point on both the iPhone and the Mac, and Brake was never used. Small buttons were often missed, and a sliding steer strip felt confusing. |
 | Phone orientation | Landscape. On a phone turned sideways the race fills the whole screen and the controls sit on top of it; portrait shows a "turn your phone" hint (and still works). | Room for both thumbs without covering the track. Safari can shrink its address bar in landscape. |
 | Screen edges | Touch zones stay 36 px above the bottom edge (plus the safe area) and 22 px from the sides. The settings bar only shows between races, and the controls hide then. | The bottom edge on iPhone is the home swipe; the side edges are the back swipe. |
-| Keyboard controls | Arrows or WASD to drive, Space to drift, R to restart, M to mute. | Standard and works. |
 | Drift button | Power-drift: Drift loosens the rear and keeps the power on unless braking. The slide fades over about a second after letting go. | On a phone one thumb moves between Gas, Brake and Drift; a handbrake that killed the speed made Drift useless. |
 | Skid feedback | Skid marks, dust, a tyre screech and, on Android, a short phone buzz while sliding. | iPhone browsers have no vibration, so the buzz can't be the only cue. |
 | Track features | Keep: banked horseshoe (high line is fastest), crossover bridge, a jump, hairpins, drivable kerbs, slower runoff. | Each one changes how you drive a corner. |
@@ -34,12 +33,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 
 ## Being compared
 
-| Area | Option A | Option B |
-| --- | --- | --- |
-| Touch controls | **Buttons** (default): ◀ ▶ on the left; Drift, Brake and Gas on the right. | **Point** (build 17): drag to aim the car on screen, automatic gas, aim away to ease off or behind to reverse, one big Drift button that charges a boost. |
-
-The first playtest found Brake is never used, which is why Point has no brake button.
-Decide after playing both: which one makes you want another race?
+Nothing at the moment.
 
 ## Current numbers (tuned by feel, not yet tested with other players)
 
