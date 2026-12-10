@@ -14,8 +14,8 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | --- | --- | --- |
 | Race length | 3 laps. | Confirmed in the first playtest. |
 | Main prototype | Carry on with the 3/4 view (`three-quarter/`). The top-down prototype (`index.html`) stays as a reference and gets no more work. | The 3/4 view is closer to the look we want. |
-| Road width and scenery | Road half-width 110 on the Normal circuit (was 92). Tyre stacks along the edges, spectators and trees close to the road. | Confirmed in the build 24 playtest (on a Mac). |
-| Zoom | Auto: about 1.5× when slow, easing to 1.1× at top speed. Fixed 1× and 1.3× stay in the Zoom button for now. | Confirmed in the build 24 playtest on a Mac: it "adds a little extra". Still to try on the phone. |
+| Road width and scenery | Road half-width 110 on the Normal circuit (was 92). Tyre stacks along the edges, spectators and trees close to the road. | Confirmed in the build 24 playtest on a Mac and on iPhone. |
+| Zoom | Auto: about 1.5× when slow, easing to 1.1× at top speed. Fixed 1× and 1.3× stay in the Zoom button for now. | Confirmed in the build 24 playtest on a Mac: it "adds a little extra". Phone playtest also positive. |
 | Race rhythm | Keep the Normal circuit's pace: a corner every second or two, laps about 23 s. Don't fill the screen by making the circuit bigger. | Build 23's larger circuits looked better but felt slow and boring. |
 | Camera | Fixed isometric-style view: the map turned 45° so the track runs diagonally, seen from 22° above the ground (was 35°; build 22). The camera follows the player and looks slightly ahead. | Tried a straight-on view tilted 50°: it felt too top-down. The corner-on view is closer to classic isometric racers. The owner test-drove 35°, 30°, 26.6° and 22° in build 21: 22° looks closest to Skidmarks. |
 | Art direction | Low-resolution pixel art scaled up with hard edges, dithered ground, real-time 3D box models for cars, flat sprites for people and trees. All original art: no copied brands, signs or tracks. | Gives the retro look and stays cheap to make. |
@@ -68,6 +68,7 @@ Decide after playing both: which one makes you want another race?
 - 22° camera looks closest to Skidmarks.
 - 2× zoom hides the track ahead. Bigger circuits (Wide, Wider) look better but feel slower and more boring.
 - Build 24: enjoys the game flow. Best time went down from about 1:09 to 1:04 (on the Mac, so not directly comparable with phone times). Auto zoom "adds a little extra". The tyre stacks make the scenery better; trees and spectators close to the road are good too.
+- Build 24 on iPhone as well: the game flow is enjoyable there too. Best time 1:06.
 
 ## Still open
 
