@@ -81,7 +81,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 28</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 29</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -143,7 +143,7 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
   const M=330,toMap=([u,v])=>[(u+v)/Math.SQRT2,(v-u)/Math.SQRT2],raw=P.map(toMap),mx=Math.min(...raw.map(p=>p[0]))-M,my=Math.min(...raw.map(p=>p[1]))-M,
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
   return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:null,
-   bank:null,bridge:null,trees:70}})()};
+   bank:null,bridge:null,trees:70,flare:110,flareJoin:30}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
 const TD=CIRCUITS[TK];
 const W=Math.round(TD.W*MS),H=Math.round(TD.H*MS),HW=TW,KERB=12,CR=13,LAPS=3,SC=.7,TH=22*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
@@ -182,7 +182,7 @@ let XI=0;{let bd=1e9;for(let i=0;i<N;i++){const d=Math.hypot(S[i][0]-XP[0],S[i][
 if(HASBR)for(let k=-(SPAN+RAMP);k<=SPAN+RAMP;k++){const a=Math.abs(k),t=a<=SPAN?1:(SPAN+RAMP-a)/RAMP;E[(XI+k+N)%N]=BRH*t*t*(3-2*t)}
 const TV=i=>[NV[i][1],-NV[i][0]],eSlope=i=>(E[(i+1)%N]-E[(i-1+N)%N])/28;
 const eAt=c=>{const i=c.idx,t=TV(i),al=(c.x-S[i][0])*t[0]+(c.y-S[i][1])*t[1],j=(i+(al>=0?1:-1)+N)%N;return E[i]+(E[j]-E[i])*Math.min(1,Math.abs(al)/14)};
-const clearOf=(x,y,m)=>{const k=nearestFull(x,y),d=Math.hypot(S[k][0]-x,S[k][1]-y);if(E[k]>.5&&d<HW+KERB+95)return false;if(BK[k]>.05&&((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1])*OS[k]>0&&d<HW+KERB+120)return false;return d>m};
+const clearOf=(x,y,m)=>{const k=nearestFull(x,y),d=Math.hypot(S[k][0]-x,S[k][1]-y)-wx(k,Math.sign((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1]));if(E[k]>.5&&d<HW+KERB+95)return false;if(BK[k]>.05&&((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1])*OS[k]>0&&d<HW+KERB+120)return false;return d>m};
 
 /* ---------- corners: flat kerbs on the inside, a raised kerb wall on the outside ---------- */
 // CK: how much the road turns around each sample. IK: side of the flat painted kerb. RW: side of the raised wall.
@@ -191,18 +191,26 @@ const nearJ=i=>J>=0&&Math.min(Math.abs(i-J),N-Math.abs(i-J))<14,nearBank=i=>{for
 for(let i=0;i<N;i++){if(nearBank(i)||nearE(i))continue;if(Math.abs(CK[i])>.36)IK[i]=Math.sign(CK[i]);if(Math.abs(CK[i])>.5&&!nearJ(i))RW[i]=-Math.sign(CK[i])}
 for(let i=0;i<N;i++)if(RW[i]&&RW[(i-1+N)%N]!=RW[i]){let n=0;while(n<N&&RW[(i+n)%N]==RW[i])n++;if(n<6)for(let k=0;k<n;k++)RW[(i+k)%N]=0}
 const RW0=HW+KERB+6,RW1=HW+KERB+14,RWH=9;
+// Flare (Crossroads): the road widens on the outside of corners, so the outer edge sweeps round in a much bigger bend.
+// WX: how far the outer edge is pushed out at each sample (0 to TD.flare, eased in and out over about 40 samples; flareJoin joins corners that are close); WS: which side.
+const WX=new Float32Array(N),WS=new Int8Array(N);
+if(TD.flare){const f0=CK.map((k,i)=>nearBank(i)||nearE(i)?0:-Math.sign(k)*clamp((Math.abs(k)-.25)/.5,0,1)),R=20,D=TD.flareJoin||0;
+ // spread each corner's flare D samples both ways, so two corners close together become one big bend
+ const f=f0.map((_,i)=>{let b=0;for(let k=-D;k<=D;k++){const v=f0[(i+k+N)%N];if(Math.abs(v)>Math.abs(b))b=v}return b});
+ for(let i=0;i<N;i++){let a=0;for(let k=-R;k<=R;k++)a+=f[(i+k+N)%N]*(1-Math.abs(k)/(R+1));a/=(R+1);WX[i]=Math.min(1,Math.abs(a)*1.25)*TD.flare;WS[i]=Math.sign(a)}}
+const wx=(i,sd)=>WS[i]==sd?WX[i]:0;
 
 /* ---------- scenery layout (same for both settings) ---------- */
 const deco=[];
-for(let i=0;i<N;i+=4){const k=wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]);if(Math.abs(k)<.5)continue;const sg=-Math.sign(k),o=sg*(HW+KERB+36),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;
+for(let i=0;i<N;i+=4){const k=wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]);if(Math.abs(k)<.5)continue;const sg=-Math.sign(k),o=sg*(HW+KERB+36+wx(i,sg)),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;
  if(clearOf(x,y,HW+KERB+30))deco.push({t:'bale',x,y,a:ANG[i]});
- if(i%16==0)for(let f=0;f<6;f++){const j=(i+Math.floor(rnd()*8))%N,oo=sg*(HW+KERB+40+rnd()*40),fx=S[j][0]+NV[j][0]*oo+(rnd()-.5)*24,fy=S[j][1]+NV[j][1]*oo+(rnd()-.5)*24;
+ if(i%16==0)for(let f=0;f<6;f++){const j=(i+Math.floor(rnd()*8))%N,oo=sg*(HW+KERB+40+rnd()*40+wx(j,sg)),fx=S[j][0]+NV[j][0]*oo+(rnd()-.5)*24,fy=S[j][1]+NV[j][1]*oo+(rnd()-.5)*24;
   if(clearOf(fx,fy,HW+KERB+34))deco.push({t:'fan',x:fx,y:fy,v:Math.floor(rnd()*6),ph:rnd()*TAU,sp:2+rnd()*3})}}
 // tyre stacks in short runs along both edges, so the ground next to the road isn't empty sand
-for(let i=0;i<N;i+=3){if(rnd()<.35)continue;for(const sg of [-1,1]){if(rnd()<.3||RW[i]==sg)continue;const o=sg*(HW+KERB+26),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;
+for(let i=0;i<N;i+=3){if(rnd()<.35)continue;for(const sg of [-1,1]){if(rnd()<.3||RW[i]==sg)continue;const o=sg*(HW+KERB+26+wx(i,sg)),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;
  if(clearOf(x,y,HW+KERB+20)&&!deco.some(d=>(d.t=='bale'||d.t=='sign')&&Math.hypot(d.x-x,d.y-y)<30))deco.push({t:'tyre',x,y,a:ANG[i]})}}
 ['FIZZ','GRIT','SKID','ZOOM','GRUB','FAST'].forEach((txt,n)=>{for(let tries=0;tries<40;tries++){const i=Math.floor(((n+rnd()*.6)/6)*N)%N;if(Math.abs(wrapA(ANG[(i+8)%N]-ANG[(i-8+N)%N]))>.35)continue;
- const sg=rnd()<.5?-1:1,o=sg*(HW+KERB+50),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;if(clearOf(x,y,HW+KERB+42)){deco.push({t:'sign',x,y,txt});break}}});
+ const sg=rnd()<.5?-1:1,o=sg*(HW+KERB+50+wx(i,sg)),x=S[i][0]+NV[i][0]*o,y=S[i][1]+NV[i][1]*o;if(clearOf(x,y,HW+KERB+42)){deco.push({t:'sign',x,y,txt});break}}});
 for(let t=0;t<3000*MS*MS&&deco.filter(d=>d.t=='tree').length<Math.round(230*MS*MS*Math.min(2,W*H/4.75e6));t++){const x=30+rnd()*(W-60),y=30+rnd()*(H-60);if(clearOf(x,y,HW+KERB+TD.trees))deco.push({t:'tree',x,y,v:rnd()<.72?0:1})}
 
 /* ---------- sprites and ground per setting ---------- */
@@ -230,7 +238,8 @@ function paint(){
  let RK=SPAN+RAMP;while(RK>SPAN&&E[(XI+RK-1)%N]<=20)RK--;if(!HASBR)RK=0;
  const R0=(XI+RK)%N,RN=N-2*RK,idx=n=>(R0+n)%N;
  const band=(r,col,dn=0)=>{const ex=dn*SY,ey=dn*CY;g.beginPath();
-  for(let n=0;n<=RN;n++){const p=S[idx(n)],x=p[0]+ex,y=p[1]+ey;g.moveTo(x+r,y);g.arc(x,y,r,0,TAU)}
+  for(let n=0;n<=RN;n++){const i=idx(n),p=S[i],x=p[0]+ex,y=p[1]+ey;g.moveTo(x+r,y);g.arc(x,y,r,0,TAU);
+   if(WX[i]>.5){const fx=x+NV[i][0]*WX[i]*WS[i],fy=y+NV[i][1]*WX[i]*WS[i];g.moveTo(fx+r,fy);g.arc(fx,fy,r,0,TAU)}}
   g.fillStyle=col;g.fill()};
  // square off both ends (the circles would leave round caps): clip away a box just past each end
  g.save();if(HASBR){g.beginPath();g.rect(-1e4,-1e4,3e4,3e4);
@@ -342,10 +351,10 @@ const BP=[];{const P3=(i,l,z)=>[S[i][0]+NV[i][0]*l,S[i][1]+NV[i][1]*l,z],Lb=[-HW
    if(span){add([P3(i,o,E[i]),P3(j,o,E[j]),P3(j,o,E[j]+9),P3(i,o,E[i]+9)],'rail',i,out);add([P3(i,o,E[i]-12),P3(j,o,E[j]-12),P3(j,o,E[j]),P3(i,o,E[i])],'fascia',i,out)}
    else if(E[i]>.5||E[j]>.5)add([P3(i,o,E[i]),P3(j,o,E[j]),P3(j,o,0),P3(i,o,0)],'bank',i,out)}}
  // raised kerb walls: red-and-white blocks three samples long, with end caps
- for(let i=0;i<N;i++){const sd=RW[i],j=(i+1)%N;if(!sd||RW[j]!=sd)continue;const out=[NV[i][0]*sd,NV[i][1]*sd,0],a=RW0*sd,b=RW1*sd;
-  add([P3(i,a,0),P3(j,a,0),P3(j,a,RWH),P3(i,a,RWH)],'kwall',i,out.map(x=>-x));add([P3(i,a,RWH),P3(j,a,RWH),P3(j,b,RWH),P3(i,b,RWH)],'kwall',i,[0,0,1]);add([P3(i,b,0),P3(j,b,0),P3(j,b,RWH),P3(i,b,RWH)],'kwall',i,out);
+ for(let i=0;i<N;i++){const sd=RW[i],j=(i+1)%N;if(!sd||RW[j]!=sd)continue;const out=[NV[i][0]*sd,NV[i][1]*sd,0],a=(RW0+wx(i,sd))*sd,b=(RW1+wx(i,sd))*sd,a2=(RW0+wx(j,sd))*sd,b2=(RW1+wx(j,sd))*sd;
+  add([P3(i,a,0),P3(j,a2,0),P3(j,a2,RWH),P3(i,a,RWH)],'kwall',i,out.map(x=>-x));add([P3(i,a,RWH),P3(j,a2,RWH),P3(j,b2,RWH),P3(i,b,RWH)],'kwall',i,[0,0,1]);add([P3(i,b,0),P3(j,b2,0),P3(j,b2,RWH),P3(i,b,RWH)],'kwall',i,out);
   const t=TV(i);if(RW[(i-1+N)%N]!=sd)add([P3(i,a,0),P3(i,b,0),P3(i,b,RWH),P3(i,a,RWH)],'kwall',i,[-t[0],-t[1],0]);
-  if(RW[(j+1)%N]!=sd)add([P3(j,a,0),P3(j,b,0),P3(j,b,RWH),P3(j,a,RWH)],'kwall',i,[t[0],t[1],0])}}
+  if(RW[(j+1)%N]!=sd)add([P3(j,a2,0),P3(j,b2,0),P3(j,b2,RWH),P3(j,a2,RWH)],'kwall',i,[t[0],t[1],0])}}
 function drawPiece(q,ox,oy){const v=q.b,shade=(h,m=1)=>`rgb(${hex(h).map(x=>Math.min(255,x*v*m|0))})`;
  sc.fillStyle=q.type=='deck'?shade('#a0703e',q.i&1?.88:1):q.type=='kerb'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='ramp'?shade(TS.t[1]):q.type=='rail'?shade((q.i>>1)&1?'#f2eee6':'#d8321e'):q.type=='fascia'?shade('#5b3a1e'):q.type=='kwall'?shade(Math.floor(q.i/3)&1?'#f4f2ee':TS.kc,Math.max(1,1.08/v)):shade(TS.wall,(q.i>>2)&1?.95:1);
  sc.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y)-ox,py=sy(x,y,z)-oy;n?sc.lineTo(px,py):sc.moveTo(px,py)});sc.closePath();sc.fill();sc.strokeStyle=sc.fillStyle;sc.lineWidth=.7;sc.stroke();
@@ -354,7 +363,7 @@ let dpat=null;
 
 /* ---------- cars and race state ---------- */
 const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={grip:3.2,max:250,drag:1.3},WALL=HW+KERB+18;
-const surfAt=c=>{const l=Math.abs((c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1]);return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
+const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
 let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0},parts=[],ready=false,clock=0;
 try{best=parseFloat(localStorage.getItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK))||null}catch(e){}
@@ -451,7 +460,7 @@ function phys(c,dt){
  if(c.z==0&&c.gs){const pull=900*c.gs/Math.sqrt(1+c.gs*c.gs)*Math.max(0,1-sp(c)/260);c.vx-=NV[c.idx][0]*pull*dt;c.vy-=NV[c.idx][1]*pull*dt}
  c.x+=c.vx*dt;c.y+=c.vy*dt;
  const d=track(c);let lim=Math.min(Math.sign(d)==OS[c.idx]?WALL-(WALL-HW-KERB+2)*clamp(BK[c.idx]*2,0,1):WALL,WALL-(WALL-HW-KERB+6)*clamp(E[c.idx]/8,0,1));
- if(RW[c.idx]&&Math.sign(d)==RW[c.idx])lim=Math.min(lim,RW0-10);
+ lim+=wx(c.idx,Math.sign(d));if(RW[c.idx]&&Math.sign(d)==RW[c.idx])lim=Math.min(lim,RW0-10+wx(c.idx,RW[c.idx]));
  if(Math.abs(d)>lim){const s=Math.sign(d),nx=NV[c.idx][0]*s,ny=NV[c.idx][1]*s,pen=Math.abs(d)-lim;c.x-=nx*pen;c.y-=ny*pen;
   const vn=c.vx*nx+c.vy*ny;if(vn>0){c.vx-=1.25*vn*nx;c.vy-=1.25*vn*ny;c.vx*=.99;c.vy*=.99;
    const tx=-ny,ty=nx,al=c.vx*tx+c.vy*ty>=0?1:-1,df=wrapA(Math.atan2(ty*al,tx*al)-c.a);if(Math.abs(df)<2.3)c.a=wrapA(c.a+clamp(df*.35,-.2,.2));
