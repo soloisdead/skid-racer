@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 38</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 39</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -151,7 +151,7 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
   const M=330,toMap=([u,v])=>[(u+v)/Math.SQRT2,(v-u)/Math.SQRT2],raw=P.map(toMap),mx=Math.min(...raw.map(p=>p[0]))-M,my=Math.min(...raw.map(p=>p[1]))-M,
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
   return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,
-   plateau:{up:[mp([-660*Math.cos(al),-660*Math.sin(al)]),mp([-800*Math.cos(al),-800*Math.sin(al)])],crest:mp([-520*Math.cos(al),520*Math.sin(al)]),foot:mp([-330*Math.cos(al),330*Math.sin(al)]),h:30,lip:12,lipL:42,g:560},
+   plateau:{up:[mp([-260*Math.cos(al),-260*Math.sin(al)]),mp([-420*Math.cos(al),-420*Math.sin(al)])],top:8,topL:42,topG:950,crest:mp([-520*Math.cos(al),520*Math.sin(al)]),foot:mp([-330*Math.cos(al),330*Math.sin(al)]),h:30,lip:12,lipL:42,g:560},
    banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,trees:70,flare:110,flareJoin:30}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
 const TD=CIRCUITS[TK];
@@ -203,12 +203,14 @@ const KICK=!!TD.kicker&&J>=0,KH=40,KL=7;if(KICK)for(let k=0;k<=KL;k++)E[(J-KL+k+
 const KLIP=KICK?(E[J]-E[(J-1+N)%N])/14:0; // slope of the ramp's last plank: the take-off angle
 // Plateau (Crossroads): the left loop is higher ground. The road climbs onto it (u0 to u1), runs level (h) round the
 // loop end, rises over a short lip and then drops away steeply down to the foot, so a fast car flies off the crest.
+// The climb steepens all the way up and overshoots the level by top units, then settles over topL: a crest at the top
+// that makes a fast car go light and hop onto the plateau.
 // PL: plateau height per sample. The infield inside the loop is raised too (IP, its outline), with a cliff edge across it.
 const PT=TD.plateau?(()=>{const p=TD.plateau,f=q=>nearestFull(q[0]*MS,q[1]*MS),u0=f(p.up[0]),u1=f(p.up[1]),c=f(p.crest),ft=f(p.foot);
- return {u0:u0*14,u1:u1*14,l0:c*14-p.lipL,c:c*14,f:ft*14,h:p.h,lip:p.lip,g:p.g,i0:u0,iA:u1,iB:Math.floor((c*14-p.lipL)/14),iC:c,i1:ft}})():null;
-const plS=s=>{if(!PT||s<=PT.u0||s>=PT.f)return 0;if(s<PT.u1){const t=(s-PT.u0)/(PT.u1-PT.u0);return PT.h*t*t*(3-2*t)}if(s<PT.l0)return PT.h;
+ return {u0:u0*14,u1:u1*14,t:p.top,tL:p.topL,tG:p.topG,l0:c*14-p.lipL,c:c*14,f:ft*14,h:p.h,lip:p.lip,g:p.g,i0:u0,iA:u1,iB:Math.floor((c*14-p.lipL)/14),iC:c,i1:ft}})():null;
+const plS=s=>{if(!PT||s<=PT.u0||s>=PT.f)return 0;if(s<PT.u1){const t=(s-PT.u0)/(PT.u1-PT.u0);return (PT.h+PT.t)*t*t}if(s<PT.u1+PT.tL){const t=(s-PT.u1)/PT.tL;return PT.h+PT.t*(1-t)*(1-t)}if(s<PT.l0)return PT.h;
  if(s<PT.c)return PT.h+PT.lip*(s-PT.l0)/(PT.c-PT.l0);const t=1-(s-PT.c)/(PT.f-PT.c);return (PT.h+PT.lip)*t*t};
-const PL=Array.from({length:N},(_,i)=>plS(i*14)),pSl=i=>(PL[(i+1)%N]-PL[(i-1+N)%N])/28,onCr=i=>!!PT&&i>=PT.iB-2&&i<=PT.iC+4;
+const PL=Array.from({length:N},(_,i)=>plS(i*14)),pSl=i=>(PL[(i+1)%N]-PL[(i-1+N)%N])/28,onCr=i=>!!PT&&i>=PT.iB-2&&i<=PT.iC+4,onTop=i=>!!PT&&i>=PT.iA-3&&i<=PT.iA+4;
 const PTOP=HW+KERB+50,PSL=40,SIN=new Int8Array(N);let IP=[];
 if(PT){let cx=0,cy=0,n=0;for(let i=PT.iA;i<=PT.iB;i++){cx+=S[i][0];cy+=S[i][1];n++}cx/=n;cy/=n;
  for(let i=PT.i0;i<=PT.i1;i++)SIN[i]=Math.sign((cx-S[i][0])*NV[i][0]+(cy-S[i][1])*NV[i][1])||1;
@@ -300,7 +302,7 @@ function paint(){
   for(let t=0;t<Q.length-(BK[i]||BK[j]?1:2);t++)qs.push({v:[pt(i,Q[t]),pt(j,Q[t]),pt(j,Q[t+1]),pt(i,Q[t+1])],k:t==Q.length-2?'kerb':'track',i,band:t&1});
   const T1=pt(i,HW+KERB),T2=pt(j,HW+KERB),F1=pt(i,HW+KERB+34),F2=pt(j,HW+KERB+34);if(!up&&(T1[2]>.4||T2[2]>.4))qs.push({v:[T1,T2,[F2[0],F2[1],0],[F1[0],F1[1],0]],k:'wall',i,out:[NV[i][0]*OS[i],NV[i][1]*OS[i],0]});
   // on the plateau both sides get an edge (white line, painted kerb or the bank's rim wall), a strip of raised ground and an earth slope down
-  if(up)for(const sd of [-1,1]){const P=(k,o,z)=>{const w=o>HW?wx(k,sd):0,l=sd*(o+w);return [S[k][0]+NV[k][0]*l,S[k][1]+NV[k][1]*l,z]},ze=(k,o)=>PL[k]+hAt(k,sd*(o+wx(k,sd))),out=[NV[i][0]*sd,NV[i][1]*sd,0];
+  if(up)for(const sd of [-1,1]){const P=(k,o,z)=>{const w=o>=HW?wx(k,sd):0,l=sd*(o+w);return [S[k][0]+NV[k][0]*l,S[k][1]+NV[k][1]*l,z]},ze=(k,o)=>PL[k]+hAt(k,sd*(o+wx(k,sd))),out=[NV[i][0]*sd,NV[i][1]*sd,0];
    const inf=PT&&sd==SIN[i]&&i>=PT.iA&&i<PT.iB,kb=(BK[i]||BK[j])&&sd==OS[i];let o1;
    if(kb){const o0=HW+KERB;qs.push({v:[P(i,o0,ze(i,o0)),P(j,o0,ze(j,o0)),P(j,o0+34,PL[j]),P(i,o0+34,PL[i])],k:'wall',i,out});o1=o0+34}
    else{const ik=IK[i]==sd&&IK[j]==sd;o1=HW+(ik?12:5);qs.push({v:[P(i,HW,ze(i,HW)),P(j,HW,ze(j,HW)),P(j,o1,ze(j,o1)),P(i,o1,ze(i,o1))],k:ik?'kerb':'edge',i})}
@@ -544,8 +546,8 @@ function phys(c,dt){
    if((KICK||LIFT)&&hit>180){c.loose=Math.max(c.loose,.5);clods(c,10);if(c===player){thud(clamp(hit/400,.4,1));if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}}}}
  // Lift-off: if the ground under the car drops away (its upward speed falls) faster than gravity could pull the car
  // down with it, the car leaves the ground carrying the upward speed it had: the plateau's crest throws it.
- // Only on the plateau's crest: elsewhere bank edges and sliding sideways on a slope would make false hops.
- else if(LIFT&&dt>0&&onCr(c.idx)){const gv=(c.gz-c.gzp)/dt;if(c.gvp>20&&(c.gvp-gv)/dt>1150&&sp(c)>120){c.ha=c.gz+.1;c.z=.1;c.vz=c.gvp;c.g=PT.g}c.gvp=gv}else c.gvp=0
+ // Only on the plateau's two crests (top of the climb, lip of the drop): elsewhere bank edges and sliding sideways on a slope would make false hops.
+ else if(LIFT&&dt>0&&(onCr(c.idx)||onTop(c.idx))){const gv=(c.gz-c.gzp)/dt;if(c.gvp>20&&(c.gvp-gv)/dt>1150&&sp(c)>120){c.ha=c.gz+.1;c.z=.1;c.vz=c.gvp;c.g=onTop(c.idx)?PT.tG:PT.g}c.gvp=gv}else c.gvp=0
  c.gzp=c.gz;
  if((KICK||LIFT)&&c.z>0){const p=clamp(c.vz/Math.max(150,sp(c)),-.45,.45);c.gx=Math.cos(c.a)*p;c.gy=Math.sin(c.a)*p}}
 // car-to-car hits: cars are pushed apart with a lively rebound, spun by where they were hit along their length,
