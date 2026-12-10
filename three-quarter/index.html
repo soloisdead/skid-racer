@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 39</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 40</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -145,13 +145,13 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
   const go=L=>{const n=Math.max(1,Math.round(L/140));for(let k=1;k<=n;k++)P.push([u+Math.cos(h)*L*k/n,v+Math.sin(h)*L*k/n]);u+=Math.cos(h)*L;v+=Math.sin(h)*L};
   const turn=(deg,r)=>{const a=deg*Math.PI/180,sg=Math.sign(a),cu=u-sg*r*Math.sin(h),cv=v+sg*r*Math.cos(h),n=Math.ceil(Math.abs(deg)/10);C.push([cu,cv]);
    for(let k=1;k<=n;k++){const t=h+a*k/n;P.push([cu+sg*r*Math.sin(t),cv-sg*r*Math.cos(t)])}h+=a;[u,v]=P.at(-1)};
-  const loop=(L,r,sg)=>{const E=2*(L*Math.sin(al)-r*Math.cos(al));go(L);turn(sg*(90+38),r);go(E);turn(sg*(90+38),r);go(L);BS.push({a:C.at(-2),b:C.at(-1),r:r+100,f:100,h:26})};
+  const loop=(L,r,sg)=>{const E=2*(L*Math.sin(al)-r*Math.cos(al));go(L);turn(sg*(90+38),r);go(E);const m=P.length-1;turn(sg*(90+38),r);go(L);BS.push({a:C.at(-2),b:C.at(-1),r:r+100,f:100,h:26});return m}; // m: end of the end straight
   loop(1000,250,1);                                                               // right loop: long legs, two fast corners
-  loop(840,190,-1);                                                               // left loop: tighter corners
+  const mL=loop(840,190,-1);                                                      // left loop: tighter corners
   const M=330,toMap=([u,v])=>[(u+v)/Math.SQRT2,(v-u)/Math.SQRT2],raw=P.map(toMap),mx=Math.min(...raw.map(p=>p[0]))-M,my=Math.min(...raw.map(p=>p[1]))-M,
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
   return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,
-   plateau:{up:[mp([-260*Math.cos(al),-260*Math.sin(al)]),mp([-420*Math.cos(al),-420*Math.sin(al)])],top:8,topL:42,topG:950,crest:mp([-520*Math.cos(al),520*Math.sin(al)]),foot:mp([-330*Math.cos(al),330*Math.sin(al)]),h:30,lip:12,lipL:42,g:560},
+   plateau:{up:[mp([-260*Math.cos(al),-260*Math.sin(al)]),mp([-420*Math.cos(al),-420*Math.sin(al)])],top:8,topL:42,topG:950,crest:mp(P[mL]),foot:mp(P[mL+5]),h:30,lip:12,lipL:42,g:900},
    banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,trees:70,flare:110,flareJoin:30}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
 const TD=CIRCUITS[TK];
