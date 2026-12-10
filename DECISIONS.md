@@ -1,7 +1,7 @@
 # Skid Racer: prototype decisions
 
 What the prototypes have settled, what is still open, and a first cut at the MVP scope.
-Last updated 9 December 2026 (3/4 view, build 15).
+Last updated 10 December 2026 (3/4 view, build 34).
 
 **Prototype** means answering risky questions cheaply; the code may be thrown away.
 **MVP** means the smallest real game we would let other people play.
