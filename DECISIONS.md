@@ -97,7 +97,11 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 
 **10 December 2026, the owner (builds 36 and 37, Crossroads):**
 - Dirt whoops (build 36): can't steer or slide on them, they don't slow you down, and they add nothing fun, including right before the climb onto the raised loop. Removed in build 38.
-- Build 39 answers the "climb isn't special" note: a crest at the top of the climb that makes the car hop onto the plateau. Not playtested yet.
+- Build 39 answers the "climb isn't special" note: a crest at the top of the climb that makes the car hop onto the plateau.
+
+**10 December 2026, the owner (build 39, Crossroads):**
+- The hop at the top of the climb feels good and the landing is easy.
+- The last jump maybe doesn't add as much fun: the jumps need variation of some kind.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open
