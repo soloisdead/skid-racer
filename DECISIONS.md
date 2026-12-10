@@ -15,7 +15,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | Race length | 3 laps. | Confirmed in the first playtest. |
 | Main prototype | Carry on with the 3/4 view (`three-quarter/`). The top-down prototype (`index.html`) stays as a reference and gets no more work. | The 3/4 view is closer to the look we want. |
 | Road width and scenery | Road half-width 110 on the Normal circuit (was 92). Tyre stacks along the edges, spectators and trees close to the road. | Confirmed in the build 24 playtest on a Mac and on iPhone. |
-| Zoom | Auto: about 1.5× when slow, easing to 1.1× at top speed. Fixed 1× and 1.3× stay in the Zoom button for now. | Confirmed in the build 24 playtest on a Mac: it "adds a little extra". Phone playtest also positive. |
+| Zoom | Auto: about 1.5× when slow, easing to 1.1× at top speed. Fixed 1× and 1.3× stay in the Zoom button for now. Exact values under Current numbers. | Confirmed in the build 24 playtest on a Mac: it "adds a little extra". Phone playtest also positive. |
 | Race rhythm | Keep the Normal circuit's pace: a corner every second or two, laps about 23 s. Don't fill the screen by making the circuit bigger. | Build 23's larger circuits looked better but felt slow and boring. |
 | Camera | Fixed isometric-style view: the map turned 45° so the track runs diagonally, seen from 22° above the ground (was 35°; build 22). The camera follows the player and looks slightly ahead. | Tried a straight-on view tilted 50°: it felt too top-down. The corner-on view is closer to classic isometric racers. The owner test-drove 35°, 30°, 26.6° and 22° in build 21: 22° looks closest to Skidmarks. |
 | Art direction | Low-resolution pixel art scaled up with hard edges, dithered ground, real-time 3D box models for cars, flat sprites for people and trees. All original art: no copied brands, signs or tracks. | Gives the retro look and stays cheap to make. |
@@ -37,12 +37,18 @@ Nothing at the moment.
 
 ## Current numbers (tuned by feel, not yet tested with other players)
 
-- Track: 92 half-width plus 12 kerb; samples every 14 units; 3 laps.
+- Track: 110 half-width plus 12 kerb (92 until build 23); tyre stacks 26 outside the kerb; samples every 14 units; 3 laps.
 - Dirt: top speed 410, grip 4.2. Kerb: 370, 3.8. Runoff: 250, 3.2. Frost multiplies grip by 0.86.
 - Steering builds up with speed (full from 120) and eases off slightly near top speed; Drift gives up to 1.45× steering, cuts sideways grip by up to 72% and keeps 85% power; looseness fades at 1.1 per second. A sliding car grips up to 30% less until it straightens.
 - Bumps: rebound 0.8, cars 34 apart at contact, spin from where they are hit, sparks, thud and buzz on hard hits.
 - Bank: rim up to 62 high; extra grip on the slope; below about 260 speed cars slide downhill.
 - Bridge: 70 high; ramps of 16 samples.
+- Camera: 22° above the ground, map turned 45°. Auto zoom (owner likes it, 10 Dec 2026):
+  - Target zoom from the player's speed: 1.5× at speed 90 or less, falling in a straight line to 1.1× at speed 350 and above (top speed on dirt is 410).
+  - Eased towards the target: zooming out follows at a rate of 2.2 per second, zooming in at 1 per second, so it backs off quickly when you speed up and comes in gently.
+  - The low-resolution scene is drawn for the widest view (1.1×) and a part of it around the car is shown, so zooming costs nothing. Low-res width: 300 px on narrow screens, otherwise screen width ÷ 2.3 clamped to 380–520 px, then divided by 1.1.
+  - The camera looks ahead of the car by 0.3 s plus 0.15 s for each step of zoom above 1× (about 0.38 s at 1.5×).
+  - Fixed zooms 1× and 1.3× are still offered on the Zoom button.
 - Computer cars: about 22.4 to 23.3 seconds a lap, with mild catch-up for cars that fall behind.
 
 ## Playtest notes
