@@ -59,6 +59,7 @@ Decide after playing both: which one makes you want another race?
 **9 December 2026, the owner, on iPhone (build 18, landscape, Point controls):**
 - Point controls are fun: "I want to keep playing again and again."
 - Pressing Drift flashed a big grey box on screen: Safari's tap highlight on the half-screen Drift area. Turned off in build 19.
+- The aim control sometimes stuck where the thumb first touched, near the left edge, and stayed there after lifting and touching again. Cause: a lost finger-lift left it thinking the old touch was still down, so it ignored new ones. Fixed in build 20.
 
 ## Still open
 
