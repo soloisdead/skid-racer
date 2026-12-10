@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 35</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 36</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -150,7 +150,7 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
   loop(840,190,-1);                                                               // left loop: tighter corners
   const M=330,toMap=([u,v])=>[(u+v)/Math.SQRT2,(v-u)/Math.SQRT2],raw=P.map(toMap),mx=Math.min(...raw.map(p=>p[0]))-M,my=Math.min(...raw.map(p=>p[1]))-M,
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
-  return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,
+  return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,whoops:{from:mp([-250*Math.cos(al),-250*Math.sin(al)]),to:mp([-650*Math.cos(al),-650*Math.sin(al)]),h:10,l:80},
    banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,trees:70,flare:110,flareJoin:30}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
 const TD=CIRCUITS[TK];
@@ -200,6 +200,13 @@ if(HASBR)for(let k=-(SPAN+RAMP);k<=SPAN+RAMP;k++){const a=Math.abs(k),t=a<=SPAN?
 // so cars climb it and are thrown into the air off its lip.
 const KICK=!!TD.kicker&&J>=0,KH=40,KL=7;if(KICK)for(let k=0;k<=KL;k++)E[(J-KL+k+N)%N]=KH*k/KL; // a flat, straight ramp
 const KLIP=KICK?(E[J]-E[(J-1+N)%N])/14:0; // slope of the ramp's last plank: the take-off angle
+// Whoops (Crossroads): a row of rolling dirt bumps across the full width of one straight. The height is a smooth
+// function of the distance along the track (s), so the ground's rise and fall is smooth enough to throw a fast car
+// off each crest (see lift-off in phys). Across the road the bumps ease down to nothing over the last 28 units.
+const WH=TD.whoops?(()=>{const w=TD.whoops,a=nearestFull(w.from[0]*MS,w.from[1]*MS),b=nearestFull(w.to[0]*MS,w.to[1]*MS),n=Math.max(1,Math.round((b-a)*14/w.l));return {s0:a*14,s1:b*14,L:(b-a)*14/n,h:w.h,i0:a,i1:b}})():null;
+const buS=s=>!WH||s<WH.s0||s>WH.s1?0:WH.h*(.5-.5*Math.cos(TAU*(s-WH.s0)/WH.L));
+const buAt=(i,l,s)=>{const v=buS(s);if(!v)return 0;const e=HW+wx(i,Math.sign(l)||1),u=clamp((e-Math.abs(l))/28,0,1);return v*u*u*(3-2*u)};
+const onWh=i=>!!WH&&i>=WH.i0&&i<=WH.i1,LIFT=!!TD.whoops;
 const TV=i=>[NV[i][1],-NV[i][0]],eSlope=i=>(E[(i+1)%N]-E[(i-1+N)%N])/28;
 const eAt=c=>{const i=c.idx,t=TV(i),al=(c.x-S[i][0])*t[0]+(c.y-S[i][1])*t[1],j=(i+(al>=0?1:-1)+N)%N;return E[i]+(E[j]-E[i])*Math.min(1,Math.abs(al)/14)};
 const clearOf=(x,y,m)=>{const k=nearestFull(x,y),d=Math.hypot(S[k][0]-x,S[k][1]-y)-wx(k,Math.sign((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1]));if(E[k]>.5&&d<HW+KERB+95)return false;if(BK[k]>.05&&((x-S[k][0])*NV[k][0]+(y-S[k][1])*NV[k][1])*OS[k]>0&&d<HW+KERB+120)return false;return d>m};
@@ -274,9 +281,9 @@ function paint(){
  g.setTransform(1,0,0,1,0,0);
  // the banked horseshoe: shaded 3D quads (surface slices, raised outer kerb, rim wall), painted back to front
  const mask=mk(GW,GH),MG=mask.getContext('2d'),tb=hex(TS.t[1]),qs=[],Q=[-HW,-HW*.75,-HW*.5,-HW*.25,0,HW*.25,HW*.5,HW*.75,HW,HW+KERB];
- const pt=(i,q)=>{const w=wx(i,OS[i]),l=(q<=0?q:q<=HW?q*(1+w/HW):q+w)*OS[i];return [S[i][0]+NV[i][0]*l,S[i][1]+NV[i][1]*l,hAt(i,l)]};
- for(let i=0;i<N;i++){const j=(i+1)%N;if(!BK[i]&&!BK[j])continue;
-  for(let t=0;t<Q.length-1;t++)qs.push({v:[pt(i,Q[t]),pt(j,Q[t]),pt(j,Q[t+1]),pt(i,Q[t+1])],k:t==Q.length-2?'kerb':'track',i,band:t&1});
+ const pt=(i,q)=>{const w=wx(i,OS[i]),l=(q<=0?q:q<=HW?q*(1+w/HW):q+w)*OS[i];return [S[i][0]+NV[i][0]*l,S[i][1]+NV[i][1]*l,hAt(i,l)+buAt(i,l,i*14)]};
+ for(let i=0;i<N;i++){const j=(i+1)%N;if(!BK[i]&&!BK[j]&&!onWh(i)&&!onWh(j))continue;
+  for(let t=0;t<Q.length-(BK[i]||BK[j]?1:2);t++)qs.push({v:[pt(i,Q[t]),pt(j,Q[t]),pt(j,Q[t+1]),pt(i,Q[t+1])],k:t==Q.length-2?'kerb':'track',i,band:t&1});
   const T1=pt(i,HW+KERB),T2=pt(j,HW+KERB),F1=pt(i,HW+KERB+34),F2=pt(j,HW+KERB+34);if(T1[2]>.4||T2[2]>.4)qs.push({v:[T1,T2,[F2[0],F2[1],0],[F1[0],F1[1],0]],k:'wall',i,out:[NV[i][0]*OS[i],NV[i][1]*OS[i],0]})}
  qs.forEach(q=>{const [A,B,C,D]=q.v,e=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],f=[D[0]-B[0],D[1]-B[1],D[2]-B[2]];let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);
   if(q.k=='wall'?dot(n,q.out)<0:n[2]<0)n=n.map(x=>-x);q.n=n;q.d=dot([0,1,2].map(i=>(A[i]+B[i]+C[i]+D[i])/4),DV)});
@@ -398,7 +405,7 @@ let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0},par
 try{best=parseFloat(localStorage.getItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK))||null}catch(e){}
 function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=(i%2?32:-32)*WK;
  return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
- gz:0,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
+ gz:0,gzp:0,gvp:0,ha:0,g:1150,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
  player=cars[0];cam.x=player.x;cam.y=player.y;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
 const sceneBtn=document.getElementById('scene'),sceneLabel=()=>sceneBtn.innerHTML='<i class="pre">Scene: </i>'+TS.name;
@@ -456,7 +463,7 @@ function sound(){if(!ac||!player)return;const t=ac.currentTime,s=sp(player),on=!
 const sp=c=>Math.hypot(c.vx,c.vy);
 function track(c){let bi=c.idx,bd=1e18;for(let j=-12;j<=24;j++){const i=(c.idx+j+N)%N,d=(S[i][0]-c.x)**2+(S[i][1]-c.y)**2;if(d<bd){bd=d;bi=i}}
  if(bd>200*200)bi=nearestFull(c.x,c.y);let dl=bi-c.idx;if(dl<-N/2)dl+=N;if(dl>N/2)dl-=N;
- if(c.z==0&&c.idx<J&&bi>=J&&dl>0&&dl<10){const vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);if(vf>140){if(KICK){c.vz=vf*KLIP;c.z=c.gz+.1;c.gz=0}else c.vz=vf*.55,c.z=.1}}
+ if(c.z==0&&c.idx<J&&bi>=J&&dl>0&&dl<10){const vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);if(vf>140){c.ha=Math.max(c.gz,KICK?E[J]:0)+.1;c.z=.1;if(KICK){c.vz=vf*KLIP;c.g=480}else{c.vz=vf*.55;c.g=1150}}}
  c.idx=bi;c.dist+=dl;return (c.x-S[bi][0])*NV[bi][0]+(c.y-S[bi][1])*NV[bi][1]}
 function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
  const ln=c.lane+OS[t]*BK[t]*42*WK,tx=S[t][0]+NV[t][0]*ln,ty=S[t][1]+NV[t][1]*ln,diff=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);
@@ -469,9 +476,7 @@ function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
  if(c.rev>0){c.rev-=dt;c.thr=0;c.brk=1;c.hb=0;c.steer=-c.steer}}
 function phys(c,dt){
  const fx=Math.cos(c.a),fy=Math.sin(c.a),rx=-fy,ry=fx;let vf=c.vx*fx+c.vy*fy,vr=c.vx*rx+c.vy*ry;
- if(c.z>0){c.vz-=(KICK?480:1150)*dt;c.z+=c.vz*dt;if(c.z<=0){const hit=-c.vz;c.z=0;c.vz=0;clods(c,14);
-  // a hard landing (no bounce) shakes the car loose, throws dirt and, for the player, thuds
-  if(KICK&&hit>180){c.loose=Math.max(c.loose,.5);clods(c,10);if(c===player){thud(clamp(hit/400,.4,1));if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}}}}
+ if(c.z>0){c.vz-=c.g*dt;c.ha+=c.vz*dt}
  else{const sf=surfAt(c);
   // Drift (handbrake) keeps the power on unless braking, so a single thumb can go Gas -> Drift without the car dying
   const gas=c.thr?c.thr:c.hb&&!c.brk?.85:0;
@@ -500,8 +505,17 @@ function phys(c,dt){
   const vn=c.vx*nx+c.vy*ny;if(vn>0){c.vx-=1.25*vn*nx;c.vy-=1.25*vn*ny;c.vx*=.99;c.vy*=.99;
    const tx=-ny,ty=nx,al=c.vx*tx+c.vy*ty>=0?1:-1,df=wrapA(Math.atan2(ty*al,tx*al)-c.a);if(Math.abs(df)<2.3)c.a=wrapA(c.a+clamp(df*.35,-.2,.2));
    if(vn>110)clods(c,8,'#f2eee6')}}
- const l=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1];const es=eSlope(c.idx),tv=TV(c.idx);c.gz=KICK&&c.z>0?0:hAt(c.idx,l)+eAt(c);c.gs=gAt(c.idx,l);c.gx=c.gs*NV[c.idx][0]+es*tv[0];c.gy=c.gs*NV[c.idx][1]+es*tv[1];
- if(KICK&&c.z>0){const p=clamp(c.vz/Math.max(150,sp(c)),-.45,.45);c.gx=Math.cos(c.a)*p;c.gy=Math.sin(c.a)*p}}
+ const l=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1];const es=eSlope(c.idx),tv=TV(c.idx);{const t=TV(c.idx),al=(c.x-S[c.idx][0])*t[0]+(c.y-S[c.idx][1])*t[1];c.gz=hAt(c.idx,l)+eAt(c)+buAt(c.idx,l,c.idx*14+al)}c.gs=gAt(c.idx,l);c.gx=c.gs*NV[c.idx][0]+es*tv[0];c.gy=c.gs*NV[c.idx][1]+es*tv[1];
+ // In the air the car keeps its own height (ha); it lands when the ground under it comes up to meet it.
+ if(c.z>0){c.z=c.ha-c.gz;if(c.z<=0){const hit=-c.vz;c.z=0;c.vz=0;clods(c,14);
+   // a hard landing (no bounce) shakes the car loose, throws dirt and, for the player, thuds
+   if((KICK||LIFT)&&hit>180){c.loose=Math.max(c.loose,.5);clods(c,10);if(c===player){thud(clamp(hit/400,.4,1));if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}}}}
+ // Lift-off: if the ground under the car drops away (its upward speed falls) faster than gravity could pull the car
+ // down with it, the car leaves the ground carrying the upward speed it had: crests of the whoops throw it.
+ // Only on the whoops: elsewhere bank edges and sliding sideways on a slope would make false hops.
+ else if(LIFT&&dt>0&&onWh(c.idx)){const gv=(c.gz-c.gzp)/dt;if(c.gvp>20&&(c.gvp-gv)/dt>1150&&sp(c)>120){c.ha=c.gz+.1;c.z=.1;c.vz=c.gvp;c.g=1150}c.gvp=gv}else c.gvp=0
+ c.gzp=c.gz;
+ if((KICK||LIFT)&&c.z>0){const p=clamp(c.vz/Math.max(150,sp(c)),-.45,.45);c.gx=Math.cos(c.a)*p;c.gy=Math.sin(c.a)*p}}
 // car-to-car hits: cars are pushed apart with a lively rebound, spun by where they were hit along their length,
 // and loosened so they slide off. Hard hits throw sparks and, for the player, thud and buzz.
 const BR=17,CS=1.15; // CS: cars are drawn 15% bigger than their collision size
