@@ -1,7 +1,7 @@
 # Skid Racer: prototype decisions
 
 What the prototypes have settled, what is still open, and a first cut at the MVP scope.
-Last updated 10 December 2026 (3/4 view, build 50).
+Last updated 10 December 2026 (3/4 view, build 51).
 
 **Prototype** means answering risky questions cheaply; the code may be thrown away.
 **MVP** means the smallest real game we would let other people play.
@@ -40,7 +40,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | --- | --- | --- | --- |
 | **Figure 8** (builds 1 to 26) | Spread out, with a crossover bridge, a banked horseshoe and a jump. Most of the screen is sand around one piece of road. | about 22.7 s | The reference: liked the flow in build 24. |
 | **Paperclip** (build 26) | Four legs stacked down the screen, joined by hairpins (one banked), so two or three pieces of track are on screen at once. | about 22.6 s | Not commented on yet. |
-| **Crossroads** (builds 28 to 50) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends, a kicker ramp and a raised left loop you drive up onto and down off. | about 20.8 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. Whoops tried and dropped; the drop-off jump off the raised loop is good. |
+| **Crossroads** (builds 28 to 51) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends, a kicker ramp and a raised left loop you drive up onto and down off. | about 20.8 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. Whoops tried and dropped; the drop-off jump off the raised loop is good. |
 
 Decide which circuit style fills the screen best and how many circuits (and which) go into the MVP.
 
@@ -123,7 +123,8 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 **11 December 2026, the owner (build 49, Crossroads):**
 - The steep banking on the plateau doesn't make it more interesting. The downhill banked corner is too much and drops too quickly, and the visuals aren't great.
 - Cars on a tilted road are drawn wrong: the car's lines aren't square to the road (the car stays upright instead of leaning with the bank).
-- Owner's choices: banking back to gentle (26); the descent longer and gentler; the car drawing fixed on every track. Build 50: plateau banking 26; descent from the start of the second corner to halfway along the leg back to the crossing (840 units, was 420); cars drawn leaning with the road (rotated to the road's normal instead of sheared). Not playtested yet.
+- Owner's choices: banking back to gentle (26); the descent longer and gentler; the car drawing fixed on every track. Build 50: plateau banking 26; descent from the start of the second corner to halfway along the leg back to the crossing (840 units, was 420); cars drawn leaning with the road (rotated to the road's normal instead of sheared).
+- Build 50 played (Tarmac scene, iPhone): the cars look right now. A cactus appeared to stand on the road at the outer edge of the plateau loop end. Cause: it stood on low ground behind the raised road, and scenery is drawn over the background. Build 51 leaves out any scenery that would show over raised road (only that one on Crossroads; none on Figure 8 or Paperclip). Not playtested yet.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open

@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 50</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 51</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -328,6 +328,11 @@ function paint(){
   const col=`rgb(${rgb})`;g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.8;g.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y),py=sy(x,y,z);n?g.lineTo(px,py):g.moveTo(px,py)});g.closePath();g.fill();g.stroke();
   MG.fillStyle=q.k=='track'?'#fff':q.k=='mesa'?'#0f0':'#000';MG.strokeStyle=MG.fillStyle;MG.lineWidth=.8;MG.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y),py=sy(x,y,z);n?MG.lineTo(px,py):MG.moveTo(px,py)});MG.closePath();MG.fill();MG.stroke()});
  const md=MG.getImageData(0,0,GW,GH).data;
+ // Scenery standing on low ground behind raised road (the plateau, banks) would be painted over that road, since the
+ // background is drawn first: anything whose foot lands on a raised road pixel from the camera's view is removed.
+ for(let n=deco.length-1;n>=0;n--){const o=deco[n],px=Math.round(sx(o.x,o.y));let hit=false;
+  for(const dy of [0,-3,-6]){const py=Math.round(sy(o.x,o.y,o.z||0))+dy;if(px<0||py<0||px>=GW||py>=GH)continue;const k=(py*GW+px)*4;if(md[k]>128&&md[k+1]>128)hit=true}
+  if(hit)deco.splice(n,1)}
  // Ground and road: big flat triangles, each lit a little differently (a crumpled low-poly sheet), drawn in four
  // shades with an ordered dither between them, so every surface has the fine checker stipple of old 16-bit games.
  const im=g.getImageData(0,0,GW,GH),d=im.data,gp=TS.gp.map(hex),tp=TS.tp.map(hex),gk=hex(TS.g[1]),tk=hex(TS.t[1]),kg=gk[0]<<16|gk[1]<<8|gk[2],kt=tk[0]<<16|tk[1]<<8|tk[2];

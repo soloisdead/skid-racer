@@ -33,6 +33,7 @@ These are the top-down prototype's keys; on touch screens, on-screen buttons app
 - **Track:** a closed Catmull-Rom spline, resampled every 14 px. Surface, walls, lap progress and race position all come from the nearest centreline sample.
 - **AI:** follows the centreline with a per-car lane offset. It limits its speed from upcoming curvature and braking distance, and slows or speeds up slightly depending on the gap to the player.
 - **Cars on slopes (3/4 view):** since build 50 each car is drawn leaning with the ground under it: its up direction is the road's normal and its heading follows the road, so its edges stay square to a banked or sloping road (before, the car was sheared, so its upright edges stayed vertical).
+- **Scenery behind raised road (3/4 view):** the ground and road are drawn first as one background and scenery on top, so a tree on low ground behind raised road (the plateau, banks) would look as if it stood on the road. Since build 51 any scenery whose foot lands on a raised road pixel from the camera's view is left out (one tree beside the Crossroads plateau).
 
 ## The three-quarter view (prototype 2)
 
