@@ -13,6 +13,8 @@ Open either file in a browser. There's no build step and nothing to install.
 
 What the prototypes have settled, what is still open and the proposed MVP scope are in [DECISIONS.md](DECISIONS.md).
 
+Reference screenshots of Skidmarks (the game this is modelled on) are in [reference/](reference/).
+
 ## Controls
 
 | Action | Keys |
