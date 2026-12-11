@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 47</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 48</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -152,7 +152,7 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
   return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,
    plateau:{up:[mp([-220*Math.cos(al),-220*Math.sin(al)]),mp([-480*Math.cos(al),-480*Math.sin(al)])],down:[mp(P[mL]),mp(P[mL+13])],h:60},
-   banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,xing:true,trees:70,flare:110,flareJoin:30}})()};
+   banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,xing:true,camZ:true,trees:70,flare:110,flareJoin:30}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
 const TD=CIRCUITS[TK];
 const W=Math.round(TD.W*MS),H=Math.round(TD.H*MS),HW=TW,KERB=12,CR=13,LAPS=3,SC=.7,TH=22*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
@@ -438,12 +438,12 @@ let dpat=null;
 const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={grip:3.2,max:250,drag:1.3},WALL=HW+KERB+18;
 const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
-let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0},parts=[],ready=false,clock=0;
+let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0,z:0},parts=[],ready=false,clock=0;
 try{best=parseFloat(localStorage.getItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK))||null}catch(e){}
 function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=(i%2?32:-32)*WK;
  return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,ri:k,off:false,wwN:0,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
  gz:0,gzp:0,gvp:0,ha:0,g:1150,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
- player=cars[0];cam.x=player.x;cam.y=player.y;parts=[];G.drawImage(gbase,0,0)}
+ player=cars[0];cam.x=player.x;cam.y=player.y;cam.z=0;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
 const sceneBtn=document.getElementById('scene'),sceneLabel=()=>sceneBtn.innerHTML='<i class="pre">Scene: </i>'+TS.name;
 function setTheme(t){theme=t;TS=THEMES[t];try{localStorage.setItem('skidracer34.theme',t)}catch(e){}
@@ -610,7 +610,10 @@ function update(dt){clock+=dt;
   if(state=='race'&&player.fin!=null&&(cars.every(c=>c.fin!=null)||raceT-doneT>7))state='done'}
  parts=parts.filter(p=>(p.l+=dt)<p.m&&p.z>=p.g);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vz-=500*dt;p.z+=p.vz*dt});
  const zt=ZM=='auto'?ZA[0]-(ZA[0]-ZA[1])*clamp((sp(player)-90)/260,0,1):ZM;zc+=(zt-zc)*Math.min(1,dt*(zt<zc?2.2:1));
- const ahead=state=='menu'?0:.3+.15*(zc-1);cam.x+=(player.x+player.vx*ahead-cam.x)*Math.min(1,dt*4);cam.y+=(player.y+player.vy*ahead-cam.y)*Math.min(1,dt*4)}
+ const ahead=state=='menu'?0:.3+.15*(zc-1);cam.x+=(player.x+player.vx*ahead-cam.x)*Math.min(1,dt*4);cam.y+=(player.y+player.vy*ahead-cam.y)*Math.min(1,dt*4);
+  // camZ (Crossroads): the camera also follows the height of the ground under the car (not its jumps), so the car stays
+  // centred on raised ground like the plateau
+  if(TD.camZ)cam.z+=(player.gz-cam.z)*Math.min(1,dt*4)}
 
 /* ---------- drawing ---------- */
 let dpr=1,cw=800,ch=500,LW=480,LH=300,PX=2;
@@ -635,7 +638,7 @@ function panel(lines){const w=Math.min(cw-30,470),lh=cw<520?20:24,h=lines.length
 function draw(){
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
  if(!ready){ctx.fillStyle='#1a1410';ctx.fillRect(0,0,cv.width,cv.height);return}
- let ox=Math.round(clamp(sx(cam.x,cam.y)-LW/2,0,GW-LW)),oy=Math.round(clamp(sy(cam.x,cam.y,0)-LH/2-8,-20,GH-LH));
+ let ox=Math.round(clamp(sx(cam.x,cam.y)-LW/2,0,GW-LW)),oy=Math.round(clamp(sy(cam.x,cam.y,cam.z)-LH/2-8,-20,GH-LH));
  sc.fillStyle=TS.g[1];sc.fillRect(0,0,LW,LH);sc.drawImage(ground,-ox,-oy);
  // car shadows
  sc.fillStyle=dpat=dpat||sc.createPattern(dith,'repeat');
@@ -657,7 +660,7 @@ function draw(){
   else if(o.t=='sign'){const s=SPR.sign[o.txt];sc.drawImage(s,px-22,py-23)}}
  parts.forEach(p=>{const l=1-p.l/p.m;sc.fillStyle=p.col;sc.globalAlpha=Math.min(1,l*2);sc.fillRect(Math.round(sx(p.x,p.y)-ox),Math.round(sy(p.x,p.y,p.z)-oy),2,2)});sc.globalAlpha=1;
  // zoom: show the part of the low-res scene around the camera; zk>1 crops in
- const zk=Math.max(1,zc/ZB()),qw=LW/zk,qh=LH/zk,qx=Math.round(clamp(sx(cam.x,cam.y)-ox-qw/2,0,LW-qw)),qy=Math.round(clamp(sy(cam.x,cam.y,0)-oy-8-qh/2,0,LH-qh));
+ const zk=Math.max(1,zc/ZB()),qw=LW/zk,qh=LH/zk,qx=Math.round(clamp(sx(cam.x,cam.y)-ox-qw/2,0,LW-qw)),qy=Math.round(clamp(sy(cam.x,cam.y,cam.z)-oy-8-qh/2,0,LH-qh));
  ctx.drawImage(scr,qx,qy,qw,qh,0,0,cv.width,cv.height);ox+=qx;oy+=qy;const PXe=PX*zk;
  // HUD in full resolution
  ctx.setTransform(dpr,0,0,dpr,0,0);

@@ -1,7 +1,7 @@
 # Skid Racer: prototype decisions
 
 What the prototypes have settled, what is still open, and a first cut at the MVP scope.
-Last updated 10 December 2026 (3/4 view, build 47).
+Last updated 10 December 2026 (3/4 view, build 48).
 
 **Prototype** means answering risky questions cheaply; the code may be thrown away.
 **MVP** means the smallest real game we would let other people play.
@@ -40,7 +40,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | --- | --- | --- | --- |
 | **Figure 8** (builds 1 to 26) | Spread out, with a crossover bridge, a banked horseshoe and a jump. Most of the screen is sand around one piece of road. | about 22.7 s | The reference: liked the flow in build 24. |
 | **Paperclip** (build 26) | Four legs stacked down the screen, joined by hairpins (one banked), so two or three pieces of track are on screen at once. | about 22.6 s | Not commented on yet. |
-| **Crossroads** (builds 28 to 47) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends, a kicker ramp and a raised left loop you drive up onto and down off. | about 20.8 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. Whoops tried and dropped; the drop-off jump off the raised loop is good. |
+| **Crossroads** (builds 28 to 48) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends, a kicker ramp and a raised left loop you drive up onto and down off. | about 20.8 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. Whoops tried and dropped; the drop-off jump off the raised loop is good. |
 
 Decide which circuit style fills the screen best and how many circuits (and which) go into the MVP.
 
@@ -116,7 +116,8 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 - Loose dirt (build 43) doesn't do much: hardly noticed. Owner's call: remove it (build 45).
 - Driving at the kicker the wrong way, you could drive up it and fly just like the right way. It should stop you like a wall. Build 45: the lip is a wall from behind. Played: it stops you when driving at it backwards.
 - The left loop's plateau doesn't read as a plateau: the climb and the drop look like bumps. The owner prefers a drive up and a drive down rather than jumping on and off: the kicker is already the jump, and the plateau should feel different. Build 46: smooth climb on the out leg, level on top, smooth descent through the second corner, no lift-off anywhere on the plateau. Not playtested yet. (Offered, not built: steep rocky cliff walls and shadows so the plateau reads as high ground.)
-- Owner asked for the plateau to be raised more: build 47 doubles it to 60 units, with the climb lengthened to 220 to 480 out so it stays a drive up. Not playtested yet.
+- Owner asked for the plateau to be raised more: build 47 doubles it to 60 units, with the climb lengthened to 220 to 480 out so it stays a drive up.
+- On higher ground the camera isn't centred on the car any more, so what you can see of the track changes (Figure 8's bridge does the same). Cause: the camera followed the car's map position but not its height. Build 48 (Crossroads only, as asked): the camera follows the ground height under the car, smoothed; on the plateau the car was about 50 px above the camera's aim, now within about 8 px like on flat ground. Figure 8 not changed yet. Not playtested yet.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open
