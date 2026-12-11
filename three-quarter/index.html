@@ -90,7 +90,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 56</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 57</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -476,7 +476,7 @@ const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={g
 // Handling (build 54): 'toy' (default) drives like a Matchbox car: top speed almost at once, the same grip on road and kerbs
 // in every scene, quick steering from low speed, and the rear steps out by itself in hard turns. 'refined' is builds 16 to 53.
 let HDL='toy';try{if(localStorage.getItem('skidracer34.handling')==='refined')HDL='refined'}catch(e){}
-const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1,wallE:.6,wallTurn:.6},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
+const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
 const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));
  if(isToy())return l<=HW+KERB?TOY.road:TOY.run;return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
@@ -607,15 +607,11 @@ function phys(c,dt){
  lim+=wx(c.idx,Math.sign(d));if(RW[c.idx]&&Math.sign(d)==RW[c.idx])lim=Math.min(lim,RW0-10+wx(c.idx,RW[c.idx]));
  if(Math.abs(d)>lim){const s=Math.sign(d),nx=NV[c.idx][0]*s,ny=NV[c.idx][1]*s,pen=Math.abs(d)-lim;c.x-=nx*pen;c.y-=ny*pen;
   const vn=c.vx*nx+c.vy*ny;if(vn>0){
-   // Toy (build 56): walls and kerb walls are bouncy. The car springs off (0.6 of its speed into the wall comes back out),
-   // keeps its speed along the wall, swings its nose most of the way to where it is now going and slides off loose,
-   // so it keeps going instead of scrubbing to a stop. Hard hits thud and buzz.
-   if(isToy()){c.vx-=(1+TOY.wallE)*vn*nx;c.vy-=(1+TOY.wallE)*vn*ny;const df=wrapA(Math.atan2(c.vy,c.vx)-c.a);
-    if(Math.abs(df)<2.3)c.a=wrapA(c.a+clamp(df*TOY.wallTurn,-.7,.7));c.loose=Math.max(c.loose,clamp(vn/300,.2,.6));
-    if(vn>110){clods(c,10,'#f2eee6');if(c===player&&clock-c.bt>.2){c.bt=clock;thud(clamp(vn/350,.3,.9));if(navigator.vibrate)try{navigator.vibrate(35)}catch(e){}}}}
-   else{c.vx-=1.25*vn*nx;c.vy-=1.25*vn*ny;c.vx*=.99;c.vy*=.99;
+   // Walls are the same in both handlings. Build 56 tried bouncy walls for Toy (springing off, nose swung along the wall):
+   // the owner didn't like it, it felt like a pinball speeding up along the wall. Build 57 put this back.
+   c.vx-=1.25*vn*nx;c.vy-=1.25*vn*ny;c.vx*=.99;c.vy*=.99;
    const tx=-ny,ty=nx,al=c.vx*tx+c.vy*ty>=0?1:-1,df=wrapA(Math.atan2(ty*al,tx*al)-c.a);if(Math.abs(df)<2.3)c.a=wrapA(c.a+clamp(df*.35,-.2,.2));
-   if(vn>110)clods(c,8,'#f2eee6')}}}
+   if(vn>110)clods(c,8,'#f2eee6')}}
  const l=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1];const es=eSlope(c.idx)+pSl(c.idx),tv=TV(c.idx);{const t=TV(c.idx),al=(c.x-S[c.idx][0])*t[0]+(c.y-S[c.idx][1])*t[1];c.gz=hAt(c.idx,l)+eAt(c)+plS(c.idx*14+al)}c.gs=gAt(c.idx,l);c.gx=c.gs*NV[c.idx][0]+es*tv[0];c.gy=c.gs*NV[c.idx][1]+es*tv[1];
  // In the air the car keeps its own height (ha); it lands when the ground under it comes up to meet it.
  if(c.z>0){c.z=c.ha-c.gz;if(c.z<=0){const hit=-c.vz;c.z=0;c.vz=0;clods(c,14);
