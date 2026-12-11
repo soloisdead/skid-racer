@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 49</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 50</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -147,11 +147,11 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
    for(let k=1;k<=n;k++){const t=h+a*k/n;P.push([cu+sg*r*Math.sin(t),cv-sg*r*Math.cos(t)])}h+=a;[u,v]=P.at(-1)};
   const loop=(L,r,sg,bh)=>{const E=2*(L*Math.sin(al)-r*Math.cos(al));go(L);turn(sg*(90+38),r);go(E);const m=P.length-1;turn(sg*(90+38),r);go(L);BS.push({a:C.at(-2),b:C.at(-1),r:r+100,f:100,h:bh});return {m}}; // m: end of the end straight
   loop(1000,250,1,26);                                                                  // right loop: long legs, two fast corners
-  const mL=loop(840,190,-1,55).m;                                                // left loop: tighter corners, steep banking on the plateau
+  const mL=loop(840,190,-1,26).m;                                                // left loop: tighter corners
   const M=330,toMap=([u,v])=>[(u+v)/Math.SQRT2,(v-u)/Math.SQRT2],raw=P.map(toMap),mx=Math.min(...raw.map(p=>p[0]))-M,my=Math.min(...raw.map(p=>p[1]))-M,
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
   return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,
-   plateau:{up:[mp([-220*Math.cos(al),-220*Math.sin(al)]),mp([-480*Math.cos(al),-480*Math.sin(al)])],down:[mp(P[mL]),mp(P[mL+13])],h:60},
+   plateau:{up:[mp([-220*Math.cos(al),-220*Math.sin(al)]),mp([-480*Math.cos(al),-480*Math.sin(al)])],down:[mp(P[mL]),mp([-420*Math.cos(al),420*Math.sin(al)])],h:60},
    banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,xing:true,camZ:true,trees:70,flare:110,flareJoin:30}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
 const TD=CIRCUITS[TK];
@@ -202,8 +202,8 @@ if(HASBR)for(let k=-(SPAN+RAMP);k<=SPAN+RAMP;k++){const a=Math.abs(k),t=a<=SPAN?
 const KICK=!!TD.kicker&&J>=0,KH=40,KL=7;if(KICK)for(let k=0;k<=KL;k++)E[(J-KL+k+N)%N]=KH*k/KL; // a flat, straight ramp
 const KLIP=KICK?(E[J]-E[(J-1+N)%N])/14:0; // slope of the ramp's last plank: the take-off angle
 // Plateau (Crossroads): the left loop end is higher ground. The road drives up onto it on the out leg (u0 to u1), runs
-// level (h) round the first corner and the end straight, then drives down through the second corner (d0 to d1), so you
-// turn while going downhill. Both slopes ease in and out (smoothstep) and are gentle, so cars stay on the ground.
+// level (h) round the first corner and the end straight, then drives down from the start of the second corner to halfway
+// along the leg back to the crossing (d0 to d1), a long gentle roll down. Both slopes ease in and out (smoothstep) and are gentle, so cars stay on the ground.
 // PL: plateau height per sample. The infield inside the loop is raised too (IP, its outline), with a cliff edge across it.
 const PT=TD.plateau?(()=>{const p=TD.plateau,f=q=>nearestFull(q[0]*MS,q[1]*MS),u0=f(p.up[0]),u1=f(p.up[1]),d0=f(p.down[0]),d1=f(p.down[1]);
  return {u0:u0*14,u1:u1*14,d0:d0*14,d1:d1*14,h:p.h,i0:u0,iA:u1,iB:d0,i1:d1}})():null;
@@ -393,8 +393,12 @@ MODELS.flat().concat(BALE,TYRES).forEach(p=>p.rgb=hex(p.col));
 const GLASS=hex('#2b3e52'),CAGE=hex('#262626');
 function drawModel(m,X,Y,Z,a,ox,oy,gx=0,gy=0,s=1){
  const ca=Math.cos(a),sa=Math.sin(a),ctr=[X,Y,Z+8],parts=[];
+ // the car leans with the ground (gradient gx,gy): U is the road's normal, F the heading along the road, R = U x F,
+ // so its edges stay square to a banked or sloping road instead of being sheared
+ const nl=Math.hypot(gx,gy,1),U=[-gx/nl,-gy/nl,1/nl];let F=[ca,sa,ca*gx+sa*gy];const fl=Math.hypot(...F);F=F.map(v=>v/fl);
+ const R=[U[1]*F[2]-U[2]*F[1],U[2]*F[0]-U[0]*F[2],U[0]*F[1]-U[1]*F[0]];
  for(const p of m){const yc=p.y||0,zf=p.zf??p.z1,tx0=p.tx0??p.x0,tx1=p.tx1??p.x1,tw=p.tw??p.w;
-  const V=[[p.x0,yc-p.w,p.z0],[p.x1,yc-p.w,p.z0],[p.x1,yc+p.w,p.z0],[p.x0,yc+p.w,p.z0],[tx0,yc-tw,p.z1],[tx1,yc-tw,zf],[tx1,yc+tw,zf],[tx0,yc+tw,p.z1]].map(([x,y,z])=>{x*=s;y*=s;z*=s;const dx=x*ca-y*sa,dy=x*sa+y*ca;return [X+dx,Y+dy,Z+z+dx*gx+dy*gy]});
+  const V=[[p.x0,yc-p.w,p.z0],[p.x1,yc-p.w,p.z0],[p.x1,yc+p.w,p.z0],[p.x0,yc+p.w,p.z0],[tx0,yc-tw,p.z1],[tx1,yc-tw,zf],[tx1,yc+tw,zf],[tx0,yc+tw,p.z1]].map(([x,y,z])=>{x*=s;y*=s;z*=s;return [X+x*F[0]+y*R[0]+z*U[0],Y+x*F[1]+y*R[1]+z*U[1],Z+x*F[2]+y*R[2]+z*U[2]]});
   const c=[0,1,2].map(i=>V.reduce((s,v)=>s+v[i],0)/8);
   parts.push({p,V,c,o:p.wheel?(dot(c,DV)<dot(ctr,DV)?-1:5):p.glass?2:p.z0>=10?3:1})}
  parts.sort((a,b)=>a.o-b.o);
