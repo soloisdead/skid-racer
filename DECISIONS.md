@@ -108,6 +108,7 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 - The drop edge is hard to see: on the very first lap it isn't recognisable, only after it has happened once. Build 41 paints the lip and the top of the drop as a red-and-white chequered band across the road (wide, unlike the thin black-and-white start line).
 - Build 41: now you can see something is painted there, but the chequered band looks out of place. Owner chose a shaded edge instead (build 42): the lip catches the light and the drop below it is in shadow, no paint.
 - Build 42: you can see a track feature is coming, but on a first approach from that angle it's hard to guess what it is. Owner's call: leave it as it is (players learn it after one pass). Not tried: a wooden lip like the kicker, the cliff face shown beside the road, a JUMP sign.
+- The first loop (the big right loop where the race starts) is empty: it has no features of its own, only the second loop does. (Its banked ends are there, and the kicker is on its last straight just before the crossing, but neither reads as a feature of that loop.)
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open
