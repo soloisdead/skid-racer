@@ -109,7 +109,11 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 - Build 41: now you can see something is painted there, but the chequered band looks out of place. Owner chose a shaded edge instead (build 42): the lip catches the light and the drop below it is in shadow, no paint.
 - Build 42: you can see a track feature is coming, but on a first approach from that angle it's hard to guess what it is. Owner's call: leave it as it is (players learn it after one pass). Not tried: a wooden lip like the kicker, the cliff face shown beside the road, a JUMP sign.
 - The first loop (the big right loop where the race starts) is empty: it has no features of its own, only the second loop does. (Its banked ends are there, and the kicker is on its last straight just before the crossing, but neither reads as a feature of that loop.) Owner chose loose dirt on the wide corners (build 43): the outer half of the right loop's banked end, so the high line on the banking slides more. Not playtested yet.
-- At the crossing you could only drive straight on in the race direction, not turn: no free movement, and the owner doesn't like it. Cause: a code shortcut (each car only looked at its own stretch of the lap, so the other road's walls applied). Build 44: free driving at the crossing, laps count only along the route (progress pauses off it), a WRONG WAY sign, and the road arrows used before corners painted on both roads at the crossing to show the race direction. Not playtested yet.
+- At the crossing you could only drive straight on in the race direction, not turn: no free movement, and the owner doesn't like it. Cause: a code shortcut (each car only looked at its own stretch of the lap, so the other road's walls applied). Build 44: free driving at the crossing, laps count only along the route (progress pauses off it), a WRONG WAY sign, and the road arrows used before corners painted on both roads at the crossing to show the race direction.
+
+**11 December 2026, the owner (builds 43 and 44, Crossroads):**
+- Free driving works: you can drive anywhere on the track now. WRONG WAY shows when driving against the race direction and goes away on turning back. Laps count correctly as far as seen.
+- Loose dirt (build 43) doesn't do much: hardly noticed. Undecided whether to make it stronger or remove it.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open
