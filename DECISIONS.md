@@ -106,7 +106,8 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 **11 December 2026, the owner (build 40, Crossroads):**
 - Landing the drop-off into the corner is fun. You can set the car up before the lip by angling it; braking isn't needed at all.
 - The drop edge is hard to see: on the very first lap it isn't recognisable, only after it has happened once. Build 41 paints the lip and the top of the drop as a red-and-white chequered band across the road (wide, unlike the thin black-and-white start line).
-- Build 41: now you can see something is painted there, but the chequered band looks out of place. Owner chose a shaded edge instead (build 42): the lip catches the light and the drop below it is in shadow, no paint. Not playtested yet.
+- Build 41: now you can see something is painted there, but the chequered band looks out of place. Owner chose a shaded edge instead (build 42): the lip catches the light and the drop below it is in shadow, no paint.
+- Build 42: you can see a track feature is coming, but on a first approach from that angle it's hard to guess what it is.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open
