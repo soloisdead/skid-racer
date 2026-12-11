@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 46</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 47</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -151,7 +151,7 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
   const M=330,toMap=([u,v])=>[(u+v)/Math.SQRT2,(v-u)/Math.SQRT2],raw=P.map(toMap),mx=Math.min(...raw.map(p=>p[0]))-M,my=Math.min(...raw.map(p=>p[1]))-M,
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
   return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,
-   plateau:{up:[mp([-260*Math.cos(al),-260*Math.sin(al)]),mp([-460*Math.cos(al),-460*Math.sin(al)])],down:[mp(P[mL]),mp(P[mL+13])],h:30},
+   plateau:{up:[mp([-220*Math.cos(al),-220*Math.sin(al)]),mp([-480*Math.cos(al),-480*Math.sin(al)])],down:[mp(P[mL]),mp(P[mL+13])],h:60},
    banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,xing:true,trees:70,flare:110,flareJoin:30}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
 const TD=CIRCUITS[TK];

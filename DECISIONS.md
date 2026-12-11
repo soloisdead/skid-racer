@@ -1,7 +1,7 @@
 # Skid Racer: prototype decisions
 
 What the prototypes have settled, what is still open, and a first cut at the MVP scope.
-Last updated 10 December 2026 (3/4 view, build 46).
+Last updated 10 December 2026 (3/4 view, build 47).
 
 **Prototype** means answering risky questions cheaply; the code may be thrown away.
 **MVP** means the smallest real game we would let other people play.
@@ -40,7 +40,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | --- | --- | --- | --- |
 | **Figure 8** (builds 1 to 26) | Spread out, with a crossover bridge, a banked horseshoe and a jump. Most of the screen is sand around one piece of road. | about 22.7 s | The reference: liked the flow in build 24. |
 | **Paperclip** (build 26) | Four legs stacked down the screen, joined by hairpins (one banked), so two or three pieces of track are on screen at once. | about 22.6 s | Not commented on yet. |
-| **Crossroads** (builds 28 to 46) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends, a kicker ramp and a raised left loop you drive up onto and down off. | about 20.8 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. Whoops tried and dropped; the drop-off jump off the raised loop is good. |
+| **Crossroads** (builds 28 to 47) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends, a kicker ramp and a raised left loop you drive up onto and down off. | about 20.8 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. Whoops tried and dropped; the drop-off jump off the raised loop is good. |
 
 Decide which circuit style fills the screen best and how many circuits (and which) go into the MVP.
 
@@ -64,7 +64,7 @@ Decide which circuit style fills the screen best and how many circuits (and whic
   - The camera looks ahead of the car by 0.3 s plus 0.15 s for each step of zoom above 1× (about 0.38 s at 1.5×).
   - Fixed zooms 1× and 1.3× are still offered on the Zoom button.
 - Paperclip: legs run left to right on screen (the long, clear direction), 340, 360 and 400 apart centre to centre, joined by hairpins of radius 170 (A, banked), 180 (B) and 200 (C). No curve is tighter than radius 150 and no two legs come closer than 295, so there is a gap of at least 50 between the kerbs. Tall trees are kept out of the gaps between legs so they don't hide the leg behind. Lap about 7,800 units, like Figure 8.
-- Crossroads: two straight legs crossing at 76° (map units); right loop legs 1000 with corners of radius 250, left loop legs 840 with radius 190, each with a short end straight. Lap about 7,200 units. Corner flare up to 110 on the outside, joined across each end straight (30 samples) and eased over 20. Loop ends banked to 26. Kicker 520 from the crossing on the straight back into it: a flat straight slope, 40 high over 7 samples (98 units; build 35, it was curved); cars leave along the slope with gravity 480 (normally 1150): about 0.8 s in the air, peak about 58, landing about 280 on. No bounce on landing. Plateau (builds 37 and 46): the left loop end 30 up; drive up 260 to 460 out on the out leg, level round the first corner and the end straight, drive down through the second corner (about 420 units); both slopes smoothstep, no lift-off (build 46; builds 37 to 45 had a hop and a drop-off jump). Infield raised with a cliff across the island.
+- Crossroads: two straight legs crossing at 76° (map units); right loop legs 1000 with corners of radius 250, left loop legs 840 with radius 190, each with a short end straight. Lap about 7,200 units. Corner flare up to 110 on the outside, joined across each end straight (30 samples) and eased over 20. Loop ends banked to 26. Kicker 520 from the crossing on the straight back into it: a flat straight slope, 40 high over 7 samples (98 units; build 35, it was curved); cars leave along the slope with gravity 480 (normally 1150): about 0.8 s in the air, peak about 58, landing about 280 on. No bounce on landing. Plateau (builds 37, 46 and 47): the left loop end 60 up (30 until build 46); drive up 220 to 480 out on the out leg, level round the first corner and the end straight, drive down through the second corner (about 420 units); both slopes smoothstep, no lift-off (build 46; builds 37 to 45 had a hop and a drop-off jump). Infield raised with a cliff across the island.
 - Computer cars: about 22.4 to 23.3 seconds a lap on Figure 8 and Paperclip, about 20.6 to 21.6 on Crossroads, with mild catch-up for cars that fall behind.
 
 ## Playtest notes
@@ -116,6 +116,7 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 - Loose dirt (build 43) doesn't do much: hardly noticed. Owner's call: remove it (build 45).
 - Driving at the kicker the wrong way, you could drive up it and fly just like the right way. It should stop you like a wall. Build 45: the lip is a wall from behind. Played: it stops you when driving at it backwards.
 - The left loop's plateau doesn't read as a plateau: the climb and the drop look like bumps. The owner prefers a drive up and a drive down rather than jumping on and off: the kicker is already the jump, and the plateau should feel different. Build 46: smooth climb on the out leg, level on top, smooth descent through the second corner, no lift-off anywhere on the plateau. Not playtested yet. (Offered, not built: steep rocky cliff walls and shadows so the plateau reads as high ground.)
+- Owner asked for the plateau to be raised more: build 47 doubles it to 60 units, with the climb lengthened to 220 to 480 out so it stays a drive up. Not playtested yet.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open
