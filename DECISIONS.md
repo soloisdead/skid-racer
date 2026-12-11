@@ -1,7 +1,7 @@
 # Skid Racer: prototype decisions
 
 What the prototypes have settled, what is still open, and a first cut at the MVP scope.
-Last updated 11 December 2026 (3/4 view, build 54).
+Last updated 11 December 2026 (3/4 view, build 55).
 
 **Prototype** means answering risky questions cheaply; the code may be thrown away.
 **MVP** means the smallest real game we would let other people play.
@@ -144,6 +144,9 @@ Plan for Toy, one build each, playtesting in between (proposed 11 Dec, order can
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 **11 December 2026, build 54 (not played yet):** the Handling switch, Toy by default. Toy's first step is speed, steering and grip; walls, bumps, Drift and boost are still as in Refined. A bot driving like a Point player (aim at the road ahead, no Drift, no braking) is level with or quicker than the computer cars in Toy on all three circuits, and so is a keyboard bot. To check on the phone: does Toy feel snappier and more like Skidmarks, or too twitchy? Is the speed right?
+
+**11 December 2026, the owner (build 54, Crossroads, Toy):**
+- Bug: after jumping off the wooden ramp and landing on one side of the crossing, then driving on along the race route, WRONG WAY showed although the car was going the right way. Cause: Toy throws the car further, so it can land at the crossing. Landing slightly off-line, it was nearer the other road, so the game counted it as off the route, and only took it back if it rejoined within 12 samples of where it left. By then it had driven past that point, so WRONG WAY stayed on (up to about 4 s, reproduced at 4 of 7 landing angles). Build 55: on circuits with a crossing, race progress follows the route road itself (the nearest route sample from 12 behind to 40 ahead), whichever road the walls follow, and the car is off the route only once it is clearly off that road. WRONG WAY still shows when driving backwards or turning onto the other road. Not played yet.
 
 ## Still open
 

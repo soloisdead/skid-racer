@@ -90,7 +90,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 54</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 55</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -552,8 +552,14 @@ function track(c){let bi=c.idx,bd=1e18;for(let j=-12;j<=24;j++){const i=(c.idx+j
  c.idx=bi;
  // Race progress follows the route (ri). The player's progress pauses while off it (taken the other road at a crossing)
  // and resumes on getting back onto it near where they left. WRONG WAY shows while off the route or driving backwards.
- if(c===cars[0]){let dr=bi-c.ri;if(dr<-N/2)dr+=N;if(dr>N/2)dr-=N;if(Math.abs(dr)<=12){c.dist+=dr;c.ri=bi;c.off=false}else c.off=true;
-  const t=TV(bi);c.wwN=c.off||c.vx*t[0]+c.vy*t[1]<-40?c.wwN+1:0}else{c.dist+=dl;c.ri=bi}
+ if(c===cars[0]){
+  // With a crossing (build 55) progress tracks the route road itself, not the road the walls follow: the nearest route sample
+  // from 12 behind to 40 ahead of the last one. The car is off the route only once it is clearly off that road, so landing
+  // a jump beside the crossing (where the other road is nearer) and driving on along the route counts.
+  let ri=bi;if(TD.xing){let rd=1e18;for(let j=-12;j<=40;j++){const i=(c.ri+j+N)%N,d=(S[i][0]-c.x)**2+(S[i][1]-c.y)**2;if(d<rd){rd=d;ri=i}}
+   const lw=(c.x-S[ri][0])*NV[ri][0]+(c.y-S[ri][1])*NV[ri][1];if(Math.abs(lw)>WALL+wx(ri,Math.sign(lw))+20)ri=-1}
+  let dr=ri-c.ri;if(dr<-N/2)dr+=N;if(dr>N/2)dr-=N;if(ri>=0&&Math.abs(dr)<=(TD.xing?40:12)){c.dist+=dr;c.ri=ri;c.off=false}else c.off=true;
+  const t=TV(c.off?bi:c.ri);c.wwN=c.off||c.vx*t[0]+c.vy*t[1]<-40?c.wwN+1:0}else{c.dist+=dl;c.ri=bi}
  return (c.x-S[bi][0])*NV[bi][0]+(c.y-S[bi][1])*NV[bi][1]}
 function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
  const ln=c.lane+OS[t]*BK[t]*42*WK,tx=S[t][0]+NV[t][0]*ln,ty=S[t][1]+NV[t][1]*ln,diff=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);
