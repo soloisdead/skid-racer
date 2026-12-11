@@ -4,9 +4,12 @@ Scripts that drive the game in a headless browser, so a change can be checked wi
 They need Node and Playwright with Chromium (`npm i playwright` and `npx playwright install chromium` if they are not installed already).
 
 1. `node prepare.js`: makes `out/test.html`, a copy of `../index.html` that exposes the game's internals as `window.SR`. Run it after every change.
-2. `node laps.js [circuits] [scenes]`: races each circuit with computer drivers and prints lap times and page errors. A change that isn't meant to alter handling should leave lap times the same (build 53: Figure 8 about 22.7 s, Paperclip about 22.6 s, Crossroads about 21.1 s for the leading car).
-3. `node air.js [circuit]`: logs every time the player's car leaves the ground (jumps, crests) with air time and height.
+2. `node laps.js [circuits] [scenes] [handling]`: races each circuit with computer drivers and prints lap times and page errors. Handling is `toy` (default) or `refined`, or both: `toy,refined`. A change that isn't meant to alter handling should leave lap times the same (build 54, leading car: Toy: Figure 8 about 18.7 s, Paperclip about 18.7 s, Crossroads about 16.8 s; Refined, unchanged since build 53: 22.7 s, 22.6 s, 21.1 s).
+3. `node air.js [circuit] [handling]`: logs every time the player's car leaves the ground (jumps, crests) with air time and height.
 4. `node shots.js [circuit] [samples]`: screenshots the car placed at given track samples, to look at a piece of track.
 
+`out/test.html` also exposes `SR.HDL` (the handling, readable and settable), `SR.TOY` (the Toy numbers, to try changes without editing the page), `SR.aim` (set the Point aim direction, in map radians) and `SR.keys` (the set of held keys), so a script can drive the player's car the way a person would.
+
 Output goes in `out/`, which git ignores. Circuit keys: `fig8`, `clip`, `x8` (Crossroads). Scene keys: `canyon`, `meadow`, `frost`, `tarmac`.
+6. `node point.js [handling] [point|keys] [circuits]`: drives the player's car like a person: `point` aims at the road ahead with the Point control (gas automatic, no Drift, no braking), `keys` steers with the arrow keys only. Prints lap times, sudden speed losses (walls, cars), average speed and time spent sliding. Use it for handling changes. Build 54, Toy, Point: about 18.2 s, 18.4 s, 17.3 s a lap (Figure 8, Paperclip, Crossroads), quicker than or level with the computer cars; Refined: 23.4 s, 23.4 s, 22.9 s.
 5. `layout/crossroads.py` (Python with Pillow): the Crossroads layout as a turtle drawing, solved to close and checked for roads too close together; it writes a top view. Change it there first, then copy the pieces into the `x8` circuit in `../index.html`.

@@ -1,7 +1,7 @@
 # Skid Racer: prototype decisions
 
 What the prototypes have settled, what is still open, and a first cut at the MVP scope.
-Last updated 10 December 2026 (3/4 view, build 53).
+Last updated 11 December 2026 (3/4 view, build 54).
 
 **Prototype** means answering risky questions cheaply; the code may be thrown away.
 **MVP** means the smallest real game we would let other people play.
@@ -44,6 +44,15 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 
 Decide which circuit style fills the screen best and how many circuits (and which) go into the MVP.
 
+**Handling** (Handling button between races, build 54; remembered on the device):
+
+| Handling | What it is | Lap (computer, Fig 8 / Paperclip / Crossroads) | Owner's view so far |
+| --- | --- | --- | --- |
+| **Toy** (default, build 54) | Skidmarks' Matchbox-car feel, built up a step at a time. Build 54: top speed almost at once, faster, the same grip everywhere, quick steering, slides by itself in hard turns. | about 18.7 / 18.7 / 16.8 s | Not played yet. |
+| **Refined** (builds 16 to 53) | Grip that differs by surface and scene, drifts you set up with Drift, a boost charged by sliding, lines that reward precision. Kept exactly as it was. | about 22.7 / 22.6 / 21.1 s | Fun, but "a refined driving experience", not Skidmarks (build 53 playtest). |
+
+Plan for Toy, one build each, playtesting in between (proposed 11 Dec, order can change): (54) speed, steering and grip; (55) bouncy walls and kerb walls: bounce off at an angle, losing little speed; (56) bouncy car bumps: a harder knock that pushes cars apart and keeps them going, less spin and looseness; (57) Drift and boost: a quick flick that swings the tail out, no boost meter to charge; (58) tune the computer cars for Toy (bumping each other, catch-up). Then decide which handling stays.
+
 **Look:** the Skidmarks-style look (build 27: faceted, dithered ground and road; thin white edge lines; kerbs only on the inside of corners; raised kerb walls on the outside; arrows before corners; four scenes) has been the only look since build 27, made from the 48 Skidmarks screenshots the owner sent on 10 Dec, with original art only. The owner has kept building on it but hasn't said yet that it is settled. Still unbuilt from the screenshots: a dot-matrix scoreboard, marquee tents and yellow-and-black chevron signs. The old look (build 26) is in git history (commit a2ca442) if a side-by-side is needed.
 
 **Flared corners on the other circuits:** Crossroads only so far. Possible on Figure 8 and Paperclip, but where two legs run close together the flare must be limited.
@@ -65,6 +74,7 @@ Decide which circuit style fills the screen best and how many circuits (and whic
   - Fixed zooms 1× and 1.3× are still offered on the Zoom button.
 - Paperclip: legs run left to right on screen (the long, clear direction), 340, 360 and 400 apart centre to centre, joined by hairpins of radius 170 (A, banked), 180 (B) and 200 (C). No curve is tighter than radius 150 and no two legs come closer than 295, so there is a gap of at least 50 between the kerbs. Tall trees are kept out of the gaps between legs so they don't hide the leg behind. Lap about 7,800 units, like Figure 8.
 - Crossroads: two straight legs crossing at 76° (map units); right loop legs 1000 with corners of radius 250, left loop legs 840 with radius 190, each with a short end straight. Lap about 7,200 units. Corner flare up to 110 on the outside, joined across each end straight (30 samples) and eased over 20. Loop ends banked to 26 (build 49 tried 55 on the plateau). Kicker 520 from the crossing on the straight back into it: a flat straight slope, 40 high over 7 samples (98 units; build 35, it was curved); cars leave along the slope with gravity 480 (normally 1150): about 0.8 s in the air, peak about 58, landing about 280 on. No bounce on landing. Plateau (builds 37, 46 and 47): the left loop end 60 up (30 until build 46); drive up 220 to 480 out on the out leg, level round the first corner and the end straight, drive down from the start of the second corner to halfway along the return leg (840 units since build 50; 420 before); both slopes smoothstep, no lift-off (build 46; builds 37 to 45 had a hop and a drop-off jump). Infield raised with a cliff across the island.
+- Toy handling (build 54): road and kerbs top speed 480, grip 3.5, the same in every scene; runoff 400, grip 3.4, drag 0.8; acceleration 1100 (Refined 420); turn 3.4 from speed 50 (Refined 2.75 from 120, easing 22% at top speed); steering response 12 with Point, 8 on keys (Refined 7); auto-slide: looseness up to 0.45 × steering, from speed 200 to full at 400; no extra grip loss while sliding (Refined 30%). Computer cars' corner speeds scale with Toy grip (3.5/4.2) and top speed 480. Jumps: the Crossroads kicker about 0.9 s in the air, peak about 71, landing about 380 on (Refined 0.75 s, 57, about 240 on); the Figure 8 jump lands about 80 further on.
 - Computer cars: about 22.4 to 23.3 seconds a lap on Figure 8 and Paperclip, about 20.6 to 21.6 on Crossroads, with mild catch-up for cars that fall behind.
 
 ## Playtest notes
@@ -133,10 +143,12 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 - The driving doesn't feel like Skidmarks. Skidmarks felt like a toy or a Matchbox car: not about driving the perfect racing line, just very fast, and when you hit something you bump off it. Skid Racer feels like a refined driving experience instead. Getting this right has to account for mobile controls being different from the keyboard.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
+**11 December 2026, build 54 (not played yet):** the Handling switch, Toy by default. Toy's first step is speed, steering and grip; walls, bumps, Drift and boost are still as in Refined. A bot driving like a Point player (aim at the road ahead, no Drift, no braking) is level with or quicker than the computer cars in Toy on all three circuits, and so is a keyboard bot. To check on the phone: does Toy feel snappier and more like Skidmarks, or too twitchy? Is the speed right?
+
 ## Still open
 
 1. **Is it fun for other people?** The owner enjoyed it (see playtest notes); nobody else has played yet. This is the most important open question.
-2. **Handling:** first playtest asked for more drifting and sliding; build 16 adds power-drift and slides that last, and the owner has enjoyed the flow since (builds 18 to 24). Check with other players whether it's enough, or too much.
+2. **Handling:** first playtest asked for more drifting and sliding; build 16 adds power-drift and slides that last, and the owner has enjoyed the flow since (builds 18 to 24). After build 53 the owner wants Skidmarks' toy-car feel instead; build 54 adds a Toy / Refined switch to compare (see Being compared). Check with other players too.
 3. **Filling the screen:** Skidmarks fills the screen with track and cars. Tried: fixed zoom (1.6× good but the road still felt narrow; 2× hid the track ahead); bigger circuits (build 23: looked better but slow and boring); the Normal circuit with a 20% wider road, Auto zoom and scenery close to the road (build 24, liked); circuits that fold back on themselves (Paperclip, build 26; Crossroads, build 28); the Skidmarks-style look (build 27) and flared corners (build 29). What's left is choosing the circuit style (see Being compared) and checking it with other players.
 4. **Opponents:** difficulty and how much catch-up is fair. Bumps were far too soft in the first playtest; build 16 makes them much stronger. Check how they feel now. Not a focus for the prototype (owner, 10 Dec 2026): tune difficulty for the MVP. For reference, in build 24 the owner's best race (1:04 to 1:06) beats the fastest computer car, Bolt (about 1:09.5), by 3 to 5 seconds.
 5. **Car variety:** one car that handles the same for everyone, or several cars with different grip, speed and weight?

@@ -82,14 +82,15 @@ body.land.lefty #pad2 .stick{left:auto;right:var(--sr);width:calc(50% - var(--sr
 body.land.lefty #pad2 .dbig,body.land.lefty #pad2 .dbig.on{right:auto;left:var(--sl);width:calc(50% - var(--sl))}body.land.lefty #pad2 .dbig::after{right:auto;left:14px}
 @media (pointer:fine){#hand{display:none}}
 .pre{font-style:normal}
-/* small phones on their side: buttons show only their value (Canyon, Left, Paperclip...) */
-@media (max-width:600px){body.land .bar button{padding:0 8px}body.land .bar .pre{display:none}}
+/* phones on their side: buttons show only their value (Canyon, Left, Paperclip...); Handling keeps its label down to 600 px */
+@media (max-width:899px){body.land .bar .pre{display:none}body.land #hdl .pre{display:inline}}
+@media (max-width:600px){body.land .bar button{padding:0 8px}body.land .bar .pre,body.land #hdl .pre{display:none}}
 body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 53</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 54</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -98,10 +99,10 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 <button data-k="Space" class="dbig go">Drift<small>hold, let go = boost</small></button>
 </div>
 <div class="bar"><span id="best">Best lap: none yet</span>
-<span><button id="scene" title="Change the scenery"><i class="pre">Scene: </i>Canyon</button><button id="hand" title="Which thumb aims the car on a touch screen (Aim: Left or Right)">Aim<i class="pre">:</i> Left</button><button id="circ" title="Choose the circuit (reloads)"><i class="pre">Track: </i>Figure 8</button><button id="zoom" title="Auto zooms in when slow and out at speed"><i class="pre">Zoom: </i>Auto</button><button id="mute"><i class="pre">Sound: </i>on</button><button id="again" class="go">Start race</button></span></div>
+<span><button id="scene" title="Change the scenery"><i class="pre">Scene: </i>Canyon</button><button id="hand" title="Which thumb aims the car on a touch screen (Aim: Left or Right)">Aim<i class="pre">:</i> Left</button><button id="circ" title="Choose the circuit (reloads)"><i class="pre">Track: </i>Figure 8</button><button id="hdl" title="Toy: fast, twitchy and bouncy like a Matchbox car. Refined: grip that differs by surface, drifts and boost (builds 16 to 53)"><i class="pre">Handling: </i>Toy</button><button id="zoom" title="Auto zooms in when slow and out at speed"><i class="pre">Zoom: </i>Auto</button><button id="mute"><i class="pre">Sound: </i>on</button><button id="again" class="go">Start race</button></span></div>
 </div>
 <div class="how">
-<section><h2>Controls</h2><ul><li>The car accelerates by itself: you steer and slide</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>Space</kbd> drift: hold it through a slide to charge a boost, let go to fire it</li><li>Touch: drag on the left to aim the car, hold on the right to drift. The Aim button swaps the sides, for aiming with your right thumb</li><li><kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
+<section><h2>Controls</h2><ul><li>The car accelerates by itself: you steer and slide</li><li><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> steer, <kbd>↓</kbd>/<kbd>S</kbd> brake and reverse</li><li><kbd>Space</kbd> drift: hold it through a slide to charge a boost, let go to fire it</li><li>Touch: drag on the left to aim the car, hold on the right to drift. The Aim button swaps the sides, for aiming with your right thumb</li><li>Handling (between races): Toy is fast, twitchy and slidey like a Matchbox car; Refined is the older, grippier handling with drifts you set up</li><li><kbd>R</kbd> restart, <kbd>M</kbd> mute</li></ul></section>
 <section><h2>The view</h2><p>A fixed camera 22° above the ground, looking at the map corner-on, so the track runs diagonally and you see the sides of cars, trees and people. Each car is a small 3D model drawn every frame, then the whole scene is scaled up with hard pixel edges.</p></section>
 <section><h2>Circuits</h2><p>Figure 8 (Track button between races): a chicane, a banked horseshoe (run high to carry speed), esses, two hairpins, a jump that lands before a hairpin, and a crossover bridge. Paperclip folds four long legs on top of each other, joined by a banked hairpin, a tight flat hairpin and a wide one made for a long slide, with a kink, a chicane, a jump and esses on the legs. Crossroads is a plain figure of eight that crosses itself at road level, like the old Amiga tracks: a big fast loop, a tighter loop, and a crossing in the middle where cars can meet. Scene (between races): Canyon is red clay on desert sand, Meadow is clay through green fields, Frost is clay through a snowy pine forest with a little less grip, and Tarmac is grey asphalt with blue kerbs across the desert.</p></section>
 </div>
@@ -472,7 +473,12 @@ let dpat=null;
 
 /* ---------- cars and race state ---------- */
 const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={grip:3.2,max:250,drag:1.3},WALL=HW+KERB+18;
-const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
+// Handling (build 54): 'toy' (default) drives like a Matchbox car: top speed almost at once, the same grip on road and kerbs
+// in every scene, quick steering from low speed, and the rear steps out by itself in hard turns. 'refined' is builds 16 to 53.
+let HDL='toy';try{if(localStorage.getItem('skidracer34.handling')==='refined')HDL='refined'}catch(e){}
+const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
+const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));
+ if(isToy())return l<=HW+KERB?TOY.road:TOY.run;return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
 let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0,z:0},parts=[],ready=false,clock=0;
 try{best=parseFloat(localStorage.getItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK))||null}catch(e){}
@@ -503,6 +509,7 @@ let HAND='L';try{if(localStorage.getItem('skidracer34.hand')==='R')HAND='R'}catc
 {const b=document.getElementById('hand'),show=()=>{document.body.classList.toggle('lefty',HAND=='R');b.innerHTML='Aim<i class="pre">:</i> '+(HAND=='R'?'Right':'Left')};show();
  b.addEventListener('click',()=>{HAND=HAND=='R'?'L':'R';try{localStorage.setItem('skidracer34.hand',HAND)}catch(e){}show();cv.focus()})}
 {const b=document.getElementById('circ'),ks=Object.keys(CIRCUITS);b.innerHTML='<i class="pre">Track: </i>'+TD.name;b.addEventListener('click',()=>{try{localStorage.setItem('skidracer34.circuit',ks[(ks.indexOf(TK)+1)%ks.length])}catch(e){}location.reload()})}
+{const b=document.getElementById('hdl'),lab=()=>b.innerHTML='<i class="pre">Handling: </i>'+(isToy()?'Toy':'Refined');lab();b.addEventListener('click',()=>{HDL=isToy()?'refined':'toy';try{localStorage.setItem('skidracer34.handling',HDL)}catch(e){}lab();cv.focus()})}
 {const b=document.getElementById('zoom'),lab=()=>b.innerHTML='<i class="pre">Zoom: </i>'+(ZM=='auto'?'Auto':ZM+'×');lab();b.addEventListener('click',()=>{ZM=ZOOMS[(ZOOMS.indexOf(ZM)+1)%ZOOMS.length];try{localStorage.setItem('skidracer34.zoom',ZM)}catch(e){}lab();fit()})}
 // drag area: the thumb's direction from where it first touched, turned from screen into map directions, is where the car aims
 let aim=null;{const st=document.getElementById('stick'),ring=st.querySelector('.ring'),knob=st.querySelector('.knob');let id=null,o=null;
@@ -552,8 +559,8 @@ function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
  const ln=c.lane+OS[t]*BK[t]*42*WK,tx=S[t][0]+NV[t][0]*ln,ty=S[t][1]+NV[t][1]*ln,diff=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);
  c.steer=clamp(diff*2.4,-1,1);
  let cap=1e9,kmax=0;for(let j=0;j<36;j+=2){const i=(c.idx+j)%N,kk=Math.abs(wrapA(ANG[(i+12)%N]-ANG[i]))+1e-3;
-  kmax=Math.max(kmax,j<14?kk:0);cap=Math.min(cap,Math.sqrt(800*TS.grip*(1+1.1*BK[(i+6)%N])*168/kk*c.skill*c.rb+1100*j*14))}
- cap=clamp(cap,140,DIRT.max*c.skill*c.rb);
+  kmax=Math.max(kmax,j<14?kk:0);cap=Math.min(cap,Math.sqrt(800*(isToy()?TOY.road.grip/DIRT.grip*TOY.ai:TS.grip)*(1+1.1*BK[(i+6)%N])*168/kk*c.skill*c.rb+1100*j*14))}
+ cap=clamp(cap,140,ROAD().max*c.skill*c.rb);
  c.thr=s<cap?1:0;c.brk=s>cap+40?1:0;c.hb=0;// computer cars corner on grip: the power-drift makes them run wide
  if(state=='race'&&s<30)c.stuck+=dt;else c.stuck=0;if(c.stuck>1.3){c.rev=.9;c.stuck=0}
  if(c.rev>0){c.rev-=dt;c.thr=0;c.brk=1;c.hb=0;c.steer=-c.steer}}
@@ -563,9 +570,9 @@ function phys(c,dt){
  else{const sf=surfAt(c);
   // Drift (handbrake) keeps the power on unless braking, so a single thumb can go Gas -> Drift without the car dying
   const gas=c.thr?c.thr:c.hb&&!c.brk?.85:0;
-  if(gas)vf+=420*gas*(1-vf/sf.max)*dt;
+  const T=isToy();if(gas)vf+=(T?TOY.acc:420)*gas*(1-vf/sf.max)*dt;
   if(c.brk){if(vf>25)vf-=700*dt;else vf=Math.max(vf-320*dt,-150)}
-  if(!gas&&!c.brk||sf!==DIRT)vf-=vf*sf.drag*dt*(gas?.5:1);
+  if(!gas&&!c.brk||sf!==ROAD())vf-=vf*sf.drag*dt*(gas?.5:1);
   if(c.hb)vf-=vf*.15*dt;
   {const tv=TV(c.idx);vf-=450*eSlope(c.idx)*(fx*tv[0]+fy*tv[1])*dt}
   // Point mode boost: a drift that is really sliding fills the meter (full in about 1.1 s); letting go of Drift fires it
@@ -575,9 +582,11 @@ function phys(c,dt){
   // loose: how free the rear is. Drift sets it quickly; after letting go grip returns over about a second, so a slide
   // can be held on the gas. A car that is already sliding grips less until it straightens (slides carry on).
   c.loose=c.hb?Math.min(1,c.loose+6*dt):Math.max(0,c.loose-1.1*dt);
+  // Toy: a hard turn at speed loosens the rear by itself, so the car slides without setting up a drift
+  if(T)c.loose=Math.max(c.loose,TOY.auto*Math.abs(c.steer)*clamp((Math.abs(vf)-200)/200,0,1));
   const sl=clamp((Math.abs(vr)-50)/90,0,1);
-  vr*=Math.exp(-sf.grip*TS.grip*(1+1.1*Math.min(1,Math.abs(c.gs)*3))*(1-.72*c.loose)*(1-.3*sl)*dt);
-  const s=Math.abs(vf),turn=2.75*clamp(s/120,0,1)*(1-.22*clamp(s/410,0,1))*(1+.45*c.loose);
+  vr*=Math.exp(-sf.grip*(T?1:TS.grip)*(1+1.1*Math.min(1,Math.abs(c.gs)*3))*(1-.72*c.loose)*(1-(T?0:.3)*sl)*dt);
+  const s=Math.abs(vf),turn=T?TOY.turn*clamp(s/TOY.full,0,1)*(1+.3*c.loose):2.75*clamp(s/120,0,1)*(1-.22*clamp(s/410,0,1))*(1+.45*c.loose);
   c.a=wrapA(c.a+c.steer*turn*(vf<0?-1:1)*dt)}
  c.vx=fx*vf+rx*vr;c.vy=fy*vf+ry*vr;c.slip=Math.abs(vr)+(c.hb&&Math.abs(vf)>60?80:0)+(c.brk&&vf>150?70:0);
  if(c.z==0&&c.gs){const pull=900*c.gs/Math.sqrt(1+c.gs*c.gs)*Math.max(0,1-sp(c)/260);c.vx-=NV[c.idx][0]*pull*dt;c.vy-=NV[c.idx][1]*pull*dt}
@@ -638,7 +647,7 @@ function update(dt){clock+=dt;
     if(c.pb&&aim!=null){const d=wrapA(aim-c.a),ad=Math.abs(d),vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);
      if(ad>2.3&&!c.hb){c.thr=0;c.brk=1;want=vf<40?clamp(-wrapA(aim-c.a-Math.PI)*2.4,-1,1):0}
      else{want=clamp(d*2.4,-1,1);if(!c.hb&&!c.brk)c.thr=1-.75*clamp((ad-.6)/1,0,1)}}
-    c.steer+=clamp(want-c.steer,-h*7,h*7)}
+    {const sr=isToy()?(c.pb&&aim!=null?TOY.steer:TOY.keys):7;c.steer+=clamp(want-c.steer,-h*sr,h*sr)}}
    phys(c,h)});bump()}
   cars.forEach(c=>{laps(c);skid(c);if(c.z==0&&sp(c)>120&&Math.random()<(c.slip>80?.8:.12))clods(c,1)});
   buzz(dt);
