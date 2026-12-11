@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 44</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 45</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -145,12 +145,12 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
   const go=L=>{const n=Math.max(1,Math.round(L/140));for(let k=1;k<=n;k++)P.push([u+Math.cos(h)*L*k/n,v+Math.sin(h)*L*k/n]);u+=Math.cos(h)*L;v+=Math.sin(h)*L};
   const turn=(deg,r)=>{const a=deg*Math.PI/180,sg=Math.sign(a),cu=u-sg*r*Math.sin(h),cv=v+sg*r*Math.cos(h),n=Math.ceil(Math.abs(deg)/10);C.push([cu,cv]);
    for(let k=1;k<=n;k++){const t=h+a*k/n;P.push([cu+sg*r*Math.sin(t),cv-sg*r*Math.cos(t)])}h+=a;[u,v]=P.at(-1)};
-  const loop=(L,r,sg)=>{const E=2*(L*Math.sin(al)-r*Math.cos(al));go(L);const c0=P.length-1;turn(sg*(90+38),r);go(E);const m=P.length-1;turn(sg*(90+38),r);const c1=P.length-1;go(L);BS.push({a:C.at(-2),b:C.at(-1),r:r+100,f:100,h:26});return {c0,m,c1}}; // c0..c1: the loop end; m: end of its end straight
-  const lR=loop(1000,250,1);                                                             // right loop: long legs, two fast corners
+  const loop=(L,r,sg)=>{const E=2*(L*Math.sin(al)-r*Math.cos(al));go(L);turn(sg*(90+38),r);go(E);const m=P.length-1;turn(sg*(90+38),r);go(L);BS.push({a:C.at(-2),b:C.at(-1),r:r+100,f:100,h:26});return {m}}; // m: end of the end straight
+  loop(1000,250,1);                                                                     // right loop: long legs, two fast corners
   const mL=loop(840,190,-1).m;                                                   // left loop: tighter corners
   const M=330,toMap=([u,v])=>[(u+v)/Math.SQRT2,(v-u)/Math.SQRT2],raw=P.map(toMap),mx=Math.min(...raw.map(p=>p[0]))-M,my=Math.min(...raw.map(p=>p[1]))-M,
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
-  return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,loose:{a:mp(P[lR.c0]),b:mp(P[lR.c1])},
+  return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,
    plateau:{up:[mp([-260*Math.cos(al),-260*Math.sin(al)]),mp([-420*Math.cos(al),-420*Math.sin(al)])],top:8,topL:42,topG:950,crest:mp(P[mL]),foot:mp(P[mL+5]),h:30,lip:12,lipL:42,g:900},
    banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,xing:true,trees:70,flare:110,flareJoin:30}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
@@ -236,10 +236,6 @@ if(TD.flare){const f0=CK.map((k,i)=>nearBigBank(i)||nearE(i)?0:-Math.sign(k)*cla
  const f=f0.map((_,i)=>{let b=0;for(let k=-D;k<=D;k++){const v=f0[(i+k+N)%N];if(Math.abs(v)>Math.abs(b))b=v}return b});
  for(let i=0;i<N;i++){let a=0;for(let k=-R;k<=R;k++)a+=f[(i+k+N)%N]*(1-Math.abs(k)/(R+1));a/=(R+1);WX[i]=Math.min(1,Math.abs(a)*1.25)*TD.flare;WS[i]=Math.sign(a)}}
 const wx=(i,sd)=>WS[i]==sd?WX[i]:0;
-// Loose dirt (Crossroads): the outer half of the flared, banked loop end of the right loop is loose dirt, so the high
-// line on the banking slides more and drags a little. LS marks those samples; looseAt says if a point across the road is on it.
-const LS=new Uint8Array(N);if(TD.loose){const a=nearestFull(TD.loose.a[0]*MS,TD.loose.a[1]*MS),b=nearestFull(TD.loose.b[0]*MS,TD.loose.b[1]*MS);for(let i=a;i!=b;i=(i+1)%N)if(BK[i]>.05&&WX[i]>30&&WS[i]==OS[i])LS[i]=1}
-const looseAt=(i,ls)=>!!LS[i]&&Math.sign(ls)==WS[i]&&Math.abs(ls)>=HW*.5*(1+WX[i]/HW);
 
 /* ---------- scenery layout (same for both settings) ---------- */
 const deco=[];
@@ -305,7 +301,7 @@ function paint(){
  for(let i=0;i<N;i++){const j=(i+1)%N,up=PL[i]>.01||PL[j]>.01;if(!BK[i]&&!BK[j]&&!up)continue;
   // the drop-off shows itself as a step in the ground: the lip catches the light and the drop below it is in shadow, darker the steeper it falls
   const sh=!PT?1:i>=PT.iB&&i<PT.iC?1.22:i>=PT.iC&&i<PT.i1?clamp(1+pSl(i)*1.1,.55,1):1;
-  for(let t=0;t<Q.length-(BK[i]||BK[j]?1:2);t++)qs.push({v:[pt(i,Q[t]),pt(j,Q[t]),pt(j,Q[t+1]),pt(i,Q[t+1])],k:t==Q.length-2?'kerb':LS[i]&&LS[j]&&Q[t]>=HW*.5?'loose':'track',i,band:t&1,sh});
+  for(let t=0;t<Q.length-(BK[i]||BK[j]?1:2);t++)qs.push({v:[pt(i,Q[t]),pt(j,Q[t]),pt(j,Q[t+1]),pt(i,Q[t+1])],k:t==Q.length-2?'kerb':'track',i,band:t&1,sh});
   const T1=pt(i,HW+KERB),T2=pt(j,HW+KERB),F1=pt(i,HW+KERB+34),F2=pt(j,HW+KERB+34);if(!up&&(T1[2]>.4||T2[2]>.4))qs.push({v:[T1,T2,[F2[0],F2[1],0],[F1[0],F1[1],0]],k:'wall',i,out:[NV[i][0]*OS[i],NV[i][1]*OS[i],0]});
   // on the plateau both sides get an edge (white line, painted kerb or the bank's rim wall), a strip of raised ground and an earth slope down
   if(up)for(const sd of [-1,1]){const P=(k,o,z)=>{const w=o>=HW?wx(k,sd):0,l=sd*(o+w);return [S[k][0]+NV[k][0]*l,S[k][1]+NV[k][1]*l,z]},ze=(k,o)=>PL[k]+hAt(k,sd*(o+wx(k,sd))),out=[NV[i][0]*sd,NV[i][1]*sd,0];
@@ -329,12 +325,11 @@ function paint(){
  qs.filter(q=>dot(q.n,DV)>0).sort((a,b)=>a.d-b.d).forEach(q=>{const b=clamp(1+1.9*(dot(q.n,LV)-LV[2]),.45,1.6);let rgb;
   if(q.k=='track')rgb=shade(tb,b*(q.band&&BK[q.i]>.2?.95:1)*(q.sh||1));
   else if(q.k=='kerb')rgb=shade(hex((q.i>>1)&1?'#f2eee6':TS.kc),b);
-  else if(q.k=='loose')rgb=shade(tb,b*1.07); // loose dirt: the road's clay, a shade lighter, with grit scattered on it (below)
   else if(q.k=='edge')rgb=shade(hex('#f4f2ee'),b);
   else if(q.k=='mesa')rgb=shade(hex(TS.g[1]),clamp(1+1.1*(dot(q.n,LV)-LV[2]),.74,1.3)); // earth slopes: softer light than the road
   else rgb=shade(hex(TS.wall),clamp(1+.8*(dot(q.n,LV)-LV[2]),.72,1.2)*((q.i>>2)&1?.95:1));
   const col=`rgb(${rgb})`;g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.8;g.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y),py=sy(x,y,z);n?g.lineTo(px,py):g.moveTo(px,py)});g.closePath();g.fill();g.stroke();
-  MG.fillStyle=q.k=='track'||q.k=='loose'?'#fff':q.k=='mesa'?'#0f0':'#000';MG.strokeStyle=MG.fillStyle;MG.lineWidth=.8;MG.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y),py=sy(x,y,z);n?MG.lineTo(px,py):MG.moveTo(px,py)});MG.closePath();MG.fill();MG.stroke()});
+  MG.fillStyle=q.k=='track'?'#fff':q.k=='mesa'?'#0f0':'#000';MG.strokeStyle=MG.fillStyle;MG.lineWidth=.8;MG.beginPath();q.v.forEach(([x,y,z],n)=>{const px=sx(x,y),py=sy(x,y,z);n?MG.lineTo(px,py):MG.moveTo(px,py)});MG.closePath();MG.fill();MG.stroke()});
  const md=MG.getImageData(0,0,GW,GH).data;
  // Ground and road: big flat triangles, each lit a little differently (a crumpled low-poly sheet), drawn in four
  // shades with an ordered dither between them, so every surface has the fine checker stipple of old 16-bit games.
@@ -349,12 +344,6 @@ function paint(){
   const f=.5+lit*2.6+(vn(wx/260,wy/260)-.5)*.4;let lv=Math.floor(f*3+BY[(y&3)*4+(x&3)]/16);lv=lv<0?0:lv>3?3:lv;if(hs(x,y)<.006)lv=Math.max(0,lv-2);
   const c=pal[lv];d[o]=Math.min(255,c[0]*lm);d[o+1]=Math.min(255,c[1]*lm);d[o+2]=Math.min(255,c[2]*lm)}
  g.putImageData(im,0,0);
- // grit on the loose dirt: small light and dark specks, thinning out toward the firm road
- {let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647,lt=TS.gp.map(hex)[3],dk=shade(tb,.62);
-  for(let i=0;i<N;i++){if(!LS[i])continue;const sd=WS[i],w=WX[i],l0=HW*.5*(1+w/HW),l1=HW+w;
-   for(let k=0;k<16;k++){const u=R(),l=l0+(l1-l0)*Math.sqrt(u),a=R()*14,t=TV(i);if(R()>.35+.65*(l-l0)/(l1-l0))continue;
-    const x=S[i][0]+NV[i][0]*sd*l+t[0]*a,y=S[i][1]+NV[i][1]*sd*l+t[1]*a,z=hAt(i,sd*l)+PL[i];
-    g.fillStyle=`rgb(${R()<.6?lt:dk})`;g.fillRect(Math.round(sx(x,y)),Math.round(sy(x,y,z)),R()<.3?2:1,1)}}}
  g.setTransform(...WT);
  const across=(i,fn)=>{g.save();g.translate(S[i][0],S[i][1]);g.rotate(ANG[i]);fn();g.restore()};
  across(0,()=>{for(let r=0;r<2;r++)for(let c=0;c<16;c++){g.fillStyle=(r+c)%2?'#151515':'#f6f6f6';g.fillRect(-12+r*12,-HW+c*HW/8,12,HW/8)}});
@@ -449,8 +438,8 @@ function drawPiece(q,ox,oy){const v=q.b,shade=(h,m=1)=>`rgb(${hex(h).map(x=>Math
 let dpat=null;
 
 /* ---------- cars and race state ---------- */
-const DIRT={grip:4.2,max:410,drag:.5},LOOSE={grip:2.5,max:390,drag:.3},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={grip:3.2,max:250,drag:1.3},WALL=HW+KERB+18;
-const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));return l<=HW?(looseAt(c.idx,ls)?LOOSE:DIRT):l<=HW+KERB?KERBS:RUNOFF};
+const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={grip:3.2,max:250,drag:1.3},WALL=HW+KERB+18;
+const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
 let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0},parts=[],ready=false,clock=0;
 try{best=parseFloat(localStorage.getItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK))||null}catch(e){}
@@ -538,7 +527,7 @@ function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
 function phys(c,dt){
  const fx=Math.cos(c.a),fy=Math.sin(c.a),rx=-fy,ry=fx;let vf=c.vx*fx+c.vy*fy,vr=c.vx*rx+c.vy*ry;
  if(c.z>0){c.vz-=c.g*dt;c.ha+=c.vz*dt}
- else{const sf=surfAt(c);if(sf===LOOSE&&sp(c)>140&&Math.random()<dt*14)clods(c,1); // loose dirt kicks up
+ else{const sf=surfAt(c);
   // Drift (handbrake) keeps the power on unless braking, so a single thumb can go Gas -> Drift without the car dying
   const gas=c.thr?c.thr:c.hb&&!c.brk?.85:0;
   if(gas)vf+=420*gas*(1-vf/sf.max)*dt;
@@ -559,7 +548,13 @@ function phys(c,dt){
   c.a=wrapA(c.a+c.steer*turn*(vf<0?-1:1)*dt)}
  c.vx=fx*vf+rx*vr;c.vy=fy*vf+ry*vr;c.slip=Math.abs(vr)+(c.hb&&Math.abs(vf)>60?80:0)+(c.brk&&vf>150?70:0);
  if(c.z==0&&c.gs){const pull=900*c.gs/Math.sqrt(1+c.gs*c.gs)*Math.max(0,1-sp(c)/260);c.vx-=NV[c.idx][0]*pull*dt;c.vy-=NV[c.idx][1]*pull*dt}
+ const kt=KICK?TV(J):null,kAl=KICK?(c.x-S[J][0])*kt[0]+(c.y-S[J][1])*kt[1]:0;
  c.x+=c.vx*dt;c.y+=c.vy*dt;
+ // The kicker's lip is a wall from behind: a car coming at it the wrong way, lower than the lip, is stopped and bounced
+ // back off its face instead of driving up it.
+ if(KICK){const al=(c.x-S[J][0])*kt[0]+(c.y-S[J][1])*kt[1],lw=(c.x-S[J][0])*NV[J][0]+(c.y-S[J][1])*NV[J][1];
+  if(kAl>=2&&al<2&&Math.abs(lw)<HW+KERB+wx(J,Math.sign(lw))&&(c.z==0||c.ha<E[J]-2)){const vt=c.vx*kt[0]+c.vy*kt[1];c.x+=kt[0]*(2-al);c.y+=kt[1]*(2-al);
+   if(vt<0){c.vx-=1.3*vt*kt[0];c.vy-=1.3*vt*kt[1];c.loose=Math.max(c.loose,.4);if(-vt>110){clods(c,8,'#c9965a');if(c===player){thud(clamp(-vt/300,.3,1));if(navigator.vibrate)try{navigator.vibrate(50)}catch(e){}}}}}}
  const d=track(c);let lim=Math.min(Math.sign(d)==OS[c.idx]?WALL-(WALL-HW-KERB+2)*clamp(BK[c.idx]*2,0,1):WALL,WALL-(WALL-HW-KERB+6)*clamp(E[c.idx]/8,0,1));
  lim+=wx(c.idx,Math.sign(d));if(RW[c.idx]&&Math.sign(d)==RW[c.idx])lim=Math.min(lim,RW0-10+wx(c.idx,RW[c.idx]));
  if(Math.abs(d)>lim){const s=Math.sign(d),nx=NV[c.idx][0]*s,ny=NV[c.idx][1]*s,pen=Math.abs(d)-lim;c.x-=nx*pen;c.y-=ny*pen;

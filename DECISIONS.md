@@ -1,7 +1,7 @@
 # Skid Racer: prototype decisions
 
 What the prototypes have settled, what is still open, and a first cut at the MVP scope.
-Last updated 10 December 2026 (3/4 view, build 44).
+Last updated 10 December 2026 (3/4 view, build 45).
 
 **Prototype** means answering risky questions cheaply; the code may be thrown away.
 **MVP** means the smallest real game we would let other people play.
@@ -24,7 +24,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | Screen edges | Touch zones stay 36 px above the bottom edge (plus the safe area) and 22 px from the sides. The settings bar only shows between races, and the controls hide then. | The bottom edge on iPhone is the home swipe; the side edges are the back swipe. |
 | Drift button | Power-drift: Drift loosens the rear and keeps the power on unless braking. The slide fades over about a second after letting go. | On a phone one thumb moves between Gas, Brake and Drift; a handbrake that killed the speed made Drift useless. |
 | Skid feedback | Skid marks, dust, a tyre screech and, on Android, a short phone buzz while sliding. | iPhone browsers have no vibration, so the buzz can't be the only cue. |
-| Track features | Keep: banking (high line is fastest), crossover bridge, jumps, hairpins, drivable kerbs, slower runoff. Crossroads adds a flat crossing where cars can meet, corners that flare out wide on the outside, a 3D kicker ramp that throws cars into the air (builds 28 to 35) and a raised left loop with a drop-off jump back down (build 37) and a crest at the top of the climb onto it that makes the car hop (build 39). The right loop's banked end has loose dirt on its wide outside, so the high line slides more (build 43). You can turn either way at the crossing, with laps counted only along the route, a WRONG WAY sign off it and arrows showing the race direction (build 44). Since build 40 the drop-off is at the turn-in of the loop end's second corner, so you land in the bend and drift it, for variety from the straight-line jumps. Full-width dirt whoops (build 36) were tried and removed in build 38: no steering or sliding on them, no fun. | Each one changes how you drive a corner. The owner liked the flared corners ("looks way more cooler") and asked for more air off the ramp, then for a smooth take-off without a hop. |
+| Track features | Keep: banking (high line is fastest), crossover bridge, jumps, hairpins, drivable kerbs, slower runoff. Crossroads adds a flat crossing where cars can meet, corners that flare out wide on the outside, a 3D kicker ramp that throws cars into the air (builds 28 to 35) and a raised left loop with a drop-off jump back down (build 37) and a crest at the top of the climb onto it that makes the car hop (build 39). You can turn either way at the crossing, with laps counted only along the route, a WRONG WAY sign off it and arrows showing the race direction (build 44). Since build 40 the drop-off is at the turn-in of the loop end's second corner, so you land in the bend and drift it, for variety from the straight-line jumps. Full-width dirt whoops (build 36) were tried and removed in build 38: no steering or sliding on them, no fun. | Each one changes how you drive a corner. The owner liked the flared corners ("looks way more cooler") and asked for more air off the ramp, then for a smooth take-off without a hop. |
 | Walls and kerbs | Flat red-and-white kerbs on the inside of corners, drivable with a little less grip. Raised kerb walls on the outside of sharper corners (not on banks, the bridge or near jumps): hard, you can't run wide there. Elsewhere a thin white edge line. Hitting a wall keeps your speed along the wall and turns the nose with it (build 27). | Matches the Skidmarks screenshots. Cars used to almost stop on kerbs, which felt unfair. |
 | Scenes | Four scenes for every circuit, chosen with the Scene button: Canyon (red clay, desert sand), Meadow (clay through green fields), Frost (clay through snow, a little less grip) and Tarmac (grey asphalt, blue kerbs, desert). Build 27; Canyon and Frost since build 9. | Cheap variety, and it tests that grip changes are noticeable. |
 | Tech | One HTML file per prototype, plain canvas, no engine, no build step. Track painting uses filled shapes only, never wide strokes. | Fast to change. Safari leaves cracks in very wide strokes. |
@@ -40,7 +40,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | --- | --- | --- | --- |
 | **Figure 8** (builds 1 to 26) | Spread out, with a crossover bridge, a banked horseshoe and a jump. Most of the screen is sand around one piece of road. | about 22.7 s | The reference: liked the flow in build 24. |
 | **Paperclip** (build 26) | Four legs stacked down the screen, joined by hairpins (one banked), so two or three pieces of track are on screen at once. | about 22.6 s | Not commented on yet. |
-| **Crossroads** (builds 28 to 44) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends, a kicker ramp and a raised left loop with a drop-off jump. | about 21.3 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. Whoops tried and dropped; the drop-off jump off the raised loop is good. |
+| **Crossroads** (builds 28 to 45) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends, a kicker ramp and a raised left loop with a drop-off jump. | about 21.3 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. Whoops tried and dropped; the drop-off jump off the raised loop is good. |
 
 Decide which circuit style fills the screen best and how many circuits (and which) go into the MVP.
 
@@ -113,7 +113,8 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 
 **11 December 2026, the owner (builds 43 and 44, Crossroads):**
 - Free driving works: you can drive anywhere on the track now. WRONG WAY shows when driving against the race direction and goes away on turning back. Laps count correctly as far as seen.
-- Loose dirt (build 43) doesn't do much: hardly noticed. Undecided whether to make it stronger or remove it.
+- Loose dirt (build 43) doesn't do much: hardly noticed. Owner's call: remove it (build 45).
+- Driving at the kicker the wrong way, you could drive up it and fly just like the right way. It should stop you like a wall. Build 45: the lip is a wall from behind. Not playtested yet.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open
