@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 51</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 52</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -138,21 +138,28 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
   return {name:'Paperclip',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([560,0]),jump:mp([1150,700]),
    bank:{c:mp([1500,170]),r:230,f:40},bridge:null,trees:80}})(),
- // Crossroads: a plain figure of eight that crosses itself flat, Skidmarks style, so cars can meet in the middle.
- // Drawn with a turtle (screen terms again): two straight legs cross at 76 degrees; a big fast loop on the right,
- // a tighter one on the left. Each loop is leg, corner, short end straight, corner, leg back to the crossing.
- x8:(()=>{const P=[],C=[],BS=[],al=38*Math.PI/180;let u=0,v=0,h=-al;
-  const go=L=>{const n=Math.max(1,Math.round(L/140));for(let k=1;k<=n;k++)P.push([u+Math.cos(h)*L*k/n,v+Math.sin(h)*L*k/n]);u+=Math.cos(h)*L;v+=Math.sin(h)*L};
-  const turn=(deg,r)=>{const a=deg*Math.PI/180,sg=Math.sign(a),cu=u-sg*r*Math.sin(h),cv=v+sg*r*Math.cos(h),n=Math.ceil(Math.abs(deg)/10);C.push([cu,cv]);
+ // Crossroads: a flat figure of eight in the Skidmarks style: an at-grade crossing where cars meet, chicanes on the legs,
+ // a balloon hairpin round a small island at the end of the right loop and a kinked end on the tighter left loop.
+ // Drawn with a turtle (screen terms): the two legs cross at 76 degrees. Each loop is leg, 128-degree corner, end straight,
+ // 128-degree corner, leg back; the end straight's length closes the loop exactly. Chicanes and the balloon are inserted
+ // into straights and come back to the same line, so they keep the loop closed.
+ x8:(()=>{const P=[],al=38*Math.PI/180;let u=0,v=0,h=-al;
+  const go=L=>{if(L<=1e-6)return;const n=Math.max(1,Math.round(L/140));for(let k=1;k<=n;k++)P.push([u+Math.cos(h)*L*k/n,v+Math.sin(h)*L*k/n]);u+=Math.cos(h)*L;v+=Math.sin(h)*L};
+  const turn=(deg,r)=>{const a=deg*Math.PI/180,sg=Math.sign(a),cu=u-sg*r*Math.sin(h),cv=v+sg*r*Math.cos(h),n=Math.ceil(Math.abs(deg)/10);
    for(let k=1;k<=n;k++){const t=h+a*k/n;P.push([cu+sg*r*Math.sin(t),cv-sg*r*Math.cos(t)])}h+=a;[u,v]=P.at(-1)};
-  const loop=(L,r,sg,bh)=>{const E=2*(L*Math.sin(al)-r*Math.cos(al));go(L);turn(sg*(90+38),r);go(E);const m=P.length-1;turn(sg*(90+38),r);go(L);BS.push({a:C.at(-2),b:C.at(-1),r:r+100,f:100,h:bh});return {m}}; // m: end of the end straight
-  loop(1000,250,1,26);                                                                  // right loop: long legs, two fast corners
-  const mL=loop(840,190,-1,26).m;                                                // left loop: tighter corners
+  // pieces are lists of [deg,r] turns and plain numbers (straights); fwd() measures how far along the line a piece ends
+  const zig=(t,r,s)=>[[t,r],s,[-t,r],[-t,r],s,[t,r]],balloon=(a,r1,r2)=>[[-a,r1],[2*a,r2],[-a,r1]];
+  const fwd=pc=>{let x=0,y=0,hh=0;for(const q of pc){if(typeof q=='number'){x+=Math.cos(hh)*q;y+=Math.sin(hh)*q}else{const a=q[0]*Math.PI/180,sg=Math.sign(a),r=q[1];
+   const cx=x-sg*r*Math.sin(hh),cy=y+sg*r*Math.cos(hh);hh+=a;x=cx+sg*r*Math.sin(hh);y=cy-sg*r*Math.cos(hh)}}return x};
+  const run=pc=>pc.forEach(q=>typeof q=='number'?go(q):turn(q[0],q[1]));
+  const straight=(L,ins=[])=>{let pos=0;for(const [p,pc] of ins){go(p-pos);run(pc);pos=p+fwd(pc)}go(L-pos)};
+  const loop=(L,r,sg,legA,endIns,legB)=>{const E=2*(L*Math.sin(al)-r*Math.cos(al));straight(L,legA);turn(sg*128,r);straight(E,endIns);turn(sg*128,r);straight(L,legB)};
+  loop(820,240,1,[[300,zig(-35,160,60)]],[[5,balloon(110,140,190)]],[]);   // right loop: chicane out, balloon hairpin, clear straight back (kicker)
+  loop(700,180,-1,[[260,zig(35,150,40)]],[[60,zig(-40,140,30)]],[]);       // left loop: chicane out, kinked end, clear straight back (start)
   const M=330,toMap=([u,v])=>[(u+v)/Math.SQRT2,(v-u)/Math.SQRT2],raw=P.map(toMap),mx=Math.min(...raw.map(p=>p[0]))-M,my=Math.min(...raw.map(p=>p[1]))-M,
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
-  return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,
-   plateau:{up:[mp([-220*Math.cos(al),-220*Math.sin(al)]),mp([-480*Math.cos(al),-480*Math.sin(al)])],down:[mp(P[mL]),mp([-420*Math.cos(al),420*Math.sin(al)])],h:60},
-   banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,xing:true,camZ:true,trees:70,flare:110,flareJoin:30}})()};
+  return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([-450*Math.cos(al),450*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,
+   banks:[],bank:null,bridge:null,xing:true,camZ:true,trees:70,flare:110,flareJoin:10}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
 const TD=CIRCUITS[TK];
 const W=Math.round(TD.W*MS),H=Math.round(TD.H*MS),HW=TW,KERB=12,CR=13,LAPS=3,SC=.7,TH=22*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
@@ -234,6 +241,8 @@ if(TD.flare){const f0=CK.map((k,i)=>nearBigBank(i)||nearE(i)?0:-Math.sign(k)*cla
  const f=f0.map((_,i)=>{let b=0;for(let k=-D;k<=D;k++){const v=f0[(i+k+N)%N];if(Math.abs(v)>Math.abs(b))b=v}return b});
  for(let i=0;i<N;i++){let a=0;for(let k=-R;k<=R;k++)a+=f[(i+k+N)%N]*(1-Math.abs(k)/(R+1));a/=(R+1);WX[i]=Math.min(1,Math.abs(a)*1.25)*TD.flare;WS[i]=Math.sign(a)}}
 const wx=(i,sd)=>WS[i]==sd?WX[i]:0;
+// no flat inside kerb where the road is flared out on that side (in chicanes one bend's flare can reach the next bend's inside)
+for(let i=0;i<N;i++)if(IK[i]&&wx(i,IK[i])>6)IK[i]=0;
 
 /* ---------- scenery layout (same for both settings) ---------- */
 const deco=[];
