@@ -90,7 +90,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 59</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 60</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -476,15 +476,15 @@ const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={g
 // Handling (build 54): 'toy' (default) drives like a Matchbox car: top speed almost at once, the same grip on road and kerbs
 // in every scene, quick steering from low speed, and the rear steps out by itself in hard turns. 'refined' is builds 16 to 53.
 let HDL='toy';try{if(localStorage.getItem('skidracer34.handling')==='refined')HDL='refined'}catch(e){}
-const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1,rub:.45,scrape:3,stall:.4,stallGas:.25,bumpE:.3,bumpSpin:.5,bumpLoose:.45},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
+const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1,rub:.45,scrape:3,stall:.4,stallGas:.25,bumpE:.55,bumpSpin:1,bumpLoose:.7,hopJ:30,hop0:80,hop:1.6,hopMax:300,hopG:1000,hopTilt:.35},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
 const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));
  if(isToy())return l<=HW+KERB?TOY.road:TOY.run;return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
-let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0,z:0},parts=[],ready=false,clock=0;
+let shake=0,cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0,z:0},parts=[],ready=false,clock=0;
 try{best=parseFloat(localStorage.getItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK))||null}catch(e){}
 function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=(i%2?32:-32)*WK;
  return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,ri:k,off:false,wwN:0,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
- gz:0,gzp:0,gvp:0,ha:0,g:1150,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0,wallT:0}});
+ gz:0,gzp:0,gvp:0,ha:0,g:1150,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0,wallT:0,hop:0,hnx:0,hny:0,hv:0}});
  player=cars[0];cam.x=player.x;cam.y=player.y;cam.z=0;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
 const sceneBtn=document.getElementById('scene'),sceneLabel=()=>sceneBtn.innerHTML='<i class="pre">Scene: </i>'+TS.name;
@@ -533,6 +533,10 @@ function audioOn(){if(ac){if(ac.state=='suspended')ac.resume();return}try{ac=new
 function thud(k){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';
  o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4*k,t+.008);
  g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}
+// crunch (Toy bumps, build 60): a short burst of bright noise over the thud, like plastic cars clattering
+let crunchBuf=null;function crunch(k){if(!ac||muted)return;const t=ac.currentTime;if(!crunchBuf){const n=Math.round(ac.sampleRate*.16);crunchBuf=ac.createBuffer(1,n,ac.sampleRate);const d=crunchBuf.getChannelData(0);
+ for(let i=0;i<n;i++){const e=Math.pow(1-i/n,2.5);d[i]=(Math.random()*2-1)*e*(Math.random()<.3?1:.45)}}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=crunchBuf;f.type='highpass';f.frequency.value=700;g.gain.value=.35*k;s.connect(f).connect(g).connect(ac.destination);s.start(t)}
 function toggleMute(){muted=!muted;muteBtn.innerHTML='<i class="pre">Sound: </i>'+(muted?'off':'on')}
 muteBtn.addEventListener('click',toggleMute);
 function sound(){if(!ac||!player)return;const t=ac.currentTime,s=sp(player),on=!muted&&state!='menu';
@@ -621,7 +625,10 @@ function phys(c,dt){
    // a hard landing (no bounce) shakes the car loose, throws dirt and, for the player, thuds
    if(KICK&&hit>180){c.loose=Math.max(c.loose,.5);clods(c,10);if(c===player){thud(clamp(hit/400,.4,1));if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}}}}
  c.gzp=c.gz;
- if(KICK&&c.z>0){const p=clamp(c.vz/Math.max(150,sp(c)),-.45,.45);c.gx=Math.cos(c.a)*p;c.gy=Math.sin(c.a)*p}}
+ if(c.hop&&c.z<=0)c.hop=0;
+ if(KICK&&c.z>0&&!c.hop){const p=clamp(c.vz/Math.max(150,sp(c)),-.45,.45);c.gx=Math.cos(c.a)*p;c.gy=Math.sin(c.a)*p}
+ // a car popped up by a bump rocks sideways: tipped away from the hit going up, back the other way coming down
+ if(c.hop&&c.z>0){const r=TOY.hopTilt*c.vz/(c.hv||1);c.gx=c.hnx*r;c.gy=c.hny*r}}
 // car-to-car hits: cars are pushed apart with a lively rebound, spun by where they were hit along their length,
 // and loosened so they slide off. Hard hits throw sparks and, for the player, thud and buzz.
 const BR=17,CS=1.15; // CS: cars are drawn 15% bigger than their collision size
@@ -630,12 +637,15 @@ function knock(c,nx,ny,J){const fx=Math.cos(c.a),fy=Math.sin(c.a),u=fx*nx+fy*ny,
 function bump(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],c=cars[j];if(Math.abs(a.gz+a.z-c.gz-c.z)>22)continue;
  const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>=BR*2||d==0)continue;const nx=dx/d,ny=dy/d,p=(BR*2-d)/2;a.x-=nx*p;a.y-=ny*p;c.x+=nx*p;c.y+=ny*p;
  const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv>=0)continue;
- // Toy (build 59): a less springy knock (restitution 0.3 instead of 0.8), half the spin and less looseness, so cars shove
- // each other and both keep going instead of bouncing apart
- const J=-(1+(isToy()?TOY.bumpE:.8))*rv/2;a.vx-=J*nx;a.vy-=J*ny;c.vx+=J*nx;c.vy+=J*ny;knock(a,nx,ny,J);knock(c,-nx,-ny,J);
+ // Toy (build 60): a bump is an event. A slightly softer knock than Refined (restitution 0.55 instead of 0.8, so the
+ // hitter keeps more speed), and a hard one pops both cars off the ground like two toy cars knocking together: they rock
+ // sideways in the air and land with a puff of dust. For the player: a short screen shake, a big spray of sparks and a crunch.
+ const T=isToy(),J=-(1+(T?TOY.bumpE:.8))*rv/2;a.vx-=J*nx;a.vy-=J*ny;c.vx+=J*nx;c.vy+=J*ny;knock(a,nx,ny,J);knock(c,-nx,-ny,J);
+ if(T&&J>TOY.hopJ){const v=Math.min(TOY.hop0+J*TOY.hop,TOY.hopMax);[[a,-1],[c,1]].forEach(([q,sg])=>{if(q.z>0)return;q.ha=q.gz+.1;q.z=.1;q.vz=v;q.g=TOY.hopG;q.hop=1;q.hv=v;q.hnx=nx*sg;q.hny=ny*sg});
+  if(a===player||c===player)shake=Math.max(shake,clamp(J/140,.35,1))}
  if(J>25&&clock-Math.max(a.bt,c.bt)>.15){a.bt=c.bt=clock;const mx=(a.x+c.x)/2,my=(a.y+c.y)/2,g=Math.max(a.gz,c.gz);
-  for(let k=0;k<clamp(J/10,4,16)&&parts.length<500;k++)parts.push({x:mx,y:my,z:g+6,g,vx:(a.vx+c.vx)/2+(Math.random()-.5)*220,vy:(a.vy+c.vy)/2+(Math.random()-.5)*220,vz:80+Math.random()*120,l:0,m:.25+Math.random()*.25,col:Math.random()<.5?'#ffd34a':'#fff3b0'});
-  if(a===player||c===player){thud(clamp(J/120,.3,1));if(navigator.vibrate)try{navigator.vibrate(Math.round(clamp(J/2,30,90)))}catch(e){}}}}}
+  const big=T?1.9:1;for(let k=0;k<clamp(J/10*big*big,4,16*big*big)&&parts.length<500;k++)parts.push({x:mx,y:my,z:g+6,g,vx:(a.vx+c.vx)/2+(Math.random()-.5)*220*big,vy:(a.vy+c.vy)/2+(Math.random()-.5)*220*big,vz:80*big+Math.random()*120*big,l:0,m:.25+Math.random()*.25,col:Math.random()<.5?'#ffd34a':'#fff3b0'});
+  if(a===player||c===player){thud(clamp(J/120,.3,1));if(T)crunch(clamp(J/150,.35,1));if(navigator.vibrate)try{navigator.vibrate(Math.round(clamp(J/2,30,90)))}catch(e){}}}}}
 function laps(c){if(c.fin!=null)return;while(Math.floor(c.dist/N)>c.laps&&c.dist>0){c.laps++;const lt=raceT-c.lapStart;c.lapT.push(lt);c.lapStart=raceT;
  if(c===player&&(best==null||lt<best)){best=lt;try{localStorage.setItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK,best)}catch(e){}}
  if(c.laps>=LAPS){c.fin=raceT;if(c===player)doneT=raceT;break}}}
@@ -667,6 +677,7 @@ function update(dt){clock+=dt;
   buzz(dt);
   if(player.boostT>0&&player.z==0&&Math.random()<.9){const c=player,fx=Math.cos(c.a),fy=Math.sin(c.a);parts.push({x:c.x-fx*22,y:c.y-fy*22,z:c.gz+5,g:c.gz,vx:c.vx*.5-fx*120+(Math.random()-.5)*40,vy:c.vy*.5-fy*120+(Math.random()-.5)*40,vz:20+Math.random()*30,l:0,m:.18+Math.random()*.12,col:Math.random()<.5?'#ff8a1e':'#ffd34a'})}
   if(state=='race'&&player.fin!=null&&(cars.every(c=>c.fin!=null)||raceT-doneT>7))state='done'}
+ shake=Math.max(0,shake-dt*4);
  parts=parts.filter(p=>(p.l+=dt)<p.m&&p.z>=p.g);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vz-=500*dt;p.z+=p.vz*dt});
  const zt=ZM=='auto'?ZA[0]-(ZA[0]-ZA[1])*clamp((sp(player)-90)/260,0,1):ZM;zc+=(zt-zc)*Math.min(1,dt*(zt<zc?2.2:1));
  const ahead=state=='menu'?0:.3+.15*(zc-1);cam.x+=(player.x+player.vx*ahead-cam.x)*Math.min(1,dt*4);cam.y+=(player.y+player.vy*ahead-cam.y)*Math.min(1,dt*4);
@@ -721,7 +732,9 @@ function draw(){
   else if(o.t=='board')sc.drawImage(SPR.board,px-35,py-39)}
  parts.forEach(p=>{const l=1-p.l/p.m;sc.fillStyle=p.col;sc.globalAlpha=Math.min(1,l*2);sc.fillRect(Math.round(sx(p.x,p.y)-ox),Math.round(sy(p.x,p.y,p.z)-oy),2,2)});sc.globalAlpha=1;
  // zoom: show the part of the low-res scene around the camera; zk>1 crops in
- const zk=Math.max(1,zc/ZB()),qw=LW/zk,qh=LH/zk,qx=Math.round(clamp(sx(cam.x,cam.y)-ox-qw/2,0,LW-qw)),qy=Math.round(clamp(sy(cam.x,cam.y,cam.z)-oy-8-qh/2,0,LH-qh));
+ const zk=Math.max(1,zc/ZB()),qw=LW/zk,qh=LH/zk;let qx=Math.round(clamp(sx(cam.x,cam.y)-ox-qw/2,0,LW-qw)),qy=Math.round(clamp(sy(cam.x,cam.y,cam.z)-oy-8-qh/2,0,LH-qh));
+ // screen shake (Toy bumps): the view jolts by up to 3 low-res pixels for a quarter of a second
+ if(shake>0){const m=3*shake;qx=clamp(qx+Math.round((Math.random()*2-1)*m),0,LW-qw);qy=clamp(qy+Math.round((Math.random()*2-1)*m),0,LH-qh)}
  ctx.drawImage(scr,qx,qy,qw,qh,0,0,cv.width,cv.height);ox+=qx;oy+=qy;const PXe=PX*zk;
  // HUD in full resolution
  ctx.setTransform(dpr,0,0,dpr,0,0);
