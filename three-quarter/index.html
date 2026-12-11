@@ -90,7 +90,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 58</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 59</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -476,7 +476,7 @@ const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={g
 // Handling (build 54): 'toy' (default) drives like a Matchbox car: top speed almost at once, the same grip on road and kerbs
 // in every scene, quick steering from low speed, and the rear steps out by itself in hard turns. 'refined' is builds 16 to 53.
 let HDL='toy';try{if(localStorage.getItem('skidracer34.handling')==='refined')HDL='refined'}catch(e){}
-const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1,rub:.45,scrape:3,stall:.4,stallGas:.25},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
+const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1,rub:.45,scrape:3,stall:.4,stallGas:.25,bumpE:.3,bumpSpin:.5,bumpLoose:.45},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
 const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));
  if(isToy())return l<=HW+KERB?TOY.road:TOY.run;return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
@@ -625,12 +625,14 @@ function phys(c,dt){
 // car-to-car hits: cars are pushed apart with a lively rebound, spun by where they were hit along their length,
 // and loosened so they slide off. Hard hits throw sparks and, for the player, thud and buzz.
 const BR=17,CS=1.15; // CS: cars are drawn 15% bigger than their collision size
-function knock(c,nx,ny,J){const fx=Math.cos(c.a),fy=Math.sin(c.a),u=fx*nx+fy*ny,cr=fx*ny-fy*nx;
- c.a=wrapA(c.a+clamp(-u*cr*J*.0065,-.5,.5)+(Math.random()-.5)*Math.min(.15,J*.0006));c.loose=Math.max(c.loose,clamp(J/170,0,.9))}
+function knock(c,nx,ny,J){const fx=Math.cos(c.a),fy=Math.sin(c.a),u=fx*nx+fy*ny,cr=fx*ny-fy*nx,T=isToy(),k=T?TOY.bumpSpin:1;
+ c.a=wrapA(c.a+clamp(-u*cr*J*.0065*k,-.5*k,.5*k)+(Math.random()-.5)*Math.min(.15*k,J*.0006*k));c.loose=Math.max(c.loose,clamp(J/170,0,T?TOY.bumpLoose:.9))}
 function bump(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],c=cars[j];if(Math.abs(a.gz+a.z-c.gz-c.z)>22)continue;
  const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>=BR*2||d==0)continue;const nx=dx/d,ny=dy/d,p=(BR*2-d)/2;a.x-=nx*p;a.y-=ny*p;c.x+=nx*p;c.y+=ny*p;
  const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv>=0)continue;
- const J=-1.8*rv/2;a.vx-=J*nx;a.vy-=J*ny;c.vx+=J*nx;c.vy+=J*ny;knock(a,nx,ny,J);knock(c,-nx,-ny,J);
+ // Toy (build 59): a less springy knock (restitution 0.3 instead of 0.8), half the spin and less looseness, so cars shove
+ // each other and both keep going instead of bouncing apart
+ const J=-(1+(isToy()?TOY.bumpE:.8))*rv/2;a.vx-=J*nx;a.vy-=J*ny;c.vx+=J*nx;c.vy+=J*ny;knock(a,nx,ny,J);knock(c,-nx,-ny,J);
  if(J>25&&clock-Math.max(a.bt,c.bt)>.15){a.bt=c.bt=clock;const mx=(a.x+c.x)/2,my=(a.y+c.y)/2,g=Math.max(a.gz,c.gz);
   for(let k=0;k<clamp(J/10,4,16)&&parts.length<500;k++)parts.push({x:mx,y:my,z:g+6,g,vx:(a.vx+c.vx)/2+(Math.random()-.5)*220,vy:(a.vy+c.vy)/2+(Math.random()-.5)*220,vz:80+Math.random()*120,l:0,m:.25+Math.random()*.25,col:Math.random()<.5?'#ffd34a':'#fff3b0'});
   if(a===player||c===player){thud(clamp(J/120,.3,1));if(navigator.vibrate)try{navigator.vibrate(Math.round(clamp(J/2,30,90)))}catch(e){}}}}}
