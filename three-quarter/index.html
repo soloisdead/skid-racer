@@ -89,7 +89,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 43</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 44</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -152,7 +152,7 @@ const CIRCUITS={fig8:{name:'Figure 8',W:2500,H:1900,cp:[[432,1120],[430,800],[56
    mp=q=>{const [x,y]=toMap(q);return [x-mx,y-my]},cp=raw.map(([x,y])=>[x-mx,y-my]);
   return {name:'Crossroads',W:Math.round(Math.max(...cp.map(p=>p[0]))+M),H:Math.round(Math.max(...cp.map(p=>p[1]))+M),cp,start:mp([650*Math.cos(al),-650*Math.sin(al)]),jump:mp([520*Math.cos(al),520*Math.sin(al)]),kicker:true,loose:{a:mp(P[lR.c0]),b:mp(P[lR.c1])},
    plateau:{up:[mp([-260*Math.cos(al),-260*Math.sin(al)]),mp([-420*Math.cos(al),-420*Math.sin(al)])],top:8,topL:42,topG:950,crest:mp(P[mL]),foot:mp(P[mL+5]),h:30,lip:12,lipL:42,g:900},
-   banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,trees:70,flare:110,flareJoin:30}})()};
+   banks:BS.map(k=>({...k,a:mp(k.a),b:mp(k.b)})),bank:null,bridge:null,xing:true,trees:70,flare:110,flareJoin:30}})()};
 let TK='fig8';try{const v=localStorage.getItem('skidracer34.circuit');if(CIRCUITS[v])TK=v}catch(e){}
 const TD=CIRCUITS[TK];
 const W=Math.round(TD.W*MS),H=Math.round(TD.H*MS),HW=TW,KERB=12,CR=13,LAPS=3,SC=.7,TH=22*Math.PI/180,KY=Math.sin(TH),KZ=Math.cos(TH),YAW=45*Math.PI/180,CY=Math.cos(YAW),SY=Math.sin(YAW);
@@ -360,10 +360,14 @@ function paint(){
  across(0,()=>{for(let r=0;r<2;r++)for(let c=0;c<16;c++){g.fillStyle=(r+c)%2?'#151515':'#f6f6f6';g.fillRect(-12+r*12,-HW+c*HW/8,12,HW/8)}});
  for(let n=1;n<=4;n++)across((N-4*n-1)%N,()=>{g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=3;const o=n%2?-32:32;g.beginPath();g.moveTo(10,o-16);g.lineTo(-14,o-16);g.lineTo(-14,o+16);g.lineTo(10,o+16);g.stroke()});
  // pale painted arrows on the road before each corner, pointing the way through it
+ const arrow=(k,lane,r)=>{g.save();g.translate(S[k][0]+NV[k][0]*HW*lane,S[k][1]+NV[k][1]*HW*lane);g.rotate(ANG[k]+r);g.fillStyle='#d2d0ee';g.beginPath();
+  [[20,0],[4,-13],[4,-5],[-18,-5],[-18,5],[4,5],[4,13]].forEach(([u,v],n)=>n?g.lineTo(u,v):g.moveTo(u,v));g.fill();g.restore()};
  for(let i=0;i<N;i++){if(!(Math.abs(CK[i])>.5&&Math.abs(CK[(i-1+N)%N])<=.5)||PL[i]>1)continue;const sd=Math.sign(CK[i]);
   for(const back of [12]){const k=(i-back+N)%N;if(nearE(k)||BK[k]>.15||nearJ(k)||k<6||k>N-24)continue;
-   for(const lane of [-.42,.42]){g.save();g.translate(S[k][0]+NV[k][0]*HW*lane,S[k][1]+NV[k][1]*HW*lane);g.rotate(ANG[k]+sd*.3);g.fillStyle='#d2d0ee';g.beginPath();
-    [[20,0],[4,-13],[4,-5],[-18,-5],[-18,5],[4,5],[4,13]].forEach(([u,v],n)=>n?g.lineTo(u,v):g.moveTo(u,v));g.fill();g.restore()}}}
+   for(const lane of [-.42,.42])arrow(k,lane,sd*.3)}}
+ // at an at-grade crossing, straight arrows on both roads point the race direction through it
+ if(TD.xing){let xa=0,xb=0,bd=1e18;for(let i=0;i<N;i++)for(let k=i+31;k<N;k++){if(N-(k-i)<=30)continue;const d=(S[i][0]-S[k][0])**2+(S[i][1]-S[k][1])**2;if(d<bd){bd=d;xa=i;xb=k}}
+  for(const x of [xa,xb])for(const o of [-14,-7])for(const lane of [-.42,.42])arrow((x+o+N)%N,lane,0)}
  if(J>=0&&!KICK)across(J,()=>{g.fillStyle='rgba(30,15,5,.55)';g.fillRect(14,-HW,14,HW*2);g.fillStyle='#c9965a';g.fillRect(-24,-HW,40,HW*2);g.fillStyle='#e2b678';g.fillRect(4,-HW,12,HW*2);g.fillStyle='rgba(90,55,20,.55)';for(let y=-HW;y<HW;y+=12)g.fillRect(-24,y,40,2)});
  g.setTransform(1,0,0,1,0,0);g.fillStyle=g.createPattern(dith,'repeat');
  if(HASBR){const lx=-LV[0]/LV[2],ly=-LV[1]/LV[2],ed=[];for(let k=-SPAN;k<=SPAN;k++){const i=(XI+k+N)%N;ed.push([S[i][0]+NV[i][0]*(HW+KERB)+lx*E[i],S[i][1]+NV[i][1]*(HW+KERB)+ly*E[i]])}
@@ -451,7 +455,7 @@ const NAMES=['You','Bolt','Mango','Fern'];
 let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0},parts=[],ready=false,clock=0;
 try{best=parseFloat(localStorage.getItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK))||null}catch(e){}
 function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=(i%2?32:-32)*WK;
- return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
+ return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,ri:k,off:false,wwN:0,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
  gz:0,gzp:0,gvp:0,ha:0,g:1150,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
  player=cars[0];cam.x=player.x;cam.y=player.y;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
@@ -509,9 +513,19 @@ function sound(){if(!ac||!player)return;const t=ac.currentTime,s=sp(player),on=!
 /* ---------- simulation ---------- */
 const sp=c=>Math.hypot(c.vx,c.vy);
 function track(c){let bi=c.idx,bd=1e18;for(let j=-12;j<=24;j++){const i=(c.idx+j+N)%N,d=(S[i][0]-c.x)**2+(S[i][1]-c.y)**2;if(d<bd){bd=d;bi=i}}
- if(bd>200*200)bi=nearestFull(c.x,c.y);let dl=bi-c.idx;if(dl<-N/2)dl+=N;if(dl>N/2)dl-=N;
+ if(bd>200*200)bi=nearestFull(c.x,c.y);
+ // At-grade crossings (TD.xing): the player's car may turn onto the other road. It switches to it once that road is
+ // clearly closer (25 units), so driving straight over keeps the road it is on; walls, surface and height then follow it.
+ if(TD.xing&&c===cars[0]){let gi=0,gd=1e18;for(let i=0;i<N;i++){const d=(S[i][0]-c.x)**2+(S[i][1]-c.y)**2;if(d<gd){gd=d;gi=i}}
+  let gap=Math.abs(gi-bi);gap=Math.min(gap,N-gap);if(gap>30&&Math.sqrt(gd)+25<Math.sqrt(bd)&&Math.abs(E[gi]-E[bi])<1&&PL[gi]<.5&&PL[bi]<.5)bi=gi}
+ let dl=bi-c.idx;if(dl<-N/2)dl+=N;if(dl>N/2)dl-=N;
  if(c.z==0&&c.idx<J&&bi>=J&&dl>0&&dl<10){const vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);if(vf>140){c.ha=Math.max(c.gz,KICK?E[J]:0)+.1;c.z=.1;if(KICK){c.vz=vf*KLIP;c.g=480}else{c.vz=vf*.55;c.g=1150}}}
- c.idx=bi;c.dist+=dl;return (c.x-S[bi][0])*NV[bi][0]+(c.y-S[bi][1])*NV[bi][1]}
+ c.idx=bi;
+ // Race progress follows the route (ri). The player's progress pauses while off it (taken the other road at a crossing)
+ // and resumes on getting back onto it near where they left. WRONG WAY shows while off the route or driving backwards.
+ if(c===cars[0]){let dr=bi-c.ri;if(dr<-N/2)dr+=N;if(dr>N/2)dr-=N;if(Math.abs(dr)<=12){c.dist+=dr;c.ri=bi;c.off=false}else c.off=true;
+  const t=TV(bi);c.wwN=c.off||c.vx*t[0]+c.vy*t[1]<-40?c.wwN+1:0}else{c.dist+=dl;c.ri=bi}
+ return (c.x-S[bi][0])*NV[bi][0]+(c.y-S[bi][1])*NV[bi][1]}
 function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
  const ln=c.lane+OS[t]*BK[t]*42*WK,tx=S[t][0]+NV[t][0]*ln,ty=S[t][1]+NV[t][1]*ln,diff=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);
  c.steer=clamp(diff*2.4,-1,1);
@@ -671,6 +685,7 @@ function draw(){
   cars.slice().reverse().forEach(c=>{ctx.fillStyle=c.col;ctx.fillRect(mx+(PRX(c.x,c.y)-mx0)*ms-3,my+(PRY(c.x,c.y)-my0)*ms*KY-3,c===player?7:5,c===player?7:5)})}
  const big=`${Math.round(clamp(cw/16,28,64))}px ${PF}`;
  if(state=='count'||(state=='race'&&raceT<.8)){const t=state=='race'?'GO!':String(Math.min(3,Math.ceil(cd)));ctx.textAlign='center';ctx.font=big;ctx.fillStyle='rgba(20,14,10,.85)';ctx.fillText(t,cw/2+4,ch*.42+4);ctx.fillStyle=state=='race'?'#5fd16b':'#f6d33c';ctx.fillText(t,cw/2,ch*.42);ctx.textAlign='left'}
+ if(state=='race'&&player.fin==null&&player.wwN>160&&(raceT*3|0)%2==0){ctx.textAlign='center';ctx.font=`${small?14:20}px ${PF}`;ctx.fillStyle='rgba(20,14,10,.85)';ctx.fillText('WRONG WAY',cw/2+2,ch*.3+2);ctx.fillStyle='#ff4a2e';ctx.fillText('WRONG WAY',cw/2,ch*.3);ctx.textAlign='left'}
  if(state=='race'&&player.fin!=null){ctx.textAlign='center';ctx.font=`${small?14:20}px ${PF}`;ctx.fillStyle='#f6d33c';ctx.fillText('FINISHED '+ord(pos).toUpperCase(),cw/2,ch*.3);ctx.textAlign='left'}
  const T=`${small?13:18}px ${PF}`,f=`${small?13:15}px Rubik,sans-serif`,touch=matchMedia('(pointer:coarse)').matches;
  if(state=='menu')panel([['SKID RACER',T,'#d8321e'],['3 laps against Bolt, Mango and Fern',f],[touch?(HAND=='R'?'Drag right to aim, hold left to drift':'Drag left to aim, hold right to drift'):'Gas is automatic: arrows steer, Space to drift',f],['',f],[touch?'Tap to start':'Press Enter or click to start',`600 ${small?14:16}px Rubik,sans-serif`,'#f6d33c']]);
