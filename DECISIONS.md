@@ -114,7 +114,7 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 **11 December 2026, the owner (builds 43 and 44, Crossroads):**
 - Free driving works: you can drive anywhere on the track now. WRONG WAY shows when driving against the race direction and goes away on turning back. Laps count correctly as far as seen.
 - Loose dirt (build 43) doesn't do much: hardly noticed. Owner's call: remove it (build 45).
-- Driving at the kicker the wrong way, you could drive up it and fly just like the right way. It should stop you like a wall. Build 45: the lip is a wall from behind. Not playtested yet.
+- Driving at the kicker the wrong way, you could drive up it and fly just like the right way. It should stop you like a wall. Build 45: the lip is a wall from behind. Played: it stops you when driving at it backwards.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open
