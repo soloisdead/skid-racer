@@ -101,7 +101,11 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 
 **10 December 2026, the owner (build 39, Crossroads):**
 - The hop at the top of the climb feels good and the landing is easy.
-- The last jump maybe doesn't add as much fun: the jumps need variation of some kind. Owner chose: the drop-off should land into a corner (build 40). Not playtested yet.
+- The last jump maybe doesn't add as much fun: the jumps need variation of some kind. Owner chose: the drop-off should land into a corner (build 40).
+
+**11 December 2026, the owner (build 40, Crossroads):**
+- Landing the drop-off into the corner is fun. You can set the car up before the lip by angling it; braking isn't needed at all.
+- The drop edge is hard to see: on the very first lap it isn't recognisable, only after it has happened once.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open
