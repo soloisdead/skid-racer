@@ -1,7 +1,7 @@
 # Skid Racer: prototype decisions
 
 What the prototypes have settled, what is still open, and a first cut at the MVP scope.
-Last updated 10 December 2026 (3/4 view, build 40).
+Last updated 10 December 2026 (3/4 view, build 41).
 
 **Prototype** means answering risky questions cheaply; the code may be thrown away.
 **MVP** means the smallest real game we would let other people play.
@@ -40,7 +40,7 @@ These were chosen by playing the prototypes, or confirmed after trying the alter
 | --- | --- | --- | --- |
 | **Figure 8** (builds 1 to 26) | Spread out, with a crossover bridge, a banked horseshoe and a jump. Most of the screen is sand around one piece of road. | about 22.7 s | The reference: liked the flow in build 24. |
 | **Paperclip** (build 26) | Four legs stacked down the screen, joined by hairpins (one banked), so two or three pieces of track are on screen at once. | about 22.6 s | Not commented on yet. |
-| **Crossroads** (builds 28 to 40) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends, a kicker ramp and a raised left loop with a drop-off jump. | about 21.3 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. Whoops tried and dropped; the drop-off jump off the raised loop is good. |
+| **Crossroads** (builds 28 to 41) | A plain flat figure of eight made to look like a Skidmarks track on screen: an at-grade crossing with four pointed islands, a fast loop and a tighter one, corners that flare out wide on the outside, gently banked loop ends, a kicker ramp and a raised left loop with a drop-off jump. | about 21.3 s | The one most shaped by the owner: "not bad", then flared corners, banking and a bigger jump on request. Raced with the banking and jump: enjoyed it. Whoops tried and dropped; the drop-off jump off the raised loop is good. |
 
 Decide which circuit style fills the screen best and how many circuits (and which) go into the MVP.
 
@@ -105,7 +105,7 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 
 **11 December 2026, the owner (build 40, Crossroads):**
 - Landing the drop-off into the corner is fun. You can set the car up before the lip by angling it; braking isn't needed at all.
-- The drop edge is hard to see: on the very first lap it isn't recognisable, only after it has happened once.
+- The drop edge is hard to see: on the very first lap it isn't recognisable, only after it has happened once. Build 41 paints the lip and the top of the drop as a red-and-white chequered band across the road (wide, unlike the thin black-and-white start line). Not playtested yet.
 - Raised left loop (build 37): clearly reads as higher ground. The drop-off jump is good: it lands along the line the car is travelling, so it's easy to follow. The climb is OK but doesn't feel special or add much fun.
 
 ## Still open
