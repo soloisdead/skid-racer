@@ -153,7 +153,7 @@ Plan for Toy, one build each, playtesting in between (proposed 11 Dec, order can
 **11 December 2026, the owner (build 56, Toy):**
 - Doesn't like the bouncing walls. Hitting a wall at a shallow angle even feels as if the car speeds up along it, like the metal ball in a pinball machine. Measured: holding the aim into the wall, the car sprang off, its nose swung along the wall, and the strong Toy acceleration pulled it back up towards top speed while it slid along the wall (at 20°: 437 rising to 446; Refined scrubs from 358 to 307). Build 57 puts the walls back as they were (the same in both handlings). Bouncy walls are off the plan.
 - Owner's call: hitting a wall should be a punishment.
-- Then: the current wall isn't punishing enough in Toy: you can slide along a wall at high speed (the wall only took a little speed off each touch, and Toy's acceleration put it straight back). Build 58 (Toy only): wall friction (each touch takes speed off along the wall in proportion to how hard it hit), a scrape while touching, and little gas for 0.4 s after a touch. Sliding along a wall at 20° now drops you from 470 to about 330 at once (build 57: kept about 410 to 440). Not played yet.
+- Then: the current wall isn't punishing enough in Toy: you can slide along a wall at high speed (the wall only took a little speed off each touch, and Toy's acceleration put it straight back). Build 58 (Toy only): wall friction (each touch takes speed off along the wall in proportion to how hard it hit), a scrape while touching, and little gas for 0.4 s after a touch. Sliding along a wall at 20° now drops you from 470 to about 330 at once (build 57: kept about 410 to 440). Played by the owner: satisfied with the wall punishment.
 
 ## Still open
 
