@@ -1,7 +1,7 @@
 # Skid Racer: prototype decisions
 
 What the prototypes have settled, what is still open, and a first cut at the MVP scope.
-Last updated 11 December 2026 (3/4 view, build 55).
+Last updated 11 December 2026 (3/4 view, build 56).
 
 **Prototype** means answering risky questions cheaply; the code may be thrown away.
 **MVP** means the smallest real game we would let other people play.
@@ -48,10 +48,10 @@ Decide which circuit style fills the screen best and how many circuits (and whic
 
 | Handling | What it is | Lap (computer, Fig 8 / Paperclip / Crossroads) | Owner's view so far |
 | --- | --- | --- | --- |
-| **Toy** (default, build 54) | Skidmarks' Matchbox-car feel, built up a step at a time. Build 54: top speed almost at once, faster, the same grip everywhere, quick steering, slides by itself in hard turns. | about 18.7 / 18.7 / 16.8 s | Not played yet. |
+| **Toy** (default, build 54) | Skidmarks' Matchbox-car feel, built up a step at a time. Build 54: top speed almost at once, faster, the same grip everywhere, quick steering, slides by itself in hard turns. | about 18.7 / 18.7 / 16.8 s | Build 54 on iPhone: the controls are more fun, snappier, and match the speed of the car. |
 | **Refined** (builds 16 to 53) | Grip that differs by surface and scene, drifts you set up with Drift, a boost charged by sliding, lines that reward precision. Kept exactly as it was. | about 22.7 / 22.6 / 21.1 s | Fun, but "a refined driving experience", not Skidmarks (build 53 playtest). |
 
-Plan for Toy, one build each, playtesting in between (proposed 11 Dec, order can change): (54) speed, steering and grip; (55) bouncy walls and kerb walls: bounce off at an angle, losing little speed; (56) bouncy car bumps: a harder knock that pushes cars apart and keeps them going, less spin and looseness; (57) Drift and boost: a quick flick that swings the tail out, no boost meter to charge; (58) tune the computer cars for Toy (bumping each other, catch-up). Then decide which handling stays.
+Plan for Toy, one build each, playtesting in between (proposed 11 Dec, order can change; build 55 was a WRONG WAY fix): (54) speed, steering and grip; (56) bouncy walls and kerb walls: bounce off at an angle, losing little speed; (57) bouncy car bumps: a harder knock that pushes cars apart and keeps them going, less spin and looseness; (58) Drift and boost: a quick flick that swings the tail out, no boost meter to charge; (59) tune the computer cars for Toy (bumping each other, catch-up). Then decide which handling stays.
 
 **Look:** the Skidmarks-style look (build 27: faceted, dithered ground and road; thin white edge lines; kerbs only on the inside of corners; raised kerb walls on the outside; arrows before corners; four scenes) has been the only look since build 27, made from the 48 Skidmarks screenshots the owner sent on 10 Dec, with original art only. The owner has kept building on it but hasn't said yet that it is settled. Still unbuilt from the screenshots: a dot-matrix scoreboard, marquee tents and yellow-and-black chevron signs. The old look (build 26) is in git history (commit a2ca442) if a side-by-side is needed.
 
@@ -75,6 +75,7 @@ Plan for Toy, one build each, playtesting in between (proposed 11 Dec, order can
 - Paperclip: legs run left to right on screen (the long, clear direction), 340, 360 and 400 apart centre to centre, joined by hairpins of radius 170 (A, banked), 180 (B) and 200 (C). No curve is tighter than radius 150 and no two legs come closer than 295, so there is a gap of at least 50 between the kerbs. Tall trees are kept out of the gaps between legs so they don't hide the leg behind. Lap about 7,800 units, like Figure 8.
 - Crossroads: two straight legs crossing at 76° (map units); right loop legs 1000 with corners of radius 250, left loop legs 840 with radius 190, each with a short end straight. Lap about 7,200 units. Corner flare up to 110 on the outside, joined across each end straight (30 samples) and eased over 20. Loop ends banked to 26 (build 49 tried 55 on the plateau). Kicker 520 from the crossing on the straight back into it: a flat straight slope, 40 high over 7 samples (98 units; build 35, it was curved); cars leave along the slope with gravity 480 (normally 1150): about 0.8 s in the air, peak about 58, landing about 280 on. No bounce on landing. Plateau (builds 37, 46 and 47): the left loop end 60 up (30 until build 46); drive up 220 to 480 out on the out leg, level round the first corner and the end straight, drive down from the start of the second corner to halfway along the return leg (840 units since build 50; 420 before); both slopes smoothstep, no lift-off (build 46; builds 37 to 45 had a hop and a drop-off jump). Infield raised with a cliff across the island.
 - Toy handling (build 54): road and kerbs top speed 480, grip 3.5, the same in every scene; runoff 400, grip 3.4, drag 0.8; acceleration 1100 (Refined 420); turn 3.4 from speed 50 (Refined 2.75 from 120, easing 22% at top speed); steering response 12 with Point, 8 on keys (Refined 7); auto-slide: looseness up to 0.45 × steering, from speed 200 to full at 400; no extra grip loss while sliding (Refined 30%). Computer cars' corner speeds scale with Toy grip (3.5/4.2) and top speed 480. Jumps: the Crossroads kicker about 0.9 s in the air, peak about 71, landing about 380 on (Refined 0.75 s, 57, about 240 on); the Figure 8 jump lands about 80 further on.
+- Toy walls (build 56): restitution 0.6 (Refined 0.25 and 1% speed lost), nose turned 60% of the way to the new direction of travel (up to 0.7 rad; Refined 35% towards the wall, up to 0.2), looseness 0.2 to 0.6 by how hard the hit was, thud and buzz above 110 into the wall. Hits at speed 450 (`tools/walls.js`, Figure 8): 35° lowest about 380, back to 90% in 0.2 s; 70° lowest about 250, back in about 0.9 s (Refined: 260 and 2 s; a dead stop).
 - Computer cars: about 22.4 to 23.3 seconds a lap on Figure 8 and Paperclip, about 20.6 to 21.6 on Crossroads, with mild catch-up for cars that fall behind.
 
 ## Playtest notes
@@ -147,6 +148,9 @@ Plan for Toy, one build each, playtesting in between (proposed 11 Dec, order can
 
 **11 December 2026, the owner (build 54, Crossroads, Toy):**
 - Bug: after jumping off the wooden ramp and landing on one side of the crossing, then driving on along the race route, WRONG WAY showed although the car was going the right way. Cause: Toy throws the car further, so it can land at the crossing. Landing slightly off-line, it was nearer the other road, so the game counted it as off the route, and only took it back if it rejoined within 12 samples of where it left. By then it had driven past that point, so WRONG WAY stayed on (up to about 4 s, reproduced at 4 of 7 landing angles). Build 55: on circuits with a crossing, race progress follows the route road itself (the nearest route sample from 12 behind to 40 ahead), whichever road the walls follow, and the car is off the route only once it is clearly off that road. WRONG WAY still shows when driving backwards or turning onto the other road. Played by the owner: fixed.
+- Build 54/55 on iPhone, Toy: "controls are more fun now": snappier, and the steering matches the speed of the car.
+
+**11 December 2026, build 56 (not played yet):** Toy walls and kerb walls are bouncy: you spring off, keep going and slide away, with a thud. Lap times unchanged (the computer cars and the Point bot rarely touch walls). To check on the phone: does bouncing off feel like a toy, too springy, or not enough?
 
 ## Still open
 
