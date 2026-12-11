@@ -90,7 +90,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 57</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 58</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -476,7 +476,7 @@ const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={g
 // Handling (build 54): 'toy' (default) drives like a Matchbox car: top speed almost at once, the same grip on road and kerbs
 // in every scene, quick steering from low speed, and the rear steps out by itself in hard turns. 'refined' is builds 16 to 53.
 let HDL='toy';try{if(localStorage.getItem('skidracer34.handling')==='refined')HDL='refined'}catch(e){}
-const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
+const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1,rub:.45,scrape:3,stall:.4,stallGas:.25},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
 const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));
  if(isToy())return l<=HW+KERB?TOY.road:TOY.run;return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
@@ -484,7 +484,7 @@ let cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,y:0,z:0}
 try{best=parseFloat(localStorage.getItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK))||null}catch(e){}
 function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=(i%2?32:-32)*WK;
  return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,ri:k,off:false,wwN:0,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
- gz:0,gzp:0,gvp:0,ha:0,g:1150,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0}});
+ gz:0,gzp:0,gvp:0,ha:0,g:1150,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0,wallT:0}});
  player=cars[0];cam.x=player.x;cam.y=player.y;cam.z=0;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
 const sceneBtn=document.getElementById('scene'),sceneLabel=()=>sceneBtn.innerHTML='<i class="pre">Scene: </i>'+TS.name;
@@ -576,7 +576,7 @@ function phys(c,dt){
  else{const sf=surfAt(c);
   // Drift (handbrake) keeps the power on unless braking, so a single thumb can go Gas -> Drift without the car dying
   const gas=c.thr?c.thr:c.hb&&!c.brk?.85:0;
-  const T=isToy();if(gas)vf+=(T?TOY.acc:420)*gas*(1-vf/sf.max)*dt;
+  const T=isToy();if(c.wallT>0)c.wallT-=dt;if(gas)vf+=(T?TOY.acc*(c.wallT>0?TOY.stallGas:1):420)*gas*(1-vf/sf.max)*dt;
   if(c.brk){if(vf>25)vf-=700*dt;else vf=Math.max(vf-320*dt,-150)}
   if(!gas&&!c.brk||sf!==ROAD())vf-=vf*sf.drag*dt*(gas?.5:1);
   if(c.hb)vf-=vf*.15*dt;
@@ -607,9 +607,12 @@ function phys(c,dt){
  lim+=wx(c.idx,Math.sign(d));if(RW[c.idx]&&Math.sign(d)==RW[c.idx])lim=Math.min(lim,RW0-10+wx(c.idx,RW[c.idx]));
  if(Math.abs(d)>lim){const s=Math.sign(d),nx=NV[c.idx][0]*s,ny=NV[c.idx][1]*s,pen=Math.abs(d)-lim;c.x-=nx*pen;c.y-=ny*pen;
   const vn=c.vx*nx+c.vy*ny;if(vn>0){
-   // Walls are the same in both handlings. Build 56 tried bouncy walls for Toy (springing off, nose swung along the wall):
-   // the owner didn't like it, it felt like a pinball speeding up along the wall. Build 57 put this back.
+   // Build 56 tried bouncy walls for Toy (springing off, nose swung along the wall): the owner didn't like it, it felt like
+   // a pinball speeding up along the wall. A wall hit is a punishment: since build 58 a Toy car against a wall loses speed along it in
+   // proportion to how hard it hit (friction), scrapes off more while it touches, and has little gas for a moment after each touch, so it can't slide along a wall at speed.
    c.vx-=1.25*vn*nx;c.vy-=1.25*vn*ny;c.vx*=.99;c.vy*=.99;
+   if(isToy()){const tx=-ny,ty=nx,vt=c.vx*tx+c.vy*ty,cut=Math.min(Math.abs(vt),TOY.rub*1.25*vn)*Math.sign(vt),f=Math.exp(-TOY.scrape*dt);
+    c.vx=(c.vx-cut*tx)*f;c.vy=(c.vy-cut*ty)*f;c.wallT=TOY.stall}
    const tx=-ny,ty=nx,al=c.vx*tx+c.vy*ty>=0?1:-1,df=wrapA(Math.atan2(ty*al,tx*al)-c.a);if(Math.abs(df)<2.3)c.a=wrapA(c.a+clamp(df*.35,-.2,.2));
    if(vn>110)clods(c,8,'#f2eee6')}}
  const l=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1];const es=eSlope(c.idx)+pSl(c.idx),tv=TV(c.idx);{const t=TV(c.idx),al=(c.x-S[c.idx][0])*t[0]+(c.y-S[c.idx][1])*t[1];c.gz=hAt(c.idx,l)+eAt(c)+plS(c.idx*14+al)}c.gs=gAt(c.idx,l);c.gx=c.gs*NV[c.idx][0]+es*tv[0];c.gy=c.gs*NV[c.idx][1]+es*tv[1];
