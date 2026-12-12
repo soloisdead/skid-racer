@@ -90,7 +90,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 61</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 62</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -476,7 +476,7 @@ const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={g
 // Handling (build 54): 'toy' (default) drives like a Matchbox car: top speed almost at once, the same grip on road and kerbs
 // in every scene, quick steering from low speed, and the rear steps out by itself in hard turns. 'refined' is builds 16 to 53.
 let HDL='toy';try{if(localStorage.getItem('skidracer34.handling')==='refined')HDL='refined'}catch(e){}
-const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1,rub:.45,scrape:3,stall:.4,stallGas:.25,bumpE:.55,bumpSpin:1,bumpLoose:.7,hopJ:30,hop0:80,hop:1.6,hopMax:300,hopG:1000,hopTilt:.35,wallHopMin:80,wallHop:.6,wallHopMax:220},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
+const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1,rub:.45,scrape:3,stall:.4,stallGas:.25,bumpE:.55,bumpSpin:1,bumpLoose:.7,hopJ:30,hop0:80,hop:1.6,hopMax:300,hopG:1000,hopTilt:.35,wallHopMin:80,wallHop:.6,wallHopMax:220,asideMin:40,asideKeep:.45,asidePush:1.25,hitSpin:.4,slew:3,slewFade:4.5},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
 const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));
  if(isToy())return l<=HW+KERB?TOY.road:TOY.run;return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
@@ -484,7 +484,7 @@ let shake=0,cars=[],player,state='menu',cd=0,raceT=0,doneT=0,best=null,cam={x:0,
 try{best=parseFloat(localStorage.getItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK))||null}catch(e){}
 function setup(){cars=NAMES.map((name,i)=>{const k=(N-4*(i+1)-1)%N,o=(i%2?32:-32)*WK;
  return {name,m:MODELS[i],col:MODELS[i][4].col,x:S[k][0]+NV[k][0]*o,y:S[k][1]+NV[k][1]*o,a:ANG[k],vx:0,vy:0,z:0,vz:0,idx:k,ri:k,off:false,wwN:0,dist:k-N,laps:0,lapStart:0,lapT:[],fin:null,
- gz:0,gzp:0,gvp:0,ha:0,g:1150,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0,wallT:0,hop:0,hnx:0,hny:0,hv:0}});
+ gz:0,gzp:0,gvp:0,ha:0,g:1150,gx:0,gy:0,gs:0,steer:0,thr:0,brk:0,hb:0,ai:i>0,skill:[1,.93,.9,.87][i],lane:(i-1.5)*16*WK,stuck:0,rev:0,rb:1,wl:null,slip:0,loose:0,bt:0,pb:false,chg:0,boostT:0,boostK:0,wallT:0,hop:0,hnx:0,hny:0,hv:0,yaw:0}});
  player=cars[0];cam.x=player.x;cam.y=player.y;cam.z=0;parts=[];G.drawImage(gbase,0,0)}
 function startRace(){if(!ready)return;setup();state='count';cd=3.2;raceT=0;cv.focus()}
 const sceneBtn=document.getElementById('scene'),sceneLabel=()=>sceneBtn.innerHTML='<i class="pre">Scene: </i>'+TS.name;
@@ -576,7 +576,9 @@ function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
  if(c.rev>0){c.rev-=dt;c.thr=0;c.brk=1;c.hb=0;c.steer=-c.steer}}
 function phys(c,dt){
  const fx=Math.cos(c.a),fy=Math.sin(c.a),rx=-fy,ry=fx;let vf=c.vx*fx+c.vy*fy,vr=c.vx*rx+c.vy*ry;
- if(c.wallT>0)c.wallT-=dt;// the gas cut after a wall touch runs down in the air too (a wall hop, build 61)
+ if(c.wallT>0)c.wallT-=dt;
+ // a knocked-aside car keeps turning for a moment (yaw, build 62), on the ground or in the air
+ if(c.yaw){c.a=wrapA(c.a+c.yaw*dt);c.yaw*=Math.exp(-TOY.slewFade*dt);if(Math.abs(c.yaw)<.05)c.yaw=0}// the gas cut after a wall touch runs down in the air too (a wall hop, build 61)
  if(c.z>0){c.vz-=c.g*dt;c.ha+=c.vz*dt}
  else{const sf=surfAt(c);
   // Drift (handbrake) keeps the power on unless braking, so a single thumb can go Gas -> Drift without the car dying
@@ -645,10 +647,21 @@ function bump(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){c
  // Toy (build 60): a bump is an event. A slightly softer knock than Refined (restitution 0.55 instead of 0.8, so the
  // hitter keeps more speed), and a hard one pops both cars off the ground like two toy cars knocking together: they rock
  // sideways in the air and land with a puff of dust. For the player: a short screen shake, a big spray of sparks and a crunch.
- const T=isToy(),J=-(1+(T?TOY.bumpE:.8))*rv/2;a.vx-=J*nx;a.vy-=J*ny;c.vx+=J*nx;c.vy+=J*ny;knock(a,nx,ny,J);knock(c,-nx,-ny,J);
+ const T=isToy(),J=-(1+(T?TOY.bumpE:.8))*rv/2;
+ // Toy knock-aside (build 62): when one car clearly drove into the other, the hitter takes less of the knock and hardly
+ // turns, and the car it hit is shoved harder and slews round (by where it was hit) and slides off loose
+ let Ja=J,Jc=J,vic=null;if(T){const va=a.vx*nx+a.vy*ny,vc=-(c.vx*nx+c.vy*ny);
+  if(va>vc+TOY.asideMin){vic=c;Ja=J*(1-TOY.asideKeep);Jc=J*TOY.asidePush}else if(vc>va+TOY.asideMin){vic=a;Jc=J*(1-TOY.asideKeep);Ja=J*TOY.asidePush}}
+ a.vx-=Ja*nx;a.vy-=Ja*ny;c.vx+=Jc*nx;c.vy+=Jc*ny;
+ if(vic){if(vic===c){knock(a,nx,ny,J*TOY.hitSpin);slew(c,a,Jc)}else{knock(c,-nx,-ny,J*TOY.hitSpin);slew(a,c,Ja)}}else{knock(a,nx,ny,J);knock(c,-nx,-ny,J)}
  if(T&&J>TOY.hopJ){hopUp(a,J,-nx,-ny);hopUp(c,J,nx,ny);if(a===player||c===player)shake=Math.max(shake,clamp(J/140,.35,1))}
  if(J>25&&clock-Math.max(a.bt,c.bt)>.15){a.bt=c.bt=clock;spray((a.x+c.x)/2,(a.y+c.y)/2,Math.max(a.gz,c.gz),(a.vx+c.vx)/2,(a.vy+c.vy)/2,J,T?1.9:1);
   if(a===player||c===player)punch(J,T)}}}
+// Knock-aside slew (Toy, build 62): the car v, hit by h, starts turning as a box pushed on the face it was hit on (its
+// front or back, or a side) at the point it was hit: a hit near a corner swings it round, one in the middle shoves it.
+function slew(v,h,Jv){const fx=Math.cos(v.a),fy=Math.sin(v.a),px=h.x-v.x,py=h.y-v.y,al=px*fx+py*fy,lt=-px*fy+py*fx;
+ let da=0,dl=0;if(Math.abs(al)/22>Math.abs(lt)/12)da=-Math.sign(al);else dl=-Math.sign(lt);
+ const tau=clamp((al*dl-lt*da)/18,-1,1)+(Math.random()-.5)*.2;v.yaw+=TOY.slew*tau*clamp(Jv/110,.35,1.3);v.loose=1}
 // A toy hop (build 60): a hard knock pops the car off the ground, rocking it sideways (hx, hy: the way it tips going up).
 function hopUp(q,J,hx,hy,max=TOY.hopMax){if(q.z>0)return;const v=Math.min(TOY.hop0+J*TOY.hop,max);q.ha=q.gz+.1;q.z=.1;q.vz=v;q.g=TOY.hopG;q.hop=1;q.hv=v;q.hnx=hx;q.hny=hy}
 // a spray of sparks at a hit, bigger and faster in Toy (big 1.9); and for the player a thud, a crunch (Toy) and a buzz

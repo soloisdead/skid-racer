@@ -18,6 +18,8 @@ for(const hd of (process.argv[2]||'toy').split(',')){const tk=process.argv[3]||'
   const cases={
    'rear-end':()=>{put(P,x0,y0,a0,470,k);put(B,x0+fx*45,y0+fy*45,a0,300,k+3)},
    'side shove':()=>{put(P,x0-nx*20,y0-ny*20,a0+.21,420,k);put(B,x0+nx*20,y0+ny*20,a0,420,k)},
+   'rear corner':()=>{put(P,x0,y0,a0,470,k);put(B,x0+fx*45+nx*20,y0+fy*45+ny*20,a0,300,k+3)},
+   'T-bone at the nose':()=>{put(B,x0+fx*45,y0+fy*45,a0,300,k+3);put(P,x0+fx*60-nx*60,y0+fy*60-ny*60,a0+Math.PI/2,420,k+4)},
    'T-bone':()=>{put(B,x0+fx*30,y0+fy*30,a0,300,k+2);put(P,x0+fx*60-nx*60,y0+fy*60-ny*60,a0+Math.PI/2,420,k+4)}};
   for(const [name,set] of Object.entries(cases)){C.slice(2).forEach(c=>{c.x+=9000;c.y+=9000});set();
    const pa=[P.a,B.a],hz=[0,0];let hit=-1,v0=[sp(P),sp(B)],res='no hit';
