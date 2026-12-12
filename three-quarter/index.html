@@ -90,7 +90,7 @@ body.land.idle .pad{opacity:0!important}body.land.idle .pad *{pointer-events:non
 </head>
 <body>
 <div class="wrap">
-<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 60</span></p></header>
+<header><h1>Skid Racer <small>3/4 view</small></h1><p>Prototype 2: a corner-on overhead camera, pixel art and 3D cars. <span style="opacity:.6;font-size:.85em">Build 61</span></p></header>
 <div class="turn" id="turn">↻ Best played sideways: turn your phone</div>
 <div class="cab" id="cab">
 <canvas id="c" tabindex="0" aria-label="Race view. The car accelerates by itself: left and right arrows or A and D to steer, Space to drift, Enter to start."></canvas>
@@ -476,7 +476,7 @@ const DIRT={grip:4.2,max:410,drag:.5},KERBS={grip:3.8,max:370,drag:.8},RUNOFF={g
 // Handling (build 54): 'toy' (default) drives like a Matchbox car: top speed almost at once, the same grip on road and kerbs
 // in every scene, quick steering from low speed, and the rear steps out by itself in hard turns. 'refined' is builds 16 to 53.
 let HDL='toy';try{if(localStorage.getItem('skidracer34.handling')==='refined')HDL='refined'}catch(e){}
-const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1,rub:.45,scrape:3,stall:.4,stallGas:.25,bumpE:.55,bumpSpin:1,bumpLoose:.7,hopJ:30,hop0:80,hop:1.6,hopMax:300,hopG:1000,hopTilt:.35},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
+const TOY={road:{grip:3.5,max:480,drag:.5},run:{grip:3.4,max:400,drag:.8},acc:1100,turn:3.4,full:50,steer:12,keys:8,auto:.45,ai:1,rub:.45,scrape:3,stall:.4,stallGas:.25,bumpE:.55,bumpSpin:1,bumpLoose:.7,hopJ:30,hop0:80,hop:1.6,hopMax:300,hopG:1000,hopTilt:.35,wallHopMin:80,wallHop:.6,wallHopMax:220},isToy=()=>HDL=='toy',ROAD=()=>isToy()?TOY.road:DIRT;
 const surfAt=c=>{const ls=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1],l=Math.abs(ls)-wx(c.idx,Math.sign(ls));
  if(isToy())return l<=HW+KERB?TOY.road:TOY.run;return l<=HW?DIRT:l<=HW+KERB?KERBS:RUNOFF};
 const NAMES=['You','Bolt','Mango','Fern'];
@@ -576,11 +576,12 @@ function ai(c,dt){const s=sp(c),look=6+Math.floor(s/32),t=(c.idx+look)%N;
  if(c.rev>0){c.rev-=dt;c.thr=0;c.brk=1;c.hb=0;c.steer=-c.steer}}
 function phys(c,dt){
  const fx=Math.cos(c.a),fy=Math.sin(c.a),rx=-fy,ry=fx;let vf=c.vx*fx+c.vy*fy,vr=c.vx*rx+c.vy*ry;
+ if(c.wallT>0)c.wallT-=dt;// the gas cut after a wall touch runs down in the air too (a wall hop, build 61)
  if(c.z>0){c.vz-=c.g*dt;c.ha+=c.vz*dt}
  else{const sf=surfAt(c);
   // Drift (handbrake) keeps the power on unless braking, so a single thumb can go Gas -> Drift without the car dying
   const gas=c.thr?c.thr:c.hb&&!c.brk?.85:0;
-  const T=isToy();if(c.wallT>0)c.wallT-=dt;if(gas)vf+=(T?TOY.acc*(c.wallT>0?TOY.stallGas:1):420)*gas*(1-vf/sf.max)*dt;
+  const T=isToy();if(gas)vf+=(T?TOY.acc*(c.wallT>0?TOY.stallGas:1):420)*gas*(1-vf/sf.max)*dt;
   if(c.brk){if(vf>25)vf-=700*dt;else vf=Math.max(vf-320*dt,-150)}
   if(!gas&&!c.brk||sf!==ROAD())vf-=vf*sf.drag*dt*(gas?.5:1);
   if(c.hb)vf-=vf*.15*dt;
@@ -616,7 +617,11 @@ function phys(c,dt){
    // proportion to how hard it hit (friction), scrapes off more while it touches, and has little gas for a moment after each touch, so it can't slide along a wall at speed.
    c.vx-=1.25*vn*nx;c.vy-=1.25*vn*ny;c.vx*=.99;c.vy*=.99;
    if(isToy()){const tx=-ny,ty=nx,vt=c.vx*tx+c.vy*ty,cut=Math.min(Math.abs(vt),TOY.rub*1.25*vn)*Math.sign(vt),f=Math.exp(-TOY.scrape*dt);
-    c.vx=(c.vx-cut*tx)*f;c.vy=(c.vy-cut*ty)*f;c.wallT=TOY.stall}
+    c.vx=(c.vx-cut*tx)*f;c.vy=(c.vy-cut*ty)*f;c.wallT=TOY.stall;
+    // since build 61 a real wall hit is a bump too: the car pops up rocking away from the wall, with sparks, and for the
+    // player a screen shake and a crunch; the speed it costs (above) is unchanged
+    if(vn>TOY.wallHopMin){const Jw=vn*TOY.wallHop;hopUp(c,Jw,-nx,-ny,TOY.wallHopMax);
+     if(clock-c.bt>.15){c.bt=clock;spray(c.x+nx*14,c.y+ny*14,c.gz,c.vx*.5,c.vy*.5,Jw,1.9);if(c===player){shake=Math.max(shake,clamp(Jw/140,.35,1));punch(Jw,true)}}}}
    const tx=-ny,ty=nx,al=c.vx*tx+c.vy*ty>=0?1:-1,df=wrapA(Math.atan2(ty*al,tx*al)-c.a);if(Math.abs(df)<2.3)c.a=wrapA(c.a+clamp(df*.35,-.2,.2));
    if(vn>110)clods(c,8,'#f2eee6')}}
  const l=(c.x-S[c.idx][0])*NV[c.idx][0]+(c.y-S[c.idx][1])*NV[c.idx][1];const es=eSlope(c.idx)+pSl(c.idx),tv=TV(c.idx);{const t=TV(c.idx),al=(c.x-S[c.idx][0])*t[0]+(c.y-S[c.idx][1])*t[1];c.gz=hAt(c.idx,l)+eAt(c)+plS(c.idx*14+al)}c.gs=gAt(c.idx,l);c.gx=c.gs*NV[c.idx][0]+es*tv[0];c.gy=c.gs*NV[c.idx][1]+es*tv[1];
@@ -641,11 +646,14 @@ function bump(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){c
  // hitter keeps more speed), and a hard one pops both cars off the ground like two toy cars knocking together: they rock
  // sideways in the air and land with a puff of dust. For the player: a short screen shake, a big spray of sparks and a crunch.
  const T=isToy(),J=-(1+(T?TOY.bumpE:.8))*rv/2;a.vx-=J*nx;a.vy-=J*ny;c.vx+=J*nx;c.vy+=J*ny;knock(a,nx,ny,J);knock(c,-nx,-ny,J);
- if(T&&J>TOY.hopJ){const v=Math.min(TOY.hop0+J*TOY.hop,TOY.hopMax);[[a,-1],[c,1]].forEach(([q,sg])=>{if(q.z>0)return;q.ha=q.gz+.1;q.z=.1;q.vz=v;q.g=TOY.hopG;q.hop=1;q.hv=v;q.hnx=nx*sg;q.hny=ny*sg});
-  if(a===player||c===player)shake=Math.max(shake,clamp(J/140,.35,1))}
- if(J>25&&clock-Math.max(a.bt,c.bt)>.15){a.bt=c.bt=clock;const mx=(a.x+c.x)/2,my=(a.y+c.y)/2,g=Math.max(a.gz,c.gz);
-  const big=T?1.9:1;for(let k=0;k<clamp(J/10*big*big,4,16*big*big)&&parts.length<500;k++)parts.push({x:mx,y:my,z:g+6,g,vx:(a.vx+c.vx)/2+(Math.random()-.5)*220*big,vy:(a.vy+c.vy)/2+(Math.random()-.5)*220*big,vz:80*big+Math.random()*120*big,l:0,m:.25+Math.random()*.25,col:Math.random()<.5?'#ffd34a':'#fff3b0'});
-  if(a===player||c===player){thud(clamp(J/120,.3,1));if(T)crunch(clamp(J/150,.35,1));if(navigator.vibrate)try{navigator.vibrate(Math.round(clamp(J/2,30,90)))}catch(e){}}}}}
+ if(T&&J>TOY.hopJ){hopUp(a,J,-nx,-ny);hopUp(c,J,nx,ny);if(a===player||c===player)shake=Math.max(shake,clamp(J/140,.35,1))}
+ if(J>25&&clock-Math.max(a.bt,c.bt)>.15){a.bt=c.bt=clock;spray((a.x+c.x)/2,(a.y+c.y)/2,Math.max(a.gz,c.gz),(a.vx+c.vx)/2,(a.vy+c.vy)/2,J,T?1.9:1);
+  if(a===player||c===player)punch(J,T)}}}
+// A toy hop (build 60): a hard knock pops the car off the ground, rocking it sideways (hx, hy: the way it tips going up).
+function hopUp(q,J,hx,hy,max=TOY.hopMax){if(q.z>0)return;const v=Math.min(TOY.hop0+J*TOY.hop,max);q.ha=q.gz+.1;q.z=.1;q.vz=v;q.g=TOY.hopG;q.hop=1;q.hv=v;q.hnx=hx;q.hny=hy}
+// a spray of sparks at a hit, bigger and faster in Toy (big 1.9); and for the player a thud, a crunch (Toy) and a buzz
+function spray(x,y,g,vx,vy,J,big){for(let k=0;k<clamp(J/10*big*big,4,16*big*big)&&parts.length<500;k++)parts.push({x,y,z:g+6,g,vx:vx+(Math.random()-.5)*220*big,vy:vy+(Math.random()-.5)*220*big,vz:80*big+Math.random()*120*big,l:0,m:.25+Math.random()*.25,col:Math.random()<.5?'#ffd34a':'#fff3b0'})}
+function punch(J,T){thud(clamp(J/120,.3,1));if(T)crunch(clamp(J/150,.35,1));if(navigator.vibrate)try{navigator.vibrate(Math.round(clamp(J/2,30,90)))}catch(e){}}
 function laps(c){if(c.fin!=null)return;while(Math.floor(c.dist/N)>c.laps&&c.dist>0){c.laps++;const lt=raceT-c.lapStart;c.lapT.push(lt);c.lapStart=raceT;
  if(c===player&&(best==null||lt<best)){best=lt;try{localStorage.setItem(TK=='fig8'?'skidracer34.best24':'skidracer34.best.'+TK,best)}catch(e){}}
  if(c.laps>=LAPS){c.fin=raceT;if(c===player)doneT=raceT;break}}}
