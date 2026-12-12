@@ -161,7 +161,7 @@ Plan for Toy, one build each, playtesting in between (proposed 11 Dec, order can
 - Ideas offered: (1) a toy hop: a hard bump pops both cars into the air; (2) knock aside: the car that is hit is shoved sideways and slews round; (3) a punch you can feel: screen shake, more sparks, a crunch; (4) rivals who lean on you and try to barge past. Owner chose 1 and 3 together: build 60.
 
 **12 December 2026, the owner (build 60, Toy):**
-- The car bumps are fun. Wants the same bump when the car hits a wall: more fun. Build 61: a wall hit pops the car up with sparks, shake and crunch like a car bump, while the speed it costs stays as in build 58 (which the owner was satisfied with). First try made walls harsher (no gas in the air: 224 instead of 393 a second after a 35° hit); the gas cut now runs down in the air and wall hops are lower (at most about 24), which brings it back to about 381. Side effect: computer cars knocked into a wall by a bump lose more time (up to about 2 s a lap on Crossroads with the Point bot). Not played yet.
+- The car bumps are fun. Wants the same bump when the car hits a wall: more fun. Build 61: a wall hit pops the car up with sparks, shake and crunch like a car bump, while the speed it costs stays as in build 58 (which the owner was satisfied with). First try made walls harsher (no gas in the air: 224 instead of 393 a second after a 35° hit); the gas cut now runs down in the air and wall hops are lower (at most about 24), which brings it back to about 381. Side effect: computer cars knocked into a wall by a bump lose more time (up to about 2 s a lap on Crossroads with the Point bot). Played on the phone on Crossroads: fun, the owner enjoys the wall bumps.
 
 ## Still open
 
